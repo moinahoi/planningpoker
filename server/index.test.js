@@ -272,6 +272,39 @@ describe("socket game flow (2 players)", () => {
     assert.equal(state.players[alice.id], undefined);
     assert.ok(state.players[aliceAgain.id]);
   });
+
+  test("throw-emoji broadcasts emoji-thrown to all players in the room", async () => {
+    const { alice, bob } = await twoPlayerGame();
+    const aliceEvent = waitFor(alice, "emoji-thrown");
+    const bobEvent = waitFor(bob, "emoji-thrown");
+    alice.emit("throw-emoji", { targetPlayerId: bob.id, emoji: "🍅" });
+
+    const [a, b] = await Promise.all([aliceEvent, bobEvent]);
+    assert.equal(a.fromPlayerId, alice.id);
+    assert.equal(a.targetPlayerId, bob.id);
+    assert.equal(a.emoji, "🍅");
+    assert.ok(typeof a.id === "string" && a.id.length > 0);
+    assert.deepEqual(a, b);
+  });
+
+  test("throw-emoji ignores self-throws, unknown targets, and invalid emojis", async () => {
+    const { alice, bob } = await twoPlayerGame();
+    const received = [];
+    bob.on("emoji-thrown", (payload) => received.push(payload));
+
+    alice.emit("throw-emoji", { targetPlayerId: alice.id, emoji: "🍅" });
+    alice.emit("throw-emoji", { targetPlayerId: "ghost", emoji: "🍅" });
+    alice.emit("throw-emoji", { targetPlayerId: bob.id, emoji: "   " });
+    alice.emit("throw-emoji", { targetPlayerId: bob.id, emoji: "x".repeat(40) });
+    alice.emit("throw-emoji", null);
+
+    // Follow with a valid throw so we know the server processed all preceding messages
+    const valid = waitFor(bob, "emoji-thrown");
+    alice.emit("throw-emoji", { targetPlayerId: bob.id, emoji: "🚀" });
+    const event = await valid;
+    assert.equal(event.emoji, "🚀");
+    assert.equal(received.length, 1);
+  });
 });
 
 describe("socket errors", () => {
@@ -282,7 +315,7 @@ describe("socket errors", () => {
     assert.deepEqual(await err, { message: "Game not found" });
   });
 
-  for (const event of ["select-card", "start-countdown", "new-round"]) {
+  for (const event of ["select-card", "start-countdown", "new-round", "throw-emoji"]) {
     test(`${event} without joining`, async () => {
       const s = client();
       const err = waitFor(s, "error");

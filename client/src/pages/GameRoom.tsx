@@ -1,6 +1,9 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback, useRef, type CSSProperties } from 'react'
 import { useParams, useNavigate } from 'react-router'
 import { io, Socket } from 'socket.io-client'
+import EmojiLauncher from '../components/EmojiLauncher'
+import EmojiThrowOverlay, { type EmojiThrowOverlayHandle } from '../components/EmojiThrowOverlay'
+import { PRESET_EMOJIS } from '../data/emojiPalette'
 
 interface Player {
   id: string
@@ -14,6 +17,18 @@ interface GameState {
   revealed: boolean
   average: string | null
   countdown?: number | null
+}
+
+interface EmojiThrownEvent {
+  id: string
+  fromPlayerId: string
+  targetPlayerId: string
+  emoji: string
+}
+
+interface HitFeedback {
+  count: number
+  dir: number
 }
 
 type CardValue = number | string;
@@ -34,6 +49,116 @@ const GameRoom = () => {
     return saved !== null ? JSON.parse(saved) : true
   })
   const audioRef = useRef<HTMLAudioElement | null>(null)
+  const [recentCustomEmoji, setRecentCustomEmoji] = useState<string | null>(() => {
+    const saved = localStorage.getItem('recentThrowEmoji')
+    return saved && !PRESET_EMOJIS.includes(saved) ? saved : null
+  })
+  const [hoveredPlayerId, setHoveredPlayerId] = useState<string | null>(null)
+  const [hitPlayers, setHitPlayers] = useState<Record<string, HitFeedback>>({})
+  const playerRefs = useRef<Map<string, HTMLDivElement>>(new Map())
+  const overlayRef = useRef<EmojiThrowOverlayHandle | null>(null)
+  const hitTimersRef = useRef<Map<string, number>>(new Map())
+  const hoverCloseTimerRef = useRef<number | null>(null)
+  const isPaletteOpenRef = useRef(false)
+
+  const clearHoverCloseTimer = useCallback(() => {
+    if (hoverCloseTimerRef.current !== null) {
+      window.clearTimeout(hoverCloseTimerRef.current)
+      hoverCloseTimerRef.current = null
+    }
+  }, [])
+
+  const openHoverMenu = useCallback(
+    (playerId: string) => {
+      clearHoverCloseTimer()
+      setHoveredPlayerId((prev) => {
+        if (prev !== playerId) isPaletteOpenRef.current = false
+        return playerId
+      })
+    },
+    [clearHoverCloseTimer],
+  )
+
+  const scheduleCloseHoverMenu = useCallback(
+    (playerId: string) => {
+      if (isPaletteOpenRef.current) return
+      clearHoverCloseTimer()
+      hoverCloseTimerRef.current = window.setTimeout(() => {
+        hoverCloseTimerRef.current = null
+        setHoveredPlayerId((prev) => (prev === playerId ? null : prev))
+      }, 180)
+    },
+    [clearHoverCloseTimer],
+  )
+
+  const handlePaletteOpenChange = useCallback(
+    (open: boolean) => {
+      isPaletteOpenRef.current = open
+      if (open) clearHoverCloseTimer()
+    },
+    [clearHoverCloseTimer],
+  )
+
+  useEffect(() => {
+    if (!hoveredPlayerId) return
+    const handlePointerDown = (event: MouseEvent) => {
+      const seatEl = playerRefs.current.get(hoveredPlayerId)
+      if (seatEl && !seatEl.contains(event.target as Node)) {
+        clearHoverCloseTimer()
+        isPaletteOpenRef.current = false
+        setHoveredPlayerId(null)
+      }
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !isPaletteOpenRef.current) {
+        clearHoverCloseTimer()
+        setHoveredPlayerId(null)
+      }
+    }
+    document.addEventListener('mousedown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [hoveredPlayerId, clearHoverCloseTimer])
+
+  const getPlayerCenter = useCallback((playerId: string) => {
+    const el = playerRefs.current.get(playerId)
+    if (el) {
+      const rect = el.getBoundingClientRect()
+      return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+    }
+    return { x: window.innerWidth / 2, y: window.innerHeight / 2 }
+  }, [])
+
+  const handlePlayerImpact = useCallback((targetPlayerId: string, dir: number) => {
+    setHitPlayers((prev) => ({
+      ...prev,
+      [targetPlayerId]: { count: (prev[targetPlayerId]?.count ?? 0) + 1, dir },
+    }))
+    const existingTimer = hitTimersRef.current.get(targetPlayerId)
+    if (existingTimer !== undefined) window.clearTimeout(existingTimer)
+    const timer = window.setTimeout(() => {
+      hitTimersRef.current.delete(targetPlayerId)
+      setHitPlayers((prev) => {
+        if (!prev[targetPlayerId]) return prev
+        const next = { ...prev }
+        delete next[targetPlayerId]
+        return next
+      })
+    }, 360)
+    hitTimersRef.current.set(targetPlayerId, timer)
+  }, [])
+
+  useEffect(() => {
+    const timers = hitTimersRef.current
+    return () => {
+      for (const timer of timers.values()) window.clearTimeout(timer)
+      timers.clear()
+      clearHoverCloseTimer()
+    }
+  }, [clearHoverCloseTimer])
 
   // Check that the game exists, then connect and join. Leaving the room disconnects.
   useEffect(() => {
@@ -68,6 +193,16 @@ const GameRoom = () => {
         if (own !== undefined && own !== true) setSelectedCard(own)
       })
 
+      s.on('emoji-thrown', ({ id, fromPlayerId, targetPlayerId, emoji }: EmojiThrownEvent) => {
+        overlayRef.current?.launch({
+          id,
+          emoji,
+          targetPlayerId,
+          start: getPlayerCenter(fromPlayerId),
+          target: getPlayerCenter(targetPlayerId),
+        })
+      })
+
       s.on('error', (err: { message: string }) => setError(err.message))
       s.on('disconnect', () => setError('Disconnected from server. Please refresh the page.'))
 
@@ -79,7 +214,7 @@ const GameRoom = () => {
       cancelled = true
       connection?.disconnect()
     }
-  }, [gameId, playerName, navigate])
+  }, [gameId, playerName, navigate, getPlayerCenter])
 
   const stopMusic = useCallback(() => {
     const audio = audioRef.current
@@ -115,6 +250,15 @@ const GameRoom = () => {
   // The server counts down 3-2-1 for everyone, then reveals
   const handleRevealCards = () => socket?.emit('start-countdown')
   const handleNewRound = () => socket?.emit('new-round')
+
+  const handleThrowEmoji = (targetPlayerId: string, emoji: string) => {
+    if (!socket || !socket.id || targetPlayerId === socket.id) return
+    socket.emit('throw-emoji', { targetPlayerId, emoji })
+    if (!PRESET_EMOJIS.includes(emoji)) {
+      setRecentCustomEmoji(emoji)
+      localStorage.setItem('recentThrowEmoji', emoji)
+    }
+  }
 
   // Copy game link to clipboard
   const copyGameLink = () => {
@@ -289,42 +433,84 @@ const GameRoom = () => {
               top = 50 + radius * Math.sin(angle - Math.PI/2) / 2; // % of container
             }
             
+            const isSelf = player.id === currentPlayer?.id
+            const isTargetable = Boolean(currentPlayer && !isSelf)
+            const isHovered = isTargetable && hoveredPlayerId === player.id
+            const hitState = hitPlayers[player.id]
+
             return (
               <div
                 key={player.id}
-                className="absolute flex flex-col items-center"
+                ref={(el) => {
+                  if (el) playerRefs.current.set(player.id, el)
+                  else playerRefs.current.delete(player.id)
+                }}
+                onMouseEnter={isTargetable ? () => openHoverMenu(player.id) : undefined}
+                onMouseLeave={isTargetable ? () => scheduleCloseHoverMenu(player.id) : undefined}
+                onFocus={isTargetable ? () => openHoverMenu(player.id) : undefined}
+                onClick={isTargetable ? () => openHoverMenu(player.id) : undefined}
+                tabIndex={isTargetable ? 0 : undefined}
+                className={`absolute flex flex-col items-center ${
+                  isTargetable ? 'group cursor-pointer select-none focus:outline-hidden' : ''
+                } ${isHovered ? 'z-30' : ''}`}
                 style={{ left: `${left}%`, top: `${top}%`, transform: 'translate(-50%, -50%)' }}
               >
-                {/* Card */}
-                {player.card === null ? (
-                  <div className="mb-2 h-16 w-12 rounded-md border-2 border-dashed border-gray-600 bg-gray-700"></div>
-                ) : (
+                {isHovered && (
                   <div
-                    className={`mb-2 flex h-16 w-12 items-center justify-center rounded-md border-2 ${
-                      // Always show blue styling for selected cards
-                      'border-blue-500 bg-blue-500 text-white'
-                    }`}
+                    className="absolute bottom-full left-1/2 z-30 -translate-x-1/2 pb-2"
+                    onClick={(e) => e.stopPropagation()}
                   >
-                    {gameState.revealed && player.card !== null && player.card !== true ? (
-                      <span className="text-lg font-bold">{player.card}</span>
-                    ) : (
-                      <span className="text-xs font-medium">?</span>
-                    )}
+                    <EmojiLauncher
+                      targetPlayerName={player.name}
+                      recentEmoji={recentCustomEmoji}
+                      onThrow={(emoji) => handleThrowEmoji(player.id, emoji)}
+                      palettePlacement={top < 50 ? 'below' : 'above'}
+                      paletteAlign={left < 35 ? 'left' : left > 65 ? 'right' : 'center'}
+                      onPaletteOpenChange={handlePaletteOpenChange}
+                    />
                   </div>
                 )}
-                
-                {/* Player name */}
-                <div className="flex items-center justify-center rounded-md bg-gray-800 px-2 py-1">
-                  <span className="text-sm font-medium">{player.name}</span>
-                  {player.id === currentPlayer?.id && (
-                    <span className="ml-1 text-xs text-blue-400">(You)</span>
+
+                <div
+                  key={hitState?.count ?? 0}
+                  className={`relative flex flex-col items-center transition-transform ${
+                    isTargetable ? 'group-hover:scale-105 group-focus-visible:scale-105' : ''
+                  } ${hitState ? 'animate-hit-wobble' : ''}`}
+                  style={hitState ? ({ '--hit-dir': hitState.dir } as CSSProperties) : undefined}
+                >
+                  {/* Card */}
+                  {player.card === null ? (
+                    <div className="mb-2 h-16 w-12 rounded-md border-2 border-dashed border-gray-600 bg-gray-700 transition-colors group-hover:border-blue-400/70"></div>
+                  ) : (
+                    <div
+                      className={`mb-2 flex h-16 w-12 items-center justify-center rounded-md border-2 ${
+                        // Always show blue styling for selected cards
+                        'border-blue-500 bg-blue-500 text-white'
+                      }`}
+                    >
+                      {gameState.revealed && player.card !== null && player.card !== true ? (
+                        <span className="text-lg font-bold">{player.card}</span>
+                      ) : (
+                        <span className="text-xs font-medium">?</span>
+                      )}
+                    </div>
                   )}
+
+                  {/* Player name */}
+                  <div className="flex items-center justify-center rounded-md bg-gray-800 px-2 py-1 transition-colors group-hover:ring-1 group-hover:ring-blue-400/70">
+                    <span className="text-sm font-medium">{player.name}</span>
+                    {isSelf && (
+                      <span className="ml-1 text-xs text-blue-400">(You)</span>
+                    )}
+                  </div>
                 </div>
               </div>
             );
           })}
           
         </div>
+
+        <EmojiThrowOverlay ref={overlayRef} onImpact={handlePlayerImpact} />
 
         {/* Results Overlay - Only shown when cards are revealed */}
         {gameState.revealed && gameState.average !== null && (

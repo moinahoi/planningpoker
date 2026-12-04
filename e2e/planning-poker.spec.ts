@@ -173,3 +173,31 @@ test('unknown routes redirect home', async ({ page }) => {
   await expect(page).toHaveURL('/')
   await expect(page.getByRole('button', { name: 'Create New Game' })).toBeVisible()
 })
+
+test('players can throw preset and palette emojis by hovering another player', async ({ browser }) => {
+  const { alice, bob } = await twoPlayerGame(browser)
+
+  // Hover over Bob to reveal the floating emoji menu
+  await seat(alice, 'Bob').hover()
+  await expect(alice.getByTestId('emoji-launcher')).toBeVisible()
+
+  // Throw a preset emoji — menu stays open so Alice can immediately pick another
+  await alice.getByRole('button', { name: 'Throw 🚀 at Bob' }).click()
+  for (const page of [alice, bob]) {
+    await expect(page.getByTestId('thrown-emoji').first()).toHaveText('🚀')
+  }
+
+  // Pick a custom emoji from the full palette under +
+  await alice.getByRole('button', { name: 'More emojis' }).click()
+  await alice.getByLabel('Search emojis').fill('unicorn')
+  await alice.getByRole('button', { name: 'Emoji 🦄' }).click()
+  await expect(alice.getByRole('dialog', { name: 'Emoji palette' })).toBeHidden()
+  for (const page of [alice, bob]) {
+    await expect(page.getByTestId('thrown-emoji').filter({ hasText: '🦄' })).toBeVisible()
+  }
+
+  // All thrown emojis eventually disappear
+  for (const page of [alice, bob]) {
+    await expect(page.getByTestId('thrown-emoji')).toHaveCount(0, { timeout: 6000 })
+  }
+})

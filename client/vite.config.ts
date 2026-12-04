@@ -20,6 +20,6 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     globals: true, // lets Testing Library auto-cleanup between tests
-    include: ["src/**/*.test.tsx"],
+    include: ["src/**/*.test.{ts,tsx}"],
   },
 });

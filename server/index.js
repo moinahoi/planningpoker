@@ -127,6 +127,26 @@ io.on("connection", (socket) => {
     broadcast();
   });
 
+  socket.on("throw-emoji", (payload) => {
+    if (!requireGame()) return;
+    const { targetPlayerId, emoji } = payload ?? {};
+    const current = game();
+    if (!current.players[socket.id]) return;
+    if (typeof targetPlayerId !== "string" || targetPlayerId === socket.id || !current.players[targetPlayerId]) {
+      return;
+    }
+    if (typeof emoji !== "string" || emoji.trim().length === 0 || emoji.length > 32) {
+      return;
+    }
+
+    io.to(gameId).emit("emoji-thrown", {
+      id: crypto.randomUUID(),
+      fromPlayerId: socket.id,
+      targetPlayerId,
+      emoji: emoji.trim(),
+    });
+  });
+
   socket.on("disconnect", () => {
     const current = game();
     if (!current) return;

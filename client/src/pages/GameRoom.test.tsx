@@ -213,3 +213,82 @@ describe('GameRoom: theme music', () => {
     expect(play).not.toHaveBeenCalled()
   })
 })
+
+describe('GameRoom: emoji launcher', () => {
+  test('shows emoji menu on hovering another player, throws on click, and stays open for the next throw', async () => {
+    await enterRoom()
+    expect(screen.queryByTestId('emoji-launcher')).toBeNull()
+
+    // Hovering yourself does not open the menu
+    fireEvent.mouseEnter(screen.getByText('(You)'))
+    expect(screen.queryByTestId('emoji-launcher')).toBeNull()
+
+    // Hovering Bob opens the emoji menu
+    fireEvent.mouseEnter(screen.getByText('Bob'))
+    expect(screen.getByTestId('emoji-launcher')).toBeTruthy()
+
+    // Pick first emoji -> throws immediately and menu stays open for the next pick
+    fireEvent.click(screen.getByRole('button', { name: 'Throw 🚀 at Bob' }))
+    expect(fake.socket.emit).toHaveBeenCalledWith('throw-emoji', {
+      targetPlayerId: 'bob',
+      emoji: '🚀',
+    })
+    expect(screen.getByTestId('emoji-launcher')).toBeTruthy()
+
+    // Pick next emoji right away
+    fireEvent.click(screen.getByRole('button', { name: 'Throw 🔥 at Bob' }))
+    expect(fake.socket.emit).toHaveBeenCalledWith('throw-emoji', {
+      targetPlayerId: 'bob',
+      emoji: '🔥',
+    })
+  })
+
+  test('opens the full palette under +, throws custom emoji, and keeps it available in the hover bar', async () => {
+    await enterRoom()
+    fireEvent.mouseEnter(screen.getByText('Bob'))
+    fireEvent.click(screen.getByRole('button', { name: 'More emojis' }))
+
+    const search = screen.getByLabelText('Search emojis')
+    fireEvent.change(search, { target: { value: 'unicorn' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Emoji 🦄' }))
+
+    expect(fake.socket.emit).toHaveBeenCalledWith('throw-emoji', {
+      targetPlayerId: 'bob',
+      emoji: '🦄',
+    })
+    expect(screen.queryByRole('dialog', { name: 'Emoji palette' })).toBeNull()
+    expect(screen.getByTestId('emoji-launcher')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Throw 🦄 at Bob' })).toBeTruthy()
+  })
+
+  test('hides the hover menu after leaving the player', async () => {
+    await enterRoom()
+    vi.useFakeTimers()
+    try {
+      const bobName = screen.getByText('Bob')
+      fireEvent.mouseEnter(bobName)
+      expect(screen.getByTestId('emoji-launcher')).toBeTruthy()
+
+      fireEvent.mouseLeave(bobName)
+      act(() => {
+        vi.advanceTimersByTime(220)
+      })
+      expect(screen.queryByTestId('emoji-launcher')).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  test('renders thrown emojis when receiving emoji-thrown from the server', async () => {
+    await enterRoom()
+    await server('emoji-thrown', {
+      id: 'throw-1',
+      fromPlayerId: 'me',
+      targetPlayerId: 'bob',
+      emoji: '🍅',
+    })
+    const projectile = screen.getByTestId('thrown-emoji')
+    expect(projectile.textContent).toBe('🍅')
+    expect(projectile.getAttribute('data-phase')).toBe('flying')
+  })
+})
