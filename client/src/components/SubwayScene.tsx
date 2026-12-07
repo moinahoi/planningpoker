@@ -34,7 +34,7 @@ interface DustMote {
   warm: boolean
 }
 
-const MAX_SPEED = 2050 // bake-space px/s inside the roaring tunnel
+const MAX_SPEED = 1200 // bake-space px/s inside the tunnel
 const DUST_COUNT = 46
 
 function createDustMotes(): DustMote[] {
@@ -227,7 +227,7 @@ const SubwayScene = ({
             doorOpen = Math.max(0, doorOpen - dt * 2.55)
             if (doorOpen === 0) slamJolt = 1
           } else {
-            speed = Math.min(MAX_SPEED, speed + dt * 2150)
+            speed = Math.min(MAX_SPEED, speed + dt * 1450)
             stationOffset -= speed * dt
             tunnelOffset = (tunnelOffset + speed * dt) % BAKE_WIDTH
             if (stationOffset <= -BAKE_WIDTH * 1.05) {
@@ -257,7 +257,7 @@ const SubwayScene = ({
       slamJolt = Math.max(0, slamJolt - dt * 4.2)
 
       // Occasional cyan-white third-rail electric spark arc flashing during high-speed tunnel travel
-      if (speed > 900 && !reducedMotion) {
+      if (speed > MAX_SPEED * 0.45 && !reducedMotion) {
         sparkTimer -= dt
         if (sparkTimer <= 0) {
           sparkIntensity = 0.75 + Math.random() * 0.45
@@ -284,13 +284,13 @@ const SubwayScene = ({
       const speedNorm = Math.min(1, speed / MAX_SPEED)
 
       // Subtle rhythmic rail-joint tremor ("klack-klack ... klack-klack") + door-slam jolt
-      const railBeat = Math.pow(Math.max(0, Math.sin(elapsed * 9.5)), 6) * speedNorm
+      const railBeat = Math.pow(Math.max(0, Math.sin(elapsed * 6.5)), 6) * speedNorm
       const shakeX = reducedMotion
         ? 0
-        : (Math.sin(elapsed * 37) * 1.4 * speedNorm + Math.sin(elapsed * 55) * 4.5 * slamJolt)
+        : (Math.sin(elapsed * 31) * 0.9 * speedNorm + Math.sin(elapsed * 55) * 4.5 * slamJolt)
       const shakeY = reducedMotion
         ? 0
-        : ((Math.cos(elapsed * 29) * 1.6 + railBeat * 2.8) * speedNorm + Math.cos(elapsed * 48) * 3.8 * slamJolt)
+        : ((Math.cos(elapsed * 24) * 1.0 + railBeat * 1.8) * speedNorm + Math.cos(elapsed * 48) * 3.8 * slamJolt)
 
       // Realistic occasional subtle fluorescent lamp ballast flicker (left bank)
       const flickerWave = Math.sin(elapsed * 3.1) * Math.sin(elapsed * 19.7) * Math.sin(elapsed * 43.3)
@@ -327,14 +327,14 @@ const SubwayScene = ({
           backCtx!.globalCompositeOperation = 'lighter'
           for (let i = 0; i < 14; i++) {
             const sy = 175 + ((i * 39) % 440)
-            const len = 120 + speedNorm * 340
-            const sx = ((BAKE_WIDTH * 2 - ((elapsed * (1600 + i * 190)) % (BAKE_WIDTH + len))) % (BAKE_WIDTH + len)) - len
+            const len = 90 + speedNorm * 210
+            const sx = ((BAKE_WIDTH * 2 - ((elapsed * (900 + i * 110)) % (BAKE_WIDTH + len))) % (BAKE_WIDTH + len)) - len
             backCtx!.fillStyle =
               i % 4 === 0
-                ? `rgba(255, 190, 92, ${0.06 * speedNorm})`
+                ? `rgba(255, 190, 92, ${0.045 * speedNorm})`
                 : i % 4 === 1
-                  ? `rgba(56, 189, 248, ${0.05 * speedNorm})`
-                  : `rgba(226, 232, 240, ${0.03 * speedNorm})`
+                  ? `rgba(56, 189, 248, ${0.035 * speedNorm})`
+                  : `rgba(226, 232, 240, ${0.02 * speedNorm})`
             backCtx!.fillRect(sx, sy, len, i % 3 === 0 ? 3.5 : 1.8)
           }
           backCtx!.restore()
@@ -347,8 +347,8 @@ const SubwayScene = ({
           backCtx!.save()
           backCtx!.globalCompositeOperation = 'lighter'
           const spGrad = backCtx!.createRadialGradient(spX, spY, 4, spX, spY, 320)
-          spGrad.addColorStop(0, `rgba(224, 242, 254, ${0.42 * sparkIntensity})`)
-          spGrad.addColorStop(0.35, `rgba(56, 189, 248, ${0.2 * sparkIntensity})`)
+          spGrad.addColorStop(0, `rgba(224, 242, 254, ${0.28 * sparkIntensity})`)
+          spGrad.addColorStop(0.35, `rgba(56, 189, 248, ${0.14 * sparkIntensity})`)
           spGrad.addColorStop(1, 'rgba(0,0,0,0)')
           backCtx!.fillStyle = spGrad
           backCtx!.fillRect(0, 120, BAKE_WIDTH, 560)
@@ -357,7 +357,7 @@ const SubwayScene = ({
 
         // Deepen rushing exterior tunnel contrast so passing graffiti doesn't fight score badges
         if (!state.ambientOnly) {
-          backCtx!.fillStyle = 'rgba(2, 4, 10, 0.45)'
+          backCtx!.fillStyle = 'rgba(2, 4, 10, 0.58)'
           backCtx!.fillRect(0, 0, BAKE_WIDTH, BAKE_HEIGHT)
         }
       }
@@ -495,7 +495,7 @@ const SubwayScene = ({
       // Smoothly dim the moving tunnel & wagon interior while riding so score spotlights stand out
       const tunnelDark = 1 - stationVis * (0.45 + 0.55 * doorOpen)
       if (!state.ambientOnly && tunnelDark > 0.01) {
-        backCtx!.fillStyle = `rgba(2, 5, 12, ${(tunnelDark * 0.56).toFixed(3)})`
+        backCtx!.fillStyle = `rgba(2, 5, 12, ${(tunnelDark * 0.66).toFixed(3)})`
         backCtx!.fillRect(0, 0, vw, vh)
       }
 
@@ -503,7 +503,7 @@ const SubwayScene = ({
       frontCtx!.clearRect(0, 0, vw, vh)
 
       // 1. Tunnel atmospheric darkening (revealed seats sit above z-20 so spotlights stay crisp)
-      const ambientShade = state.ambientOnly ? 0.24 : 0.06 + tunnelDark * 0.28 - sparkIntensity * 0.06
+      const ambientShade = state.ambientOnly ? 0.24 : 0.06 + tunnelDark * 0.36 - sparkIntensity * 0.04
       if (ambientShade > 0.01) {
         frontCtx!.fillStyle = `rgba(2, 6, 14, ${Math.max(0, ambientShade).toFixed(3)})`
         frontCtx!.fillRect(0, 0, vw, vh)
@@ -523,7 +523,7 @@ const SubwayScene = ({
         [1428, 220, 1],
       ]
       for (const [cx, halfBase, flick] of cones) {
-        const alpha = (phase === 'tunnel' ? 0.065 : 0.085) * flick
+        const alpha = (phase === 'tunnel' ? 0.035 : 0.085) * flick
         const cg = frontCtx!.createLinearGradient(0, 68, 0, BAKE_HEIGHT * 0.86)
         cg.addColorStop(0, `rgba(255, 243, 199, ${(alpha * 1.45).toFixed(3)})`)
         cg.addColorStop(0.55, `rgba(251, 191, 36, ${(alpha * 0.45).toFixed(3)})`)
@@ -545,8 +545,8 @@ const SubwayScene = ({
           const isCool = i === 1
           const rgb = isCool ? '125, 211, 252' : '255, 194, 102'
           const beam = frontCtx!.createLinearGradient(worldX, 170, worldX - 180, BAKE_HEIGHT)
-          beam.addColorStop(0, `rgba(${rgb}, ${(0.1 * speedNorm).toFixed(3)})`)
-          beam.addColorStop(0.55, `rgba(${rgb}, ${(0.045 * speedNorm).toFixed(3)})`)
+          beam.addColorStop(0, `rgba(${rgb}, ${(0.065 * speedNorm).toFixed(3)})`)
+          beam.addColorStop(0.55, `rgba(${rgb}, ${(0.03 * speedNorm).toFixed(3)})`)
           beam.addColorStop(1, 'rgba(0,0,0,0)')
           frontCtx!.fillStyle = beam
           frontCtx!.beginPath()
@@ -562,7 +562,7 @@ const SubwayScene = ({
       // 4. Third-rail cyan electric flash reflection washing across the dimmed wagon
       if (sparkIntensity > 0.05) {
         const sg = frontCtx!.createLinearGradient(0, 180, 0, BAKE_HEIGHT)
-        sg.addColorStop(0, `rgba(125, 211, 252, ${(0.08 * sparkIntensity).toFixed(3)})`)
+        sg.addColorStop(0, `rgba(125, 211, 252, ${(0.05 * sparkIntensity).toFixed(3)})`)
         sg.addColorStop(1, 'rgba(14, 165, 233, 0)')
         frontCtx!.fillStyle = sg
         frontCtx!.fillRect(0, 180, BAKE_WIDTH, BAKE_HEIGHT - 180)
@@ -586,7 +586,7 @@ const SubwayScene = ({
       frontCtx!.save()
       for (const m of motes) {
         if (!reducedMotion) {
-          m.x += (m.vx - speedNorm * 0.14) * dt
+          m.x += (m.vx - speedNorm * 0.08) * dt
           m.y += (m.vy + Math.sin(elapsed * 1.4 + m.phase) * 0.004) * dt
           if (m.x < -0.02) m.x = 1.02
           if (m.x > 1.02) m.x = -0.02

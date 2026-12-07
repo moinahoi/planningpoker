@@ -11,6 +11,7 @@ Fortlaufende Übersicht aller Features und Änderungen über Sessions hinweg.
 | `rsms.me`-Font entfernen | Styling / `index.html`, `subwayTextures` | Erledigt | Externes Stylesheet und `Inter var`-Referenzen entfernt, Fallback auf `DIN Alternate` / `system-ui` |
 | Header-Menü ins Spielfeld integrieren | UI / `GameRoom` | Erledigt | Schwebende halbtransparente Decken-HUD-Kapseln über `SubwayScene` (ohne `backdrop-blur`), `banner`-Landmark erhalten |
 | Hintergrund während Fahrt abdunkeln & Score-Spotlights | UI / `SubwayScene`, `GameRoom`, `index.css` | Erledigt | Tunnelfahrt deutlich dunkler/ruhiger, aufgedeckte Seats über `frontCanvas` gehoben, jeder Score mit Lichtkegel, Halo und größerem Ticket |
+| U-Bahn-Fahrt verlangsamen & weiter abdunkeln | UI / `SubwayScene` | Erledigt | `MAX_SPEED` auf `1200` px/s, ruhigere Streaks/Shake/Staub, stärkere Tunnel- und Waggon-Abdunklung |
 
 ## Basisstand (Archiv)
 
