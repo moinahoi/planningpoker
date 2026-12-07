@@ -13,6 +13,7 @@ Fortlaufende Übersicht aller Features und Änderungen über Sessions hinweg.
 | Hintergrund während Fahrt abdunkeln & Score-Spotlights | UI / `SubwayScene`, `GameRoom`, `index.css` | Erledigt | Tunnelfahrt deutlich dunkler/ruhiger, aufgedeckte Seats über `frontCanvas` gehoben, jeder Score mit Lichtkegel, Halo und größerem Ticket |
 | U-Bahn-Fahrt verlangsamen & weiter abdunkeln | UI / `SubwayScene` | Erledigt | `MAX_SPEED` auf `1200` px/s, ruhigere Streaks/Shake/Staub, stärkere Tunnel- und Waggon-Abdunklung |
 | Game-ID bei direktem `/game/:gameId`-Link im neuen Fenster behalten | Routing / `GameRoom`, `HomePage` | Erledigt | Weiterleitung auf `/invite/:gameId` (mit `replace: true`) statt `/` bei fehlendem Namen; `trim()`-Abgleich gegen Redirect-Schleife |
+| Release `v2.1.0` | Release | Erledigt | Version auf `2.1.0` in Root, Server und Client gebumpt, getaggt (`v2.1.0`) und gepusht |
 
 ## Basisstand (Archiv)
 
