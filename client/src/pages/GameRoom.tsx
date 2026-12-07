@@ -3,11 +3,28 @@ import { useParams, useNavigate } from 'react-router'
 import { io, Socket } from 'socket.io-client'
 import EmojiLauncher from '../components/EmojiLauncher'
 import EmojiThrowOverlay, { type EmojiThrowOverlayHandle } from '../components/EmojiThrowOverlay'
+import SubwayAvatar from '../components/SubwayAvatar'
+import SubwayScene from '../components/SubwayScene'
 import { PRESET_EMOJIS } from '../data/emojiPalette'
+import {
+  AVATARS,
+  DEFAULT_AVATAR,
+  TICKET_CARDS,
+  getPlayerSlot,
+  getScoreVerdict,
+  getStation,
+  getStoredAvatar,
+  normalizeAvatar,
+  saveStoredAvatar,
+  type AvatarId,
+  type CardValue,
+} from '../data/hamburgTransit'
+import { playDoorChime, playTicketPunch, playTrainTransition } from '../utils/subwayAudio'
 
 interface Player {
   id: string
   name: string
+  avatar?: AvatarId
   card: number | string | null | true // null = not selected, true = selected but hidden
 }
 
@@ -17,6 +34,7 @@ interface GameState {
   revealed: boolean
   average: string | null
   countdown?: number | null
+  stationIndex?: number
 }
 
 interface EmojiThrownEvent {
@@ -31,15 +49,16 @@ interface HitFeedback {
   dir: number
 }
 
-type CardValue = number | string;
-const FIBONACCI_CARDS: CardValue[] = [0, 1, 2, 3, 5, 8, 13, 21, '?', '☕']
-
 const GameRoom = () => {
   const { gameId } = useParams<{ gameId: string }>()
   const navigate = useNavigate()
   const [socket, setSocket] = useState<Socket | null>(null)
   const [gameState, setGameState] = useState<GameState | null>(null)
   const [playerName] = useState(() => localStorage.getItem('playerName') ?? '')
+  const [playerAvatar, setPlayerAvatar] = useState<AvatarId>(
+    () => getStoredAvatar() ?? DEFAULT_AVATAR,
+  )
+  const [avatarMenuOpen, setAvatarMenuOpen] = useState(false)
   const [selectedCard, setSelectedCard] = useState<CardValue | null>(null)
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
@@ -56,10 +75,14 @@ const GameRoom = () => {
   const [hoveredPlayerId, setHoveredPlayerId] = useState<string | null>(null)
   const [hitPlayers, setHitPlayers] = useState<Record<string, HitFeedback>>({})
   const playerRefs = useRef<Map<string, HTMLDivElement>>(new Map())
+  const avatarMenuRef = useRef<HTMLDivElement | null>(null)
   const overlayRef = useRef<EmojiThrowOverlayHandle | null>(null)
   const hitTimersRef = useRef<Map<string, number>>(new Map())
   const hoverCloseTimerRef = useRef<number | null>(null)
   const isPaletteOpenRef = useRef(false)
+  const initialAvatarRef = useRef<AvatarId>(playerAvatar)
+  const prevRevealedRef = useRef(false)
+  const prevCountdownRef = useRef<number | null>(null)
 
   const clearHoverCloseTimer = useCallback(() => {
     if (hoverCloseTimerRef.current !== null) {
@@ -123,6 +146,25 @@ const GameRoom = () => {
     }
   }, [hoveredPlayerId, clearHoverCloseTimer])
 
+  // Close in-game avatar switcher on outside click / Escape
+  useEffect(() => {
+    if (!avatarMenuOpen) return
+    const handleDown = (event: MouseEvent) => {
+      if (avatarMenuRef.current && !avatarMenuRef.current.contains(event.target as Node)) {
+        setAvatarMenuOpen(false)
+      }
+    }
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setAvatarMenuOpen(false)
+    }
+    document.addEventListener('mousedown', handleDown)
+    document.addEventListener('keydown', handleKey)
+    return () => {
+      document.removeEventListener('mousedown', handleDown)
+      document.removeEventListener('keydown', handleKey)
+    }
+  }, [avatarMenuOpen])
+
   const getPlayerCenter = useCallback((playerId: string) => {
     const el = playerRefs.current.get(playerId)
     if (el) {
@@ -160,7 +202,7 @@ const GameRoom = () => {
     }
   }, [clearHoverCloseTimer])
 
-  // Check that the game exists, then connect and join. Leaving the room disconnects.
+  // Check that the game exists, then connect and join with persisted name + avatar.
   useEffect(() => {
     if (!gameId || !playerName) {
       navigate('/')
@@ -174,7 +216,7 @@ const GameRoom = () => {
       const res = await fetch(`/api/games/${gameId}`).catch(() => null)
       if (cancelled) return
       if (!res?.ok) {
-        setError('Game not found')
+        setError('Zug nicht gefunden')
         setIsConnecting(false)
         return
       }
@@ -183,12 +225,15 @@ const GameRoom = () => {
 
       s.on('connect', () => {
         setIsConnecting(false)
-        s.emit('join-game', { gameId, playerName })
+        s.emit('join-game', {
+          gameId,
+          playerName,
+          avatar: initialAvatarRef.current,
+        })
       })
 
       s.on('game-updated', (state: GameState) => {
         setGameState(state)
-        // Sync own selection with the server (e.g. reset on a new round)
         const own = s.id ? state.players[s.id]?.card : undefined
         if (own !== undefined && own !== true) setSelectedCard(own)
       })
@@ -204,7 +249,9 @@ const GameRoom = () => {
       })
 
       s.on('error', (err: { message: string }) => setError(err.message))
-      s.on('disconnect', () => setError('Disconnected from server. Please refresh the page.'))
+      s.on('disconnect', () =>
+        setError('Verbindung zum Stellwerk verloren. Bitte Seite neu laden.'),
+      )
 
       setSocket(s)
     }
@@ -223,7 +270,7 @@ const GameRoom = () => {
     audio.currentTime = 0
   }, [])
 
-  // Theme music plays while some, but not all, players have picked a card
+  // Theme music plays while some, but not all, players have stamped a ticket
   useEffect(() => {
     if (!gameState) return
     const players = Object.values(gameState.players)
@@ -231,11 +278,29 @@ const GameRoom = () => {
     const voting = picked > 0 && picked < players.length && !gameState.countdown && !gameState.revealed
     if (!isSoundEnabled || !voting) return stopMusic()
 
-    audioRef.current ??= Object.assign(new Audio('/Jeopardy-theme-song.mp3'), { loop: true, volume: 0.3 })
-    audioRef.current.play().catch(() => {}) // browsers may block autoplay
+    audioRef.current ??= Object.assign(new Audio('/Jeopardy-theme-song.mp3'), {
+      loop: true,
+      volume: 0.3,
+    })
+    audioRef.current.play().catch(() => {})
   }, [gameState, isSoundEnabled, stopMusic])
 
-  useEffect(() => stopMusic, [stopMusic]) // stop when leaving the room
+  // Subtle Hamburg U-Bahn door chime & traction-motor cues
+  useEffect(() => {
+    if (!gameState) return
+    const cd = gameState.countdown ?? null
+    if (isSoundEnabled && cd !== null && cd !== prevCountdownRef.current) {
+      playDoorChime(cd)
+    }
+    prevCountdownRef.current = cd
+
+    if (isSoundEnabled && gameState.revealed !== prevRevealedRef.current) {
+      playTrainTransition(gameState.revealed ? 'depart' : 'arrive')
+    }
+    prevRevealedRef.current = gameState.revealed
+  }, [gameState, isSoundEnabled])
+
+  useEffect(() => stopMusic, [stopMusic])
 
   const toggleSound = () =>
     setIsSoundEnabled((prev: boolean) => {
@@ -245,9 +310,17 @@ const GameRoom = () => {
 
   const handleCardSelect = (card: CardValue) => {
     setSelectedCard(card)
+    if (isSoundEnabled) playTicketPunch()
     socket?.emit('select-card', { card })
   }
-  // The server counts down 3-2-1 for everyone, then reveals
+
+  const handleChangeAvatar = (avatar: AvatarId) => {
+    setPlayerAvatar(avatar)
+    saveStoredAvatar(avatar)
+    socket?.emit('change-avatar', { avatar })
+    setAvatarMenuOpen(false)
+  }
+
   const handleRevealCards = () => socket?.emit('start-countdown')
   const handleNewRound = () => socket?.emit('new-round')
 
@@ -260,7 +333,6 @@ const GameRoom = () => {
     }
   }
 
-  // Copy game link to clipboard
   const copyGameLink = () => {
     const link = `${window.location.origin}/invite/${gameId}`
     navigator.clipboard.writeText(link)
@@ -270,10 +342,13 @@ const GameRoom = () => {
 
   if (isConnecting) {
     return (
-      <div className="flex h-screen items-center justify-center bg-gray-900">
-        <div className="text-center">
-          <h1 className="mb-4 text-2xl font-bold text-blue-400">Connecting to game...</h1>
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-blue-200 border-t-blue-600"></div>
+      <div className="flex h-screen items-center justify-center bg-[#04060a]">
+        <div className="subway-panel rounded-2xl border border-slate-700 px-8 py-6 text-center">
+          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-lg bg-[#00529b] text-2xl font-black text-white ring-2 ring-amber-400">
+            U
+          </div>
+          <h1 className="mb-3 text-lg font-bold text-amber-300">Verbinde mit Stellwerk…</h1>
+          <div className="mx-auto h-7 w-7 animate-spin rounded-full border-3 border-amber-200/30 border-t-amber-400" />
         </div>
       </div>
     )
@@ -281,12 +356,18 @@ const GameRoom = () => {
 
   if (error) {
     return (
-      <div className="flex h-screen items-center justify-center bg-gray-900 p-4">
-        <div className="max-w-md rounded-lg bg-gray-800 p-6 text-center shadow-md">
-          <h1 className="mb-4 text-2xl font-bold text-red-400">Error</h1>
-          <p className="mb-6 text-gray-300">{error}</p>
-          <button onClick={() => navigate('/')} className="rounded-md bg-blue-500 px-4 py-2 text-white hover:bg-blue-600">
-            Back to Home
+      <div className="flex h-screen items-center justify-center bg-[#04060a] p-4">
+        <div className="subway-panel max-w-md rounded-2xl border border-red-500/40 p-6 text-center">
+          <span className="mb-2 inline-block rounded bg-red-600 px-2 py-0.5 font-mono text-xs font-black text-white uppercase">
+            Betriebsstörung
+          </span>
+          <h1 className="mb-2 text-2xl font-black text-red-300">Halt vor Signal</h1>
+          <p className="mb-6 text-sm text-slate-300">{error}</p>
+          <button
+            onClick={() => navigate('/')}
+            className="cursor-pointer rounded-xl bg-amber-400 px-5 py-2.5 text-sm font-black text-slate-950 transition hover:bg-amber-300"
+          >
+            Zurück zum Bahnsteig
           </button>
         </div>
       </div>
@@ -295,10 +376,10 @@ const GameRoom = () => {
 
   if (!gameState) {
     return (
-      <div className="flex h-screen items-center justify-center bg-gray-900">
+      <div className="flex h-screen items-center justify-center bg-[#04060a]">
         <div className="text-center">
-          <h1 className="mb-4 text-2xl font-bold text-blue-400">Loading game...</h1>
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-blue-200 border-t-blue-600"></div>
+          <h1 className="mb-3 text-xl font-bold text-amber-300">Zug fährt ein…</h1>
+          <div className="mx-auto h-7 w-7 animate-spin rounded-full border-3 border-amber-200/30 border-t-amber-400" />
         </div>
       </div>
     )
@@ -306,137 +387,275 @@ const GameRoom = () => {
 
   const players = Object.values(gameState.players)
   const currentPlayer = socket && socket.id ? gameState.players[socket.id] : null
+  const stationIdx = gameState.stationIndex ?? 0
+  const station = getStation(stationIdx)
+  const nextStation = getStation(stationIdx + 1)
+  const votedCount = players.filter((p) => p.card !== null).length
+  const allVoted = players.length > 0 && votedCount === players.length
+  const anyVoted = votedCount > 0
+  const verdict = gameState.revealed
+    ? getScoreVerdict(
+        gameState.average,
+        players.map((p) => p.card),
+      )
+    : ''
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white">
-      {/* Header */}
-      <header className="border-b border-gray-700 bg-gray-800 p-4">
-        <div className="mx-auto flex max-w-6xl items-center justify-between">
-          <div className="flex items-center">
-            <svg className="mr-2 h-6 w-6 text-blue-400" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"></path>
-              <path d="M12 11l-5-3v6l5 3 5-3v-6l-5 3z" fill="white"></path>
-            </svg>
-            <h1 className="text-xl font-bold">Planning Poker: {gameId}</h1>
+    <div className="flex h-screen flex-col overflow-hidden bg-[#04060a] text-slate-100">
+      {/* Compact Diegetic Hamburg U-Bahn Header HUD */}
+      <header className="relative z-30 shrink-0 border-b border-slate-700/80 bg-gradient-to-b from-[#131b28] to-[#0a0f18] px-3 py-2 shadow-[0_8px_24px_rgba(0,0,0,0.6)] sm:px-5">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
+          {/* Station & Line Pill */}
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#00529b] text-lg font-black text-white ring-2 ring-amber-400/90">
+              U
+            </span>
+            <span
+              className="rounded px-1.5 py-0.5 font-mono text-xs font-black shadow-xs"
+              style={{ backgroundColor: station.lineColor, color: station.lineText }}
+            >
+              {station.line}
+            </span>
+            <div className="leading-tight">
+              <div className="flex items-center gap-2">
+                <h1 className="text-sm font-black tracking-tight text-white sm:text-base">
+                  {gameState.revealed ? 'Im Tunnel…' : station.name}
+                </h1>
+                <span className="rounded border border-slate-600/80 bg-slate-900 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-300">
+                  Zug: {gameId}
+                </span>
+              </div>
+              <p className="hidden text-[11px] text-slate-400 md:block">
+                {gameState.revealed
+                  ? `Nächster Halt: ${nextStation.name} (${nextStation.line})`
+                  : `${station.signSub} · ${players.length}/10 Fahrgäste`}
+              </p>
+            </div>
           </div>
-          
-          <div className="flex items-center gap-3">
+
+          {/* Right HUD Controls */}
+          <div className="flex items-center gap-2">
+            {/* Own clickable Avatar + Name badge (live avatar switcher!) */}
+            <div ref={avatarMenuRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setAvatarMenuOpen((o) => !o)}
+                aria-expanded={avatarMenuOpen}
+                aria-label="Avatar wechseln"
+                title="Avatar wechseln"
+                className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-600/80 bg-slate-900/90 py-0.5 pl-1 pr-2.5 text-sm transition hover:border-amber-400/70"
+              >
+                <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-md bg-slate-800">
+                  <SubwayAvatar avatar={playerAvatar} size="badge" animated={false} className="h-7 w-7" />
+                </span>
+                <span className="max-w-[110px] truncate text-xs font-bold text-slate-100 sm:text-sm">
+                  {playerName}
+                </span>
+              </button>
+
+              {avatarMenuOpen && (
+                <div
+                  role="dialog"
+                  aria-label="Avatar wechseln"
+                  className="subway-panel absolute right-0 top-full z-50 mt-2 w-72 rounded-xl border border-slate-600 p-2.5 shadow-2xl"
+                >
+                  <p className="mb-2 px-1 font-mono text-[10px] font-bold tracking-wider text-amber-300 uppercase">
+                    Fahrgast wechseln (bleibt gespeichert)
+                  </p>
+                  <div className="space-y-1">
+                    {AVATARS.map((av) => {
+                      const active = av.id === playerAvatar
+                      return (
+                        <button
+                          key={av.id}
+                          type="button"
+                          onClick={() => handleChangeAvatar(av.id)}
+                          className={`flex w-full cursor-pointer items-center gap-2.5 rounded-lg border px-2 py-1.5 text-left transition ${
+                            active
+                              ? 'border-amber-400 bg-amber-400/15 text-white'
+                              : 'border-transparent bg-slate-900/70 text-slate-300 hover:border-slate-600 hover:bg-slate-800'
+                          }`}
+                        >
+                          <SubwayAvatar avatar={av.id} size="badge" animated={false} className="h-9 w-9 shrink-0" />
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate text-xs font-extrabold">{av.name}</div>
+                            <div className="truncate text-[10px] text-slate-400">{av.role}</div>
+                          </div>
+                          {active && (
+                            <span className="rounded bg-amber-400 px-1 py-0.5 font-mono text-[9px] font-black text-slate-950">
+                              DU
+                            </span>
+                          )}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+
             <button
               onClick={() => navigate('/')}
-              className="rounded-md border border-blue-400 bg-transparent px-3 py-1 text-sm text-blue-400 hover:bg-blue-400 hover:text-white"
+              className="cursor-pointer rounded-lg border border-slate-600 bg-slate-800/80 px-2.5 py-1.5 text-xs font-bold text-slate-200 transition hover:border-amber-400/70 hover:text-white"
             >
-              New Game
+              Neuer Zug
             </button>
-            
-            <div className="flex items-center gap-2">
-              <div className="mr-2 flex h-8 w-8 items-center justify-center rounded-full bg-blue-500 text-white">
-                {playerName.charAt(0).toUpperCase()}
-              </div>
-              <span className="font-medium">{playerName}</span>
-            </div>
-            
+
             <button
               onClick={toggleSound}
-              className="flex h-8 w-8 items-center justify-center rounded-md border border-gray-600 bg-gray-700 text-gray-300 hover:bg-gray-600 hover:text-white transition-colors"
-              title={isSoundEnabled ? 'Mute sound' : 'Enable sound'}
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-600 bg-slate-800/80 text-slate-300 transition hover:border-amber-400/70 hover:text-white"
+              title={isSoundEnabled ? 'Ton ausschalten' : 'Ton einschalten'}
+              aria-label={isSoundEnabled ? 'Ton ausschalten' : 'Ton einschalten'}
             >
               {isSoundEnabled ? (
-                // Sound ON icon
-                <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"
+                  />
                 </svg>
               ) : (
-                // Sound OFF icon
-                <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"
+                  />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"
+                  />
                 </svg>
               )}
             </button>
-            
+
             <button
               onClick={copyGameLink}
-              className="rounded-md border border-blue-400 bg-transparent px-4 py-1 text-blue-400 hover:bg-blue-400 hover:text-white"
+              className="cursor-pointer rounded-lg border border-amber-400/70 bg-amber-400/10 px-3 py-1.5 text-xs font-extrabold text-amber-300 transition hover:bg-amber-400 hover:text-slate-950"
             >
-              {copied ? 'Copied!' : 'Invite players'}
+              {copied ? 'Kopiert!' : 'Einladen'}
             </button>
           </div>
         </div>
       </header>
 
-      {/* Game Area */}
-      <main className="mx-auto max-w-6xl p-4">
-        {/* Central Game Area - Centered both vertically and horizontally */}
-        <div className="relative mx-auto flex h-[calc(100vh-200px)] items-center justify-center">
-          {/* Table - Rectangular with rounded corners like in screenshot */}
-          <div className="relative h-64 w-[300px] rounded-lg border-2 border-gray-700 bg-gray-800 sm:h-[180px]">
-            {/* Table center */}
-            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center text-blue-300">
+      {/* Main 2.5D Animated Hamburg U-Bahn Stage */}
+      <main className="relative flex min-h-0 flex-1 flex-col">
+        <SubwayScene
+          stationIndex={stationIdx}
+          revealed={gameState.revealed}
+          countdown={gameState.countdown}
+          className="h-full w-full flex-1"
+        >
+          {/* Diegetic Center Zugzielanzeiger & Tunnel Score Display (crisp z-30 above atmospheric shafts!) */}
+          <div className="pointer-events-none absolute left-1/2 top-[34%] z-30 w-[min(92vw,376px)] -translate-x-1/2 -translate-y-1/2">
+            <div className="pointer-events-auto led-board rounded-xl border border-amber-400/35 px-4 py-3 text-center backdrop-blur-[2px]">
+              {/* Micro top LED status bar */}
+              <div className="mb-1.5 flex items-center justify-between border-b border-slate-700/80 pb-1 font-mono text-[10px] font-bold tracking-wider uppercase">
+                <span className="text-amber-300/90">
+                  {gameState.countdown
+                    ? '⚠ ZURÜCKBLEIBEN BITTE!'
+                    : gameState.revealed
+                      ? 'TUNNEL-AUSWERTUNG'
+                      : `${station.line} · ${station.name}`}
+                </span>
+                <span className="text-cyan-300">
+                  {votedCount}/{players.length} entwertet
+                </span>
+              </div>
+
               {players.length === 0 ? (
-                <div>
-                  <p className="mb-2">Feeling lonely? 😢</p>
+                <div className="py-1">
+                  <p className="mb-2 text-sm text-slate-300">Noch niemand im Waggon 😢</p>
                   <button
                     onClick={copyGameLink}
-                    className="rounded-md border border-blue-400 bg-transparent px-4 py-1 text-blue-400 hover:bg-blue-400 hover:text-white"
+                    className="cursor-pointer rounded-lg border border-amber-400 px-3 py-1 text-xs font-bold text-amber-300 hover:bg-amber-400 hover:text-slate-950"
                   >
-                    Invite players
+                    Einladen
                   </button>
                 </div>
               ) : gameState.countdown ? (
-                <div className="text-4xl font-bold text-blue-400 animate-pulse">
-                  {gameState.countdown}
+                <div className="py-1">
+                  <div className="animate-pulse font-mono text-5xl font-black leading-none text-red-400 led-text-red">
+                    {gameState.countdown}
+                  </div>
+                  <p className="mt-1 font-mono text-[11px] font-bold tracking-widest text-amber-300 uppercase">
+                    Türen schließen…
+                  </p>
                 </div>
               ) : gameState.revealed ? (
-                <button
-                  onClick={handleNewRound}
-                  className="rounded-md bg-blue-500 px-4 py-2 font-medium text-white hover:bg-blue-600 transition-all transform hover:scale-105"
-                >
-                  Start New Round
-                </button>
-              ) : players.some(player => player.card !== null) ? (
-                <button
-                  onClick={handleRevealCards}
-                  className="rounded-md bg-blue-500 px-4 py-2 font-medium text-white hover:bg-blue-600 transition-all transform hover:scale-105"
-                >
-                  Reveal Cards
-                </button>
+                <div className="animate-tunnel-score py-0.5">
+                  {gameState.average !== null ? (
+                    <div className="mb-1.5 flex items-baseline justify-center gap-2.5">
+                      <span
+                        data-testid="tunnel-average"
+                        className="font-mono text-5xl font-black leading-none text-amber-300 led-text-amber"
+                      >
+                        {gameState.average}
+                      </span>
+                      <span className="font-mono text-xs font-bold tracking-wider text-cyan-200 uppercase">
+                        Durchschnitt
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="mb-1.5 font-mono text-lg font-black text-cyan-300 led-text-cyan">
+                      Kaffeepause im Tunnel ☕
+                    </div>
+                  )}
+                  <p className="mb-2.5 text-xs italic text-slate-200/95">{verdict}</p>
+                  <button
+                    onClick={handleNewRound}
+                    className="cursor-pointer rounded-lg bg-gradient-to-b from-cyan-300 to-cyan-500 px-4 py-2 text-xs font-black tracking-wide text-slate-950 uppercase shadow-[0_0_24px_rgba(34,211,238,0.45)] transition hover:scale-[1.03] hover:brightness-110 active:scale-[0.98]"
+                  >
+                    Nächste Station → {nextStation.name}
+                  </button>
+                </div>
+              ) : anyVoted ? (
+                <div className="py-1">
+                  {allVoted && (
+                    <p className="mb-1.5 font-mono text-[10px] font-extrabold tracking-widest text-emerald-300 uppercase">
+                      ✓ Alle eingestiegen!
+                    </p>
+                  )}
+                  <button
+                    onClick={handleRevealCards}
+                    className={`cursor-pointer rounded-lg px-4 py-2 text-xs font-black tracking-wide text-slate-950 uppercase transition hover:scale-[1.03] active:scale-[0.98] ${
+                      allVoted
+                        ? 'bg-gradient-to-b from-amber-300 to-amber-500 shadow-[0_0_28px_rgba(251,191,36,0.65)] ring-2 ring-amber-200/80'
+                        : 'bg-gradient-to-b from-amber-300 to-amber-500 shadow-[0_6px_18px_rgba(245,158,11,0.35)]'
+                    }`}
+                  >
+                    Türen schließen &amp; aufdecken
+                  </button>
+                </div>
               ) : (
-                <p>Pick your cards!</p>
+                <div className="py-2">
+                  <p className="font-mono text-sm font-extrabold tracking-wide text-amber-300 led-text-amber">
+                    Fahrkarten entwerten!
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-slate-400">
+                    Unten ein Ticket ziehen — dann geht&apos;s ab in den Tunnel.
+                  </p>
+                </div>
               )}
             </div>
           </div>
-          
-          {/* Players positioned very close around the rectangular table like in screenshot */}
+
+          {/* Grounded Passengers (max 10) integrated into the 2.5D U-Bahn interior */}
           {players.map((player, index) => {
-            // Position players based on number of players
-            let left = 50;
-            let top = 50;
-            
-            // For 1-2 players, position them above and below
-            if (players.length <= 2) {
-              if (index === 0) top = 25; // First player on top, closer to table
-              if (index === 1) top = 75; // Second player on bottom, closer to table
-            }
-            // For 3-4 players, position them in a cross pattern
-            else if (players.length <= 4) {
-              if (index === 0) { left = 50; top = 25; } // Top, closer to table
-              if (index === 1) { left = 75; top = 50; } // Right, closer to table
-              if (index === 2) { left = 50; top = 75; } // Bottom, closer to table
-              if (index === 3) { left = 25; top = 50; } // Left, closer to table
-            }
-            // For more players, position them around the table
-            else {
-              const angle = (index * (360 / players.length)) * (Math.PI / 180);
-              const radius = 40; // Further reduced radius to bring players very close to the table
-              
-              left = 50 + radius * Math.cos(angle - Math.PI/2) / 2; // % of container, starting from top (- Math.PI/2)
-              top = 50 + radius * Math.sin(angle - Math.PI/2) / 2; // % of container
-            }
-            
+            const slot = getPlayerSlot(index, players.length)
             const isSelf = player.id === currentPlayer?.id
             const isTargetable = Boolean(currentPlayer && !isSelf)
             const isHovered = isTargetable && hoveredPlayerId === player.id
             const hitState = hitPlayers[player.id]
+            const hasVoted = player.card !== null
+            const showValue = gameState.revealed && player.card !== null && player.card !== true
+            const avatarId = normalizeAvatar(player.avatar)
 
             return (
               <div
@@ -445,6 +664,8 @@ const GameRoom = () => {
                   if (el) playerRefs.current.set(player.id, el)
                   else playerRefs.current.delete(player.id)
                 }}
+                data-testid="player-seat"
+                data-player-name={player.name}
                 onMouseEnter={isTargetable ? () => openHoverMenu(player.id) : undefined}
                 onMouseLeave={isTargetable ? () => scheduleCloseHoverMenu(player.id) : undefined}
                 onFocus={isTargetable ? () => openHoverMenu(player.id) : undefined}
@@ -452,112 +673,181 @@ const GameRoom = () => {
                 tabIndex={isTargetable ? 0 : undefined}
                 className={`absolute flex flex-col items-center ${
                   isTargetable ? 'group cursor-pointer select-none focus:outline-hidden' : ''
-                } ${isHovered ? 'z-30' : ''}`}
-                style={{ left: `${left}%`, top: `${top}%`, transform: 'translate(-50%, -50%)' }}
+                }`}
+                style={{
+                  left: `${slot.left}%`,
+                  top: `${slot.top}%`,
+                  zIndex: isHovered ? 40 : slot.zIndex,
+                  transform: `translate(-50%, -50%) scale(${slot.scale})`,
+                }}
               >
                 {isHovered && (
                   <div
-                    className="absolute bottom-full left-1/2 z-30 -translate-x-1/2 pb-2"
+                    className="absolute bottom-full left-1/2 z-40 -translate-x-1/2 pb-1.5"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <EmojiLauncher
                       targetPlayerName={player.name}
                       recentEmoji={recentCustomEmoji}
                       onThrow={(emoji) => handleThrowEmoji(player.id, emoji)}
-                      palettePlacement={top < 50 ? 'below' : 'above'}
-                      paletteAlign={left < 35 ? 'left' : left > 65 ? 'right' : 'center'}
+                      palettePlacement={slot.top < 58 ? 'below' : 'above'}
+                      paletteAlign={slot.left < 30 ? 'left' : slot.left > 70 ? 'right' : 'center'}
                       onPaletteOpenChange={handlePaletteOpenChange}
                     />
                   </div>
                 )}
 
-                <div
-                  key={hitState?.count ?? 0}
-                  className={`relative flex flex-col items-center transition-transform ${
-                    isTargetable ? 'group-hover:scale-105 group-focus-visible:scale-105' : ''
-                  } ${hitState ? 'animate-hit-wobble' : ''}`}
-                  style={hitState ? ({ '--hit-dir': hitState.dir } as CSSProperties) : undefined}
-                >
-                  {/* Card */}
-                  {player.card === null ? (
-                    <div className="mb-2 h-16 w-12 rounded-md border-2 border-dashed border-gray-600 bg-gray-700 transition-colors group-hover:border-blue-400/70"></div>
-                  ) : (
-                    <div
-                      className={`mb-2 flex h-16 w-12 items-center justify-center rounded-md border-2 ${
-                        // Always show blue styling for selected cards
-                        'border-blue-500 bg-blue-500 text-white'
-                      }`}
-                    >
-                      {gameState.revealed && player.card !== null && player.card !== true ? (
-                        <span className="text-lg font-bold">{player.card}</span>
+                <div className={slot.depth === 'front' ? 'parallax-front' : 'parallax-back'}>
+                  <div
+                    key={hitState?.count ?? 0}
+                    className={`relative flex flex-col items-center transition-transform duration-200 ${
+                      isTargetable ? 'group-hover:scale-105 group-focus-visible:scale-105' : ''
+                    } ${hitState ? 'animate-hit-wobble' : ''}`}
+                    style={hitState ? ({ '--hit-dir': hitState.dir } as CSSProperties) : undefined}
+                  >
+                    {/* Floating Entwertete Fahrkarte (Vote Badge) */}
+                    <div className="mb-0.5 flex h-11 items-center justify-center">
+                      {!hasVoted ? (
+                        <div className="ticket-stub flex h-10 w-9 items-center justify-center rounded border border-dashed border-slate-400/55 bg-slate-900/55 text-[10px] font-mono text-slate-400 backdrop-blur-[1px] transition-colors group-hover:border-amber-400/80">
+                          ···
+                        </div>
+                      ) : showValue ? (
+                        <div
+                          key={`rev-${String(player.card)}`}
+                          className="animate-ticket-stamp ticket-stub relative flex h-11 w-11 flex-col items-center justify-center rounded border-2 border-amber-300 bg-gradient-to-b from-amber-50 to-amber-200 text-slate-950 shadow-[0_0_20px_rgba(251,191,36,0.55)]"
+                        >
+                          <span className="h-1.5 w-full bg-rose-600" aria-hidden="true" />
+                          <span className="flex flex-1 items-center text-base font-black leading-none">
+                            {player.card}
+                          </span>
+                        </div>
                       ) : (
-                        <span className="text-xs font-medium">?</span>
+                        <div
+                          key="voted-hidden"
+                          className="animate-ticket-stamp ticket-stub relative flex h-10 w-9 flex-col items-center justify-center rounded border-2 border-amber-400/90 bg-gradient-to-b from-[#00529b] to-[#082442] text-amber-300 shadow-[0_4px_14px_rgba(0,0,0,0.6)]"
+                        >
+                          <span className="h-1 w-full bg-rose-500" aria-hidden="true" />
+                          <span className="text-sm font-black leading-tight">?</span>
+                          <span className="font-mono text-[6px] font-bold tracking-tight text-amber-200/90">
+                            OK
+                          </span>
+                        </div>
                       )}
                     </div>
-                  )}
 
-                  {/* Player name */}
-                  <div className="flex items-center justify-center rounded-md bg-gray-800 px-2 py-1 transition-colors group-hover:ring-1 group-hover:ring-blue-400/70">
-                    <span className="text-sm font-medium">{player.name}</span>
-                    {isSelf && (
-                      <span className="ml-1 text-xs text-blue-400">(You)</span>
-                    )}
+                    {/* Full-body animated Avatar with grounded contact shadow */}
+                    <div
+                      className={`relative h-[108px] w-[92px] sm:h-[132px] sm:w-[112px] lg:h-[150px] lg:w-[128px] ${
+                        slot.depth === 'back' ? 'brightness-[0.86]' : ''
+                      }`}
+                    >
+                      {/* Grounded dark contact shadow painted right onto the wagon floor */}
+                      <div
+                        aria-hidden="true"
+                        className="absolute bottom-0.5 left-1/2 h-4 w-[76%] -translate-x-1/2 rounded-full bg-black/80 blur-[4px]"
+                      />
+                      <SubwayAvatar
+                        avatar={avatarId}
+                        size="scene"
+                        voted={hasVoted}
+                        revealed={gameState.revealed}
+                        className="relative h-full w-full drop-shadow-[0_10px_14px_rgba(0,0,0,0.75)]"
+                      />
+                    </div>
+
+                    {/* Crisp Hamburg Enamel Nameplate */}
+                    <div
+                      className={`-mt-1 flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-extrabold shadow-[0_4px_12px_rgba(0,0,0,0.85)] transition-colors ${
+                        isSelf
+                          ? 'border-amber-400 bg-[#0c2749] text-white'
+                          : 'border-slate-300/70 bg-[#0a192f]/95 text-slate-100 group-hover:border-amber-400'
+                      }`}
+                    >
+                      <span className="max-w-[96px] truncate">{player.name}</span>
+                      {isSelf && <span className="font-mono text-[10px] text-amber-300">(Du)</span>}
+                    </div>
                   </div>
                 </div>
               </div>
-            );
+            )
           })}
-          
-        </div>
+        </SubwayScene>
 
         <EmojiThrowOverlay ref={overlayRef} onImpact={handlePlayerImpact} />
+      </main>
 
-        {/* Results Overlay - Only shown when cards are revealed */}
-        {gameState.revealed && gameState.average !== null && (
-          <div className="fixed bottom-0 left-0 right-0 z-20 bg-gray-800 p-6 shadow-lg">
-            <div className="flex items-center justify-center">
-              <div className="mr-4 text-4xl font-bold text-blue-400">{gameState.average}</div>
-              <div className="text-xl text-gray-300">Average estimate</div>
-            </div>
+      {/* Bottom Diegetic Fahrkarten-Entwerter Deck */}
+      <footer
+        className={`relative z-30 shrink-0 border-t border-slate-700/80 bg-gradient-to-b from-[#0d1420] to-[#05080f] px-2 pb-2.5 pt-2 shadow-[0_-10px_30px_rgba(0,0,0,0.75)] transition-opacity duration-300 ${
+          gameState.revealed ? 'opacity-50' : 'opacity-100'
+        }`}
+      >
+        <div className="mx-auto max-w-5xl">
+          <div className="mb-1.5 flex items-center justify-center gap-2 text-[11px] font-bold tracking-wide text-slate-400">
+            <span className="text-amber-300">
+              {gameState.revealed
+                ? 'Fahrt läuft — auf „Nächste Station“ klicken für die nächste Story'
+                : 'Zieh deine Fahrkarte (Tarifzone AB) 👇'}
+            </span>
           </div>
-        )}
-        
-        {/* Card Selection - Fixed at bottom of screen */}
-        <div className={`fixed bottom-0 left-0 right-0 p-3 ${gameState.revealed && gameState.average !== null ? 'opacity-0' : 'opacity-100'} transition-opacity duration-300`}>
-          <div className="mx-auto max-w-4xl">
-            {/* Card selection text */}
-            <div className="mb-2 text-center">
-              <p className="text-blue-400 font-medium">Choose your card 👇</p>
-            </div>
-            
-            {/* Cards - Centered grid */}
-            <div className="flex justify-center">
-              <div className="grid grid-cols-10 gap-2" style={{ maxWidth: "800px" }}>
-              {FIBONACCI_CARDS.map((card) => {
-                // Convert both to strings for comparison to handle both number and string cards
-                const isSelected = String(selectedCard) === String(card);
-                
+
+          <div className="flex justify-center overflow-x-auto pb-0.5 pt-1.5">
+            <div className="flex items-end gap-1.5 sm:gap-2">
+              {TICKET_CARDS.map((ticket) => {
+                const isSelected = String(selectedCard) === String(ticket.value)
                 return (
                   <button
-                    key={card}
-                    onClick={() => handleCardSelect(card)}
-                    className={`flex h-28 w-[50px] min-w-[50px] items-center justify-center rounded-md border-2 ${
-                      isSelected
-                        ? 'border-blue-500 bg-blue-500 text-white'
-                        : 'border-blue-500 bg-gray-900 text-gray-300 hover:bg-gray-800'
-                    }`}
+                    key={String(ticket.value)}
+                    type="button"
+                    aria-label={String(ticket.value)}
+                    onClick={() => handleCardSelect(ticket.value)}
                     disabled={gameState.revealed}
+                    className={`ticket-stub group relative flex h-[86px] w-[66px] shrink-0 flex-col justify-between overflow-hidden rounded-md border-2 text-left transition-all duration-150 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-400 sm:h-[94px] sm:w-[76px] md:w-[84px] ${
+                      isSelected
+                        ? '-translate-y-2 border-amber-300 bg-gradient-to-b from-[#fffbeb] to-[#fde68a] text-slate-950 shadow-[0_10px_24px_rgba(251,191,36,0.45)]'
+                        : 'border-slate-600/90 bg-gradient-to-b from-[#1a2434] to-[#0f1623] text-slate-100 hover:-translate-y-1.5 hover:border-amber-400/80 hover:from-[#233146] hover:to-[#131d2d]'
+                    } ${gameState.revealed ? 'cursor-not-allowed' : 'cursor-pointer'}`}
                   >
-                    <span className="text-xl font-bold">{card}</span>
+                    {/* Top color-coded HVV tariff zone stripe */}
+                    <div
+                      className="flex items-center justify-between px-1.5 py-0.5 font-mono text-[8px] font-black tracking-tighter text-slate-950"
+                      style={{ backgroundColor: ticket.stripe }}
+                    >
+                      <span className="truncate">{ticket.zone}</span>
+                    </div>
+
+                    {/* Main Fibonacci value */}
+                    <div className="flex flex-1 flex-col items-center justify-center border-y border-dashed border-current/20 px-1">
+                      <span className="text-xl font-black leading-none sm:text-2xl">
+                        {ticket.value}
+                      </span>
+                    </div>
+
+                    {/* Bottom witty Hamburg tariff name */}
+                    <div
+                      className={`truncate px-1 py-0.5 text-center font-mono text-[7.5px] font-bold tracking-tight sm:text-[8px] ${
+                        isSelected ? 'text-amber-950' : 'text-slate-300/90'
+                      }`}
+                    >
+                      {ticket.label}
+                    </div>
+
+                    {/* Diagonal "ENTW." validator stamp tucked on upper-right edge */}
+                    {isSelected && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute right-0.5 top-[18px] rotate-12 rounded border border-rose-700/80 bg-amber-100/90 px-0.5 font-mono text-[6px] font-black tracking-tight text-rose-800"
+                      >
+                        OK
+                      </span>
+                    )}
                   </button>
-                );
+                )
               })}
-              </div>
             </div>
-            
           </div>
         </div>
-      </main>
+      </footer>
     </div>
   )
 }

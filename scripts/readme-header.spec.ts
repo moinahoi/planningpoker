@@ -7,7 +7,7 @@ const OUTPUT = path.join(__dirname, '..', 'docs', 'header.png')
 const VIEWPORT = { width: 960, height: 600 }
 
 const seat = (page: Page, name: string) =>
-  page.locator('div.absolute.flex-col').filter({ hasText: name })
+  page.getByTestId('player-seat').filter({ hasText: name })
 const pick = (page: Page, card: string) =>
   page.getByRole('button', { name: card, exact: true }).click()
 
@@ -26,16 +26,22 @@ test('README header image', async ({ browser }) => {
   }
   const [alice, bob, carol, dave] = users
 
-  // Alice creates the game, the others join via invite link
+  // Alice creates the game, the others join via invite link with distinct avatars
   await alice.goto('/')
-  await alice.getByLabel('Your Name').fill('Alice')
-  await alice.getByRole('button', { name: 'Create New Game' }).click()
-  await expect(alice.getByText('(You)')).toBeVisible()
+  await alice.getByRole('radio', { name: /Kalle vom Kiez/ }).click()
+  await alice.getByLabel('Dein Name').fill('Alice')
+  await alice.getByRole('button', { name: 'Neuen Zug starten' }).click()
+  await expect(alice.getByText('(Du)')).toBeVisible()
   const gameId = alice.url().split('/game/')[1]
-  for (const [page, name] of [[bob, 'Bob'], [carol, 'Carol'], [dave, 'Dave']] as const) {
+  for (const [page, name, avatar] of [
+    [bob, 'Bob', 'Biep-Bernd'],
+    [carol, 'Carol', 'Rocco Rotier'],
+    [dave, 'Dave', 'Münz-Manni'],
+  ] as const) {
     await page.goto(`/invite/${gameId}`)
-    await page.getByLabel('Your Name').fill(name)
-    await page.getByRole('button', { name: 'Join This Game' }).click()
+    await page.getByRole('radio', { name: new RegExp(avatar) }).click()
+    await page.getByLabel('Dein Name').fill(name)
+    await page.getByRole('button', { name: 'In diesen Zug einsteigen' }).click()
     await expect(seat(alice, name)).toBeVisible()
   }
 
@@ -49,9 +55,9 @@ test('README header image', async ({ browser }) => {
   // 2) Revealed after the countdown
   await pick(dave, '3')
   await expect(seat(alice, 'Dave')).toContainText('?')
-  await alice.getByRole('button', { name: 'Reveal Cards' }).click()
-  await expect(alice.getByText('Average estimate')).toBeVisible({ timeout: 6000 })
-  await alice.waitForTimeout(400) // let the card deck fade out
+  await alice.getByRole('button', { name: 'Türen schließen & aufdecken' }).click()
+  await expect(alice.getByTestId('tunnel-average')).toBeVisible({ timeout: 6000 })
+  await alice.waitForTimeout(1200) // let doors slam shut and train rush into the tunnel
   const revealed = await shoot(alice)
 
   // Compose the banner

@@ -18,8 +18,14 @@ const PORT = process.env.PORT || 8000;
 const VERSION = process.env.APP_VERSION || require("./package.json").version;
 const GAME_TTL_MS = 60 * 60 * 1000;
 const VALID_CARDS = [0, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, "?", "☕"];
+const VALID_AVATARS = ["dealer", "aztec", "spinner", "kontrolleur", "automat"];
+const DEFAULT_AVATAR = VALID_AVATARS[0];
+const STATION_COUNT = 8;
+const MAX_PLAYERS = 10;
 
-// In-memory store: gameId -> { id, players: { socketId: { id, name, card } }, revealed, countdown, createdAt }
+const normalizeAvatar = (avatar) => (VALID_AVATARS.includes(avatar) ? avatar : DEFAULT_AVATAR);
+
+// In-memory store: gameId -> { id, players: { socketId: { id, name, avatar, card } }, revealed, countdown, stationIndex, createdAt }
 const games = {};
 
 app.post("/games", (req, res) => {
@@ -30,6 +36,7 @@ app.post("/games", (req, res) => {
     revealed: false,
     createdAt: Date.now(),
     countdown: null,
+    stationIndex: 0,
   };
   res.json({ gameId });
 });
@@ -55,31 +62,63 @@ io.on("connection", (socket) => {
     socket.emit("game-updated", getGameState(gameId, socket.id));
     socket.to(gameId).emit("game-updated", getGameState(gameId));
   };
+  // Every socket sits in a room named after its id: send each player their own view.
+  const broadcastPersonalized = () => {
+    const current = game();
+    if (!current) return;
+    for (const id of Object.keys(current.players)) {
+      io.to(id).emit("game-updated", getGameState(gameId, id));
+    }
+  };
   const requireGame = () => {
     if (game()) return true;
     socket.emit("error", { message: "Not in an active game" });
     return false;
   };
 
-  socket.on("join-game", ({ gameId: requestedId, playerName: name }) => {
+  socket.on("join-game", ({ gameId: requestedId, playerName: name, avatar }) => {
     const target = games[requestedId];
     if (!target) {
       socket.emit("error", { message: "Game not found" });
       return;
     }
 
+    // A reload reconnects with a new socket id: replace the stale entry with the same name.
+    let replacing = false;
+    for (const [id, player] of Object.entries(target.players)) {
+      if (player.name === name && id !== socket.id) {
+        delete target.players[id];
+        replacing = true;
+      }
+    }
+
+    if (!replacing && !target.players[socket.id] && Object.keys(target.players).length >= MAX_PLAYERS) {
+      socket.emit("error", { message: "Waggon voll! Maximal 10 Fahrgäste pro Zug." });
+      return;
+    }
+
     gameId = requestedId;
     playerName = name;
 
-    // A reload reconnects with a new socket id: replace the stale entry with the same name.
-    for (const [id, player] of Object.entries(target.players)) {
-      if (player.name === name && id !== socket.id) delete target.players[id];
-    }
-
-    target.players[socket.id] = { id: socket.id, name, card: null };
+    target.players[socket.id] = { id: socket.id, name, avatar: normalizeAvatar(avatar), card: null };
     socket.join(gameId);
-    broadcastFrom();
-    console.log(`Player ${name} joined game ${gameId}`);
+    broadcastPersonalized();
+    console.log(`Player ${name} (${normalizeAvatar(avatar)}) joined game ${gameId}`);
+  });
+
+  socket.on("change-avatar", ({ avatar } = {}) => {
+    if (!requireGame()) return;
+    if (!VALID_AVATARS.includes(avatar)) {
+      socket.emit("error", { message: "Invalid avatar" });
+      return;
+    }
+    const player = game().players[socket.id];
+    if (!player) {
+      socket.emit("error", { message: "Player not found in game" });
+      return;
+    }
+    player.avatar = avatar;
+    broadcastPersonalized();
   });
 
   socket.on("select-card", ({ card }) => {
@@ -123,6 +162,7 @@ io.on("connection", (socket) => {
     const current = game();
     current.revealed = false;
     current.countdown = null;
+    current.stationIndex = ((current.stationIndex ?? 0) + 1) % STATION_COUNT;
     for (const player of Object.values(current.players)) player.card = null;
     broadcast();
   });
@@ -181,6 +221,7 @@ function getGameState(gameId, forPlayerId = null) {
     revealed: game.revealed,
     average: game.revealed ? calculateAverage(game) : null,
     countdown: game.countdown,
+    stationIndex: game.stationIndex ?? 0,
   };
 }
 
@@ -207,4 +248,4 @@ if (require.main === module) {
   server.listen(PORT, () => console.log(`Planning Poker server v${VERSION} running on port ${PORT}`));
 }
 
-module.exports = { app, server, io, games, getGameState, calculateAverage };
+module.exports = { app, server, io, games, getGameState, calculateAverage, VALID_AVATARS, MAX_PLAYERS, STATION_COUNT };

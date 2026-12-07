@@ -27,13 +27,18 @@ const server = (event: string, payload?: unknown) =>
 type Card = number | string | null | true
 function state(cards: Record<string, Card>, extra: object = {}) {
   const names: Record<string, string> = { me: 'Alice', bob: 'Bob' }
+  const avatars: Record<string, string> = { me: 'aztec', bob: 'kontrolleur' }
   return {
     id: 'g1',
     revealed: false,
     average: null,
     countdown: null,
+    stationIndex: 0,
     players: Object.fromEntries(
-      Object.entries(cards).map(([id, card]) => [id, { id, name: names[id], card }]),
+      Object.entries(cards).map(([id, card]) => [
+        id,
+        { id, name: names[id] ?? id, avatar: avatars[id] ?? 'dealer', card },
+      ]),
     ),
     ...extra,
   }
@@ -55,7 +60,7 @@ function renderRoom() {
 
 async function enterRoom(initial = state({ me: null, bob: null })) {
   renderRoom()
-  await screen.findByText('Connecting to game...')
+  await screen.findByText('Verbinde mit Stellwerk…')
   await vi.waitFor(() => expect(fake.handlers.connect).toBeDefined())
   await server('connect')
   await server('game-updated', initial)
@@ -64,6 +69,7 @@ async function enterRoom(initial = state({ me: null, bob: null })) {
 beforeEach(() => {
   localStorage.clear()
   localStorage.setItem('playerName', 'Alice')
+  localStorage.setItem('playerAvatar', 'aztec')
   for (const key of Object.keys(fake.handlers)) delete fake.handlers[key]
   fake.socket.emit.mockClear()
   fetchMock.mockReset().mockResolvedValue({ ok: true })
@@ -84,20 +90,25 @@ describe('GameRoom: entering', () => {
   test('shows an error for an unknown game', async () => {
     fetchMock.mockResolvedValue({ ok: false, status: 404 })
     renderRoom()
-    expect(await screen.findByText('Game not found')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'Back to Home' }))
+    expect(await screen.findByText('Zug nicht gefunden')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Zurück zum Bahnsteig' }))
     expect(await screen.findByText('home page')).toBeTruthy()
   })
 
-  test('checks the game, connects and joins with the stored name', async () => {
+  test('checks the game, connects and joins with stored name and avatar', async () => {
     await enterRoom()
     expect(fetchMock).toHaveBeenCalledWith('/api/games/g1')
     expect(fake.io).toHaveBeenCalledWith('/', { path: '/api/socket.io', query: { gameId: 'g1' } })
-    expect(fake.socket.emit).toHaveBeenCalledWith('join-game', { gameId: 'g1', playerName: 'Alice' })
-    expect(screen.getByText('Planning Poker: g1')).toBeTruthy()
-    expect(screen.getByText('(You)')).toBeTruthy()
+    expect(fake.socket.emit).toHaveBeenCalledWith('join-game', {
+      gameId: 'g1',
+      playerName: 'Alice',
+      avatar: 'aztec',
+    })
+    expect(screen.getByText('Zug: g1')).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Landungsbrücken' })).toBeTruthy()
+    expect(screen.getByText('(Du)')).toBeTruthy()
     expect(screen.getByText('Bob')).toBeTruthy()
-    expect(screen.getByText('Pick your cards!')).toBeTruthy()
+    expect(screen.getByText('Fahrkarten entwerten!')).toBeTruthy()
   })
 
   test('shows server errors and disconnects', async () => {
@@ -109,12 +120,14 @@ describe('GameRoom: entering', () => {
   test('shows a message when the connection drops', async () => {
     await enterRoom()
     await server('disconnect')
-    expect(screen.getByText('Disconnected from server. Please refresh the page.')).toBeTruthy()
+    expect(
+      screen.getByText('Verbindung zum Stellwerk verloren. Bitte Seite neu laden.'),
+    ).toBeTruthy()
   })
 })
 
-describe('GameRoom: voting round', () => {
-  test('selecting a card sends it to the server', async () => {
+describe('GameRoom: voting round & tunnel transition', () => {
+  test('selecting a ticket sends it to the server', async () => {
     await enterRoom()
     fireEvent.click(screen.getByRole('button', { name: '5' }))
     expect(fake.socket.emit).toHaveBeenCalledWith('select-card', { card: 5 })
@@ -122,77 +135,88 @@ describe('GameRoom: voting round', () => {
     expect(fake.socket.emit).toHaveBeenCalledWith('select-card', { card: '☕' })
   })
 
-  test('offers all ten cards', async () => {
+  test('offers all ten ticket cards', async () => {
     await enterRoom()
     for (const card of ['0', '1', '2', '3', '5', '8', '13', '21', '?', '☕']) {
       expect(screen.getByRole('button', { name: card })).toBeTruthy()
     }
   })
 
-  test('another player\'s card stays hidden and enables Reveal', async () => {
+  test('another player vote stays hidden and enables door-close reveal', async () => {
     await enterRoom()
     await server('game-updated', state({ me: null, bob: true }))
-    expect(screen.queryByText('Pick your cards!')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Reveal Cards' }))
+    expect(screen.queryByText('Fahrkarten entwerten!')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Türen schließen & aufdecken' }))
     expect(fake.socket.emit).toHaveBeenCalledWith('start-countdown')
   })
 
-  test('shows the countdown', async () => {
+  test('shows the countdown and door warning', async () => {
     await enterRoom()
     await server('game-updated', state({ me: 5, bob: true }, { countdown: 2 }))
-    expect(screen.getByText('2', { selector: 'div' })).toBeTruthy() // the card "2" is a span
-    expect(screen.queryByRole('button', { name: 'Reveal Cards' })).toBeNull()
+    expect(screen.getByText('2', { selector: 'div' })).toBeTruthy()
+    expect(screen.getByText(/ZURÜCKBLEIBEN BITTE/)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Türen schließen & aufdecken' })).toBeNull()
   })
 
-  test('reveal shows all cards and the average, locks the cards', async () => {
+  test('reveal shows all votes and the tunnel average, locks the tickets', async () => {
     await enterRoom()
     await server('game-updated', state({ me: 5, bob: 8 }, { revealed: true, average: '6.5' }))
-    expect(screen.getByText('6.5')).toBeTruthy()
-    expect(screen.getByText('Average estimate')).toBeTruthy()
+    expect(screen.getByTestId('tunnel-average').textContent).toBe('6.5')
+    expect(screen.getByText('Durchschnitt')).toBeTruthy()
     expect((screen.getByRole('button', { name: '13' }) as HTMLButtonElement).disabled).toBe(true)
   })
 
-  test('Start New Round asks the server to reset', async () => {
+  test('Nächste Station asks server for new-round and arrives at the next Hamburg station', async () => {
     await enterRoom()
     await server('game-updated', state({ me: 5, bob: 8 }, { revealed: true, average: '6.5' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Start New Round' }))
+    fireEvent.click(screen.getByRole('button', { name: /Nächste Station/ }))
     expect(fake.socket.emit).toHaveBeenCalledWith('new-round')
 
-    await server('game-updated', state({ me: null, bob: null }))
-    expect(screen.getByText('Pick your cards!')).toBeTruthy()
-    expect(screen.queryByText('Average estimate')).toBeNull()
+    await server('game-updated', state({ me: null, bob: null }, { stationIndex: 1 }))
+    expect(screen.getByRole('heading', { name: 'St. Pauli' })).toBeTruthy()
+    expect(screen.getByText('Fahrkarten entwerten!')).toBeTruthy()
+    expect(screen.queryByTestId('tunnel-average')).toBeNull()
   })
 
-  test('no average overlay when only ? and coffee were played', async () => {
+  test('no numeric average when only ? and coffee were played', async () => {
     await enterRoom()
     await server('game-updated', state({ me: '?', bob: '☕' }, { revealed: true, average: null }))
-    expect(screen.queryByText('Average estimate')).toBeNull()
-    expect(screen.getByRole('button', { name: 'Start New Round' })).toBeTruthy()
+    expect(screen.queryByTestId('tunnel-average')).toBeNull()
+    expect(screen.getByText(/Kaffeepause im Tunnel/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Nächste Station/ })).toBeTruthy()
   })
 })
 
-describe('GameRoom: header actions', () => {
-  test('Invite players copies the invite link', async () => {
+describe('GameRoom: header actions & avatar switcher', () => {
+  test('Einladen copies the invite link', async () => {
     const writeText = vi.fn()
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
     await enterRoom()
-    fireEvent.click(screen.getByRole('button', { name: 'Invite players' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Einladen' }))
     expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/invite/g1`)
-    expect(screen.getByRole('button', { name: 'Copied!' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Kopiert!' })).toBeTruthy()
   })
 
-  test('New Game goes back home and leaves the game', async () => {
+  test('allows switching avatar live and persists to localStorage', async () => {
     await enterRoom()
-    fireEvent.click(screen.getByRole('button', { name: 'New Game' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Avatar wechseln' }))
+    fireEvent.click(screen.getByRole('button', { name: /Rocco Rotier/ }))
+    expect(fake.socket.emit).toHaveBeenCalledWith('change-avatar', { avatar: 'spinner' })
+    expect(localStorage.getItem('playerAvatar')).toBe('spinner')
+  })
+
+  test('Neuer Zug goes back home and leaves the game', async () => {
+    await enterRoom()
+    fireEvent.click(screen.getByRole('button', { name: 'Neuer Zug' }))
     expect(await screen.findByText('home page')).toBeTruthy()
     expect(fake.socket.disconnect).toHaveBeenCalled()
   })
 
   test('sound toggle is remembered', async () => {
     await enterRoom()
-    fireEvent.click(screen.getByTitle('Mute sound'))
+    fireEvent.click(screen.getByTitle('Ton ausschalten'))
     expect(localStorage.getItem('soundEnabled')).toBe('false')
-    expect(screen.getByTitle('Enable sound')).toBeTruthy()
+    expect(screen.getByTitle('Ton einschalten')).toBeTruthy()
   })
 })
 
@@ -219,15 +243,12 @@ describe('GameRoom: emoji launcher', () => {
     await enterRoom()
     expect(screen.queryByTestId('emoji-launcher')).toBeNull()
 
-    // Hovering yourself does not open the menu
-    fireEvent.mouseEnter(screen.getByText('(You)'))
+    fireEvent.mouseEnter(screen.getByText('(Du)'))
     expect(screen.queryByTestId('emoji-launcher')).toBeNull()
 
-    // Hovering Bob opens the emoji menu
     fireEvent.mouseEnter(screen.getByText('Bob'))
     expect(screen.getByTestId('emoji-launcher')).toBeTruthy()
 
-    // Pick first emoji -> throws immediately and menu stays open for the next pick
     fireEvent.click(screen.getByRole('button', { name: 'Throw 🚀 at Bob' }))
     expect(fake.socket.emit).toHaveBeenCalledWith('throw-emoji', {
       targetPlayerId: 'bob',
@@ -235,7 +256,6 @@ describe('GameRoom: emoji launcher', () => {
     })
     expect(screen.getByTestId('emoji-launcher')).toBeTruthy()
 
-    // Pick next emoji right away
     fireEvent.click(screen.getByRole('button', { name: 'Throw 🔥 at Bob' }))
     expect(fake.socket.emit).toHaveBeenCalledWith('throw-emoji', {
       targetPlayerId: 'bob',

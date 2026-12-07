@@ -56,9 +56,9 @@ function waitFor(socket, event, predicate = () => true, timeoutMs = 2000) {
 
 const playerCount = (n) => (state) => Object.keys(state.players).length === n;
 
-async function join(socket, gameId, playerName, expectedPlayers = 1) {
+async function join(socket, gameId, playerName, expectedPlayers = 1, avatar) {
   const joined = waitFor(socket, "game-updated", playerCount(expectedPlayers));
-  socket.emit("join-game", { gameId, playerName });
+  socket.emit("join-game", avatar ? { gameId, playerName, avatar } : { gameId, playerName });
   return joined;
 }
 
@@ -154,6 +154,7 @@ describe("REST API", () => {
       revealed: false,
       average: null,
       countdown: null,
+      stationIndex: 0,
     });
   });
 
@@ -229,7 +230,7 @@ describe("socket game flow (2 players)", () => {
     assert.deepEqual(seen, [3, 2, 1, null]);
   });
 
-  test("new-round clears all cards and the reveal for everyone", async () => {
+  test("new-round clears all cards, resets reveal, and advances the station", async () => {
     const { gameId, alice, bob } = await twoPlayerGame();
     alice.emit("select-card", { card: 5 });
     await waitFor(alice, "game-updated", (s) => s.players[alice.id].card === 5);
@@ -242,6 +243,35 @@ describe("socket game flow (2 players)", () => {
     assert.equal(state.revealed, false);
     assert.equal(state.average, null);
     assert.equal(state.countdown, null);
+    assert.equal(state.stationIndex, 1);
+  });
+
+  test("join-game stores valid avatar, falls back on unknown, and change-avatar broadcasts live", async () => {
+    const gameId = await createGame();
+    const alice = client();
+    const bob = client();
+    const s1 = await join(alice, gameId, "Alice", 1, "aztec");
+    assert.equal(s1.players[alice.id].avatar, "aztec");
+
+    const s2 = await join(bob, gameId, "Bob", 2, "invalid-id");
+    assert.equal(s2.players[bob.id].avatar, "dealer");
+
+    const aliceSees = waitFor(alice, "game-updated", (s) => s.players[bob.id]?.avatar === "automat");
+    bob.emit("change-avatar", { avatar: "automat" });
+    const updated = await aliceSees;
+    assert.equal(updated.players[bob.id].avatar, "automat");
+    assert.equal(updated.players[alice.id].avatar, "aztec");
+  });
+
+  test("rejects the 11th distinct player with a full-wagon error", async () => {
+    const gameId = await createGame();
+    for (let i = 1; i <= 10; i++) {
+      await join(client(), gameId, `P${i}`, i);
+    }
+    const extra = client();
+    const err = waitFor(extra, "error");
+    extra.emit("join-game", { gameId, playerName: "P11" });
+    assert.match((await err).message, /Maximal 10/);
   });
 
   test("leaving removes the player for the others", async () => {
@@ -315,7 +345,7 @@ describe("socket errors", () => {
     assert.deepEqual(await err, { message: "Game not found" });
   });
 
-  for (const event of ["select-card", "start-countdown", "new-round", "throw-emoji"]) {
+  for (const event of ["select-card", "start-countdown", "new-round", "throw-emoji", "change-avatar"]) {
     test(`${event} without joining`, async () => {
       const s = client();
       const err = waitFor(s, "error");

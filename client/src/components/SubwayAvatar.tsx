@@ -1,0 +1,1139 @@
+import { useId } from 'react'
+import { AVATAR_MAP, normalizeAvatar, type AvatarId } from '../data/hamburgTransit'
+
+interface SubwayAvatarProps {
+  avatar: AvatarId | string | undefined
+  className?: string
+  animated?: boolean
+  voted?: boolean
+  revealed?: boolean
+  size?: 'badge' | 'picker' | 'scene'
+  label?: string
+}
+
+// Crisp Aztec-style concentric finder + deterministic module matrix for Biep-Bernd
+const AZTEC_MODULES: readonly [number, number][] = [
+  [0, 0], [1, 0], [3, 0], [4, 0], [6, 0], [8, 0], [10, 0],
+  [0, 1], [2, 1], [5, 1], [7, 1], [9, 1], [10, 1],
+  [1, 2], [9, 2], [10, 2],
+  [0, 3], [1, 3], [9, 3],
+  [0, 4], [10, 4],
+  [1, 5], [9, 5],
+  [0, 6], [1, 6], [10, 6],
+  [0, 7], [2, 7], [8, 7], [9, 7], [10, 7],
+  [1, 8], [3, 8], [5, 8], [7, 8], [10, 8],
+  [0, 9], [2, 9], [4, 9], [6, 9], [8, 9], [9, 9],
+]
+
+const SubwayAvatar = ({
+  avatar,
+  className = '',
+  animated = true,
+  voted = false,
+  revealed = false,
+  size = 'scene',
+  label,
+}: SubwayAvatarProps) => {
+  const id = normalizeAvatar(avatar)
+  const uid = useId().replace(/:/g, '')
+  const meta = AVATAR_MAP[id]
+  const isBadge = size === 'badge'
+  const viewBox = isBadge ? '34 14 152 152' : '0 0 220 260'
+
+  return (
+    <svg
+      viewBox={viewBox}
+      className={`overflow-visible select-none ${animated && !isBadge ? 'avatar-breathe' : ''} ${
+        revealed && animated ? 'avatar-celebrate' : ''
+      } ${className}`}
+      role={label ? 'img' : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+      data-avatar={id}
+      data-voted={voted ? 'true' : undefined}
+    >
+      <title>{meta.name}</title>
+      <defs>
+        {/* Subtle tactile painterly micro-grain shared across all avatars */}
+        <filter id={`${uid}-glow`} x="-35%" y="-35%" width="170%" height="170%">
+          <feGaussianBlur stdDeviation="4" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+        <filter id={`${uid}-soft`} x="-25%" y="-25%" width="150%" height="150%">
+          <feGaussianBlur stdDeviation="2.2" />
+        </filter>
+        <linearGradient id={`${uid}-rim-cool`} x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.85" />
+          <stop offset="55%" stopColor="#38bdf8" stopOpacity="0.15" />
+          <stop offset="100%" stopColor="#0ea5e9" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id={`${uid}-key-warm`} x1="0" y1="0" x2="1" y2="0.9">
+          <stop offset="0%" stopColor="#fde68a" stopOpacity="0.55" />
+          <stop offset="45%" stopColor="#f59e0b" stopOpacity="0.12" />
+          <stop offset="100%" stopColor="#000000" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id={`${uid}-shimmer`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
+          <stop offset="45%" stopColor="#fef08a" stopOpacity="0.65" />
+          <stop offset="55%" stopColor="#ffffff" stopOpacity="0.85" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+
+      {/* Subtle warm-cool ambient backlight halo when player stamped their ticket */}
+      {voted && !isBadge && (
+        <ellipse
+          cx="110"
+          cy="145"
+          rx="74"
+          ry="86"
+          fill={meta.accent}
+          opacity="0.14"
+          filter={`url(#${uid}-soft)`}
+        />
+      )}
+
+      {id === 'dealer' && <DealerArt uid={uid} animated={animated && !isBadge} voted={voted} />}
+      {id === 'aztec' && <AztecArt uid={uid} animated={animated && !isBadge} />}
+      {id === 'spinner' && <SpinnerArt uid={uid} animated={animated && !isBadge} />}
+      {id === 'kontrolleur' && <KontrolleurArt uid={uid} animated={animated && !isBadge} />}
+      {id === 'automat' && <AutomatArt uid={uid} animated={animated && !isBadge} />}
+    </svg>
+  )
+}
+
+/* -------------------------------------------------------------------------- */
+/* 1. KALLE VOM KIEZ — Düsterer Ticket-Dealer im Hoodie                       */
+/* -------------------------------------------------------------------------- */
+function DealerArt({ uid, animated, voted }: { uid: string; animated: boolean; voted: boolean }) {
+  return (
+    <g>
+      <defs>
+        <linearGradient id={`${uid}-coat`} x1="0.1" y1="0" x2="0.95" y2="1">
+          <stop offset="0%" stopColor="#374151" />
+          <stop offset="32%" stopColor="#1f2937" />
+          <stop offset="72%" stopColor="#111827" />
+          <stop offset="100%" stopColor="#070b12" />
+        </linearGradient>
+        <linearGradient id={`${uid}-lining`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#4c1d24" />
+          <stop offset="50%" stopColor="#2c1018" />
+          <stop offset="100%" stopColor="#16080d" />
+        </linearGradient>
+        <linearGradient id={`${uid}-hood-void`} x1="0.3" y1="0" x2="0.7" y2="1">
+          <stop offset="0%" stopColor="#030508" />
+          <stop offset="68%" stopColor="#090d14" />
+          <stop offset="100%" stopColor="#1c1917" />
+        </linearGradient>
+        <linearGradient id={`${uid}-skin`} x1="0.2" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stopColor="#d6a584" />
+          <stop offset="55%" stopColor="#a67558" />
+          <stop offset="100%" stopColor="#614030" />
+        </linearGradient>
+        <linearGradient id={`${uid}-pants`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#262b35" />
+          <stop offset="50%" stopColor="#141821" />
+          <stop offset="100%" stopColor="#0a0d12" />
+        </linearGradient>
+      </defs>
+
+      {/* Baggy cargo pants & scuffed high-top sneakers */}
+      <g>
+        {/* Left leg */}
+        <path d="M77 184 L68 233 L95 235 L103 190 Z" fill={`url(#${uid}-pants)`} stroke="#05070b" strokeWidth="2.5" />
+        <path d="M72 204 L89 206 L87 221 L70 219 Z" fill="#1e2430" stroke="#0b0f17" strokeWidth="1.5" />
+        {/* Right leg */}
+        <path d="M117 190 L124 235 L152 233 L143 184 Z" fill={`url(#${uid}-pants)`} stroke="#05070b" strokeWidth="2.5" />
+        <path d="M132 204 L148 202 L150 218 L134 220 Z" fill="#1a202b" stroke="#0b0f17" strokeWidth="1.5" />
+        {/* Graffiti paint specks on cuffs */}
+        <circle cx="76" cy="227" r="2.2" fill="#f43f5e" opacity="0.8" />
+        <circle cx="81" cy="230" r="1.4" fill="#38bdf8" opacity="0.85" />
+        <circle cx="141" cy="225" r="2" fill="#facc15" opacity="0.8" />
+        <circle cx="136" cy="229" r="1.3" fill="#e879f9" opacity="0.75" />
+        {/* Left sneaker */}
+        <path d="M64 231 C56 234 50 241 51 247 L96 247 C97 239 95 233 90 231 Z" fill="#1f2937" stroke="#05070b" strokeWidth="2.4" />
+        <path d="M51 244 L96 244 L95 249 L52 249 Z" fill="#e2e8f0" stroke="#0f172a" strokeWidth="1.4" />
+        <path d="M67 236 L77 235 M64 240 L75 239" stroke="#cbd5e1" strokeWidth="1.8" strokeLinecap="round" />
+        {/* Right sneaker */}
+        <path d="M126 231 C123 235 123 241 124 247 L169 247 C170 240 163 233 154 231 Z" fill="#18212f" stroke="#05070b" strokeWidth="2.4" />
+        <path d="M124 244 L169 244 L168 249 L125 249 Z" fill="#cbd5e1" stroke="#0f172a" strokeWidth="1.4" />
+        <path d="M142 235 L153 236 M145 239 L156 240" stroke="#94a3b8" strokeWidth="1.8" strokeLinecap="round" />
+      </g>
+
+      {/* Dark back trench hem */}
+      <path
+        d="M52 106 L38 202 C60 212 160 212 182 202 L168 106 Z"
+        fill="#0b0f17"
+        stroke="#030508"
+        strokeWidth="2.5"
+      />
+
+      {/* Inner hoodie sweater torso */}
+      <path d="M78 96 L142 96 L148 192 L72 192 Z" fill="#171e2b" />
+      <path d="M84 128 L136 128 L132 188 L88 188 Z" fill="#0f1520" opacity="0.65" />
+      {/* Gold chain subtly peeking */}
+      <path d="M96 101 Q110 116 124 101" fill="none" stroke="#f59e0b" strokeWidth="2.4" opacity="0.9" />
+
+      {/* Open coat linings stuffed with glowing illicit Hamburg tickets */}
+      <g className={animated ? 'avatar-coat-flash' : ''} style={{ transformOrigin: '110px 140px' }}>
+        {/* Left open coat flap lining */}
+        <path
+          d={voted ? 'M82 96 L22 108 L18 199 L78 192 Z' : 'M84 96 L30 112 L27 198 L80 192 Z'}
+          fill={`url(#${uid}-lining)`}
+          stroke="#05070b"
+          strokeWidth="2.6"
+        />
+        {/* Right open coat flap lining */}
+        <path
+          d={voted ? 'M138 96 L198 108 L202 199 L142 192 Z' : 'M136 96 L190 112 L193 198 L140 192 Z'}
+          fill={`url(#${uid}-lining)`}
+          stroke="#05070b"
+          strokeWidth="2.6"
+        />
+
+        {/* Pinned glowing Hamburg tickets — LEFT SIDE */}
+        <g filter={voted ? `url(#${uid}-glow)` : undefined}>
+          {/* Einzelkarte */}
+          <g transform="translate(38 119) rotate(-8)">
+            <rect width="34" height="19" rx="2.5" fill="#fef3c7" stroke="#b45309" strokeWidth="1.2" />
+            <rect width="34" height="5" rx="1" fill="#dc2626" />
+            <rect x="3" y="8" width="12" height="8" fill="#1e293b" opacity="0.8" />
+            <text x="17" y="15" fontSize="6.2" fontWeight="900" fill="#7f1d1d" fontFamily="monospace">AB</text>
+          </g>
+          {/* Tageskarte */}
+          <g transform="translate(35 144) rotate(4)">
+            <rect width="36" height="20" rx="2.5" fill="#e0f2fe" stroke="#0369a1" strokeWidth="1.2" />
+            <rect width="36" height="5" rx="1" fill="#0284c7" />
+            <line x1="4" y1="10" x2="21" y2="10" stroke="#0c4a6e" strokeWidth="2" />
+            <line x1="4" y1="14" x2="16" y2="14" stroke="#0c4a6e" strokeWidth="1.4" />
+            <text x="22" y="16" fontSize="5.8" fontWeight="900" fill="#0369a1" fontFamily="monospace">TAG</text>
+          </g>
+          {/* 9-Uhr-Karte */}
+          <g transform="translate(38 169) rotate(-5)">
+            <rect width="35" height="18" rx="2.5" fill="#fde68a" stroke="#d97706" strokeWidth="1.2" />
+            <rect width="9" height="18" rx="1" fill="#f59e0b" />
+            <text x="12" y="12.5" fontSize="6.5" fontWeight="900" fill="#78350f" fontFamily="monospace">9UHR</text>
+          </g>
+        </g>
+
+        {/* Pinned glowing Hamburg tickets — RIGHT SIDE */}
+        <g filter={voted ? `url(#${uid}-glow)` : undefined}>
+          {/* ProfiCard / Gold */}
+          <g transform="translate(147 116) rotate(7)">
+            <rect width="36" height="19" rx="2.5" fill="#ffe4e6" stroke="#be123c" strokeWidth="1.2" />
+            <rect width="36" height="5" rx="1" fill="#e11d48" />
+            <text x="4" y="15" fontSize="5.8" fontWeight="900" fill="#881337" fontFamily="monospace">EINZEL</text>
+          </g>
+          {/* Gruppenkarte */}
+          <g transform="translate(148 142) rotate(-5)">
+            <rect width="36" height="20" rx="2.5" fill="#fef9c3" stroke="#ca8a04" strokeWidth="1.2" />
+            <rect width="36" height="5.5" rx="1" fill="#111827" />
+            <text x="4" y="15.5" fontSize="5.6" fontWeight="900" fill="#854d0e" fontFamily="monospace">GRUPPE</text>
+          </g>
+          {/* D-Ticket neon */}
+          <g transform="translate(146 168) rotate(6)">
+            <rect width="35" height="18" rx="2.5" fill="#f3e8ff" stroke="#7e22ce" strokeWidth="1.2" />
+            <rect width="35" height="5" rx="1" fill="#9333ea" />
+            <text x="4" y="14.5" fontSize="5.8" fontWeight="900" fill="#581c87" fontFamily="monospace">A–F</text>
+          </g>
+        </g>
+
+        {/* Golden ticket stash shimmer lines */}
+        <rect x="34" y="116" width="40" height="72" fill={`url(#${uid}-shimmer)`} opacity="0.24" />
+        <rect x="145" y="115" width="40" height="72" fill={`url(#${uid}-shimmer)`} opacity="0.24" />
+
+        {/* Outer sleeves & lapel edges */}
+        <path
+          d="M72 86 C48 92 26 106 20 132 L38 142 L56 116 L76 112 Z"
+          fill={`url(#${uid}-coat)`}
+          stroke="#04060a"
+          strokeWidth="2.5"
+        />
+        <path
+          d="M148 86 C172 92 194 106 200 132 L182 142 L164 116 L144 112 Z"
+          fill={`url(#${uid}-coat)`}
+          stroke="#04060a"
+          strokeWidth="2.5"
+        />
+        {/* Warm amber top-left shoulder highlight + cool cyan right rim */}
+        <path d="M72 88 C50 93 31 106 24 127" fill="none" stroke="#fbbf24" strokeWidth="2.4" opacity="0.55" strokeLinecap="round" />
+        <path d="M148 88 C170 93 189 106 196 127" fill="none" stroke="#38bdf8" strokeWidth="2.4" opacity="0.65" strokeLinecap="round" />
+
+        {/* Hands in fingerless gloves gripping the coat open */}
+        <g>
+          {/* Left hand */}
+          <path d="M23 134 C16 138 16 148 24 152 L39 149 L38 134 Z" fill="#1e293b" stroke="#05070b" strokeWidth="2" />
+          <ellipse cx="38" cy="138" rx="4.2" ry="3.2" fill={`url(#${uid}-skin)`} />
+          <ellipse cx="39" cy="143" rx="4.2" ry="3" fill={`url(#${uid}-skin)`} />
+          <ellipse cx="37" cy="148" rx="3.8" ry="2.8" fill={`url(#${uid}-skin)`} />
+          <circle cx="38" cy="143" r="1.4" fill="#fbbf24" />
+          {/* Right hand */}
+          <path d="M197 134 C204 138 204 148 196 152 L181 149 L182 134 Z" fill="#1e293b" stroke="#05070b" strokeWidth="2" />
+          <ellipse cx="182" cy="138" rx="4.2" ry="3.2" fill={`url(#${uid}-skin)`} />
+          <ellipse cx="181" cy="143" rx="4.2" ry="3" fill={`url(#${uid}-skin)`} />
+          <ellipse cx="183" cy="148" rx="3.8" ry="2.8" fill={`url(#${uid}-skin)`} />
+          {/* Watch glint */}
+          <rect x="188" y="131" width="7" height="4" rx="1" fill="#e2e8f0" stroke="#475569" strokeWidth="0.8" />
+        </g>
+      </g>
+
+      {/* Oversized dramatic hoodie cowl & deep film-noir shadow */}
+      <g>
+        <path
+          d="M66 96 C62 64 74 28 110 24 C146 28 158 64 154 96 C140 109 80 109 66 96 Z"
+          fill={`url(#${uid}-coat)`}
+          stroke="#04060a"
+          strokeWidth="3"
+        />
+        {/* Cowl cloth fold shadows */}
+        <path d="M77 45 C68 62 69 80 76 94" fill="none" stroke="#090d14" strokeWidth="3.5" strokeLinecap="round" />
+        <path d="M143 45 C152 62 151 80 144 94" fill="none" stroke="#090d14" strokeWidth="3.5" strokeLinecap="round" />
+        {/* Dramatic warm key & cool rim lighting on hood */}
+        <path d="M75 47 C82 32 95 27 109 27" fill="none" stroke="#fde68a" strokeWidth="3" opacity="0.58" strokeLinecap="round" />
+        <path d="M116 27 C137 29 149 48 151 74" fill="none" stroke="#38bdf8" strokeWidth="2.8" opacity="0.7" strokeLinecap="round" />
+        {/* Deep dark shadow void inside hood */}
+        <path
+          d="M80 91 C76 68 85 40 110 38 C135 40 144 68 140 91 C128 100 92 100 80 91 Z"
+          fill={`url(#${uid}-hood-void)`}
+          stroke="#020305"
+          strokeWidth="2"
+        />
+        {/* Lower face emerging from hood shadow with stubble & sly smirk */}
+        <path
+          d="M88 76 C89 92 98 101 110 101 C122 101 131 92 132 76 C122 80 98 80 88 76 Z"
+          fill={`url(#${uid}-skin)`}
+        />
+        {/* Stubble shade */}
+        <path
+          d="M90 83 C92 95 100 101 110 101 C120 101 128 95 130 83 C121 88 99 88 90 83 Z"
+          fill="#292524"
+          opacity="0.34"
+        />
+        {/* Nose tip catching warm light */}
+        <path d="M107 71 L110 80 L114 78" fill="none" stroke="#d6a584" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        {/* Crooked sly smirk + gold tooth glint */}
+        <path d="M98 87 Q110 95 123 84" fill="none" stroke="#1c1917" strokeWidth="2.6" strokeLinecap="round" />
+        <path d="M112 88 L119 86 L118 90 L112 91 Z" fill="#fef3c7" />
+        <rect x="115.5" y="86.8" width="2.8" height="3.2" fill="#fbbf24" rx="0.5" />
+
+        {/* Glowing mischievous eyes deep in the shadow */}
+        <g className={animated ? 'avatar-blink' : ''} style={{ transformOrigin: '110px 66px' }} filter={`url(#${uid}-glow)`}>
+          <path d="M92 64 Q99 60 105 66 Q99 69 92 64 Z" fill="#fbbf24" />
+          <path d="M128 64 Q121 60 115 66 Q121 69 128 64 Z" fill="#fbbf24" />
+          <circle cx="100" cy="65" r="1.8" fill="#fef9c3" />
+          <circle cx="120" cy="65" r="1.8" fill="#fef9c3" />
+        </g>
+
+        {/* Hoodie collar & knotted drawstrings */}
+        <path d="M74 94 Q110 111 146 94 L141 108 Q110 120 79 108 Z" fill="#1f2937" stroke="#04060a" strokeWidth="2.2" />
+        <path d="M98 106 C96 122 92 132 95 144" fill="none" stroke="#cbd5e1" strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M122 106 C124 122 127 131 124 141" fill="none" stroke="#94a3b8" strokeWidth="2.5" strokeLinecap="round" />
+        <rect x="93.5" y="142" width="3.2" height="5" rx="1" fill="#f59e0b" />
+        <rect x="122.4" y="139" width="3.2" height="5" rx="1" fill="#f59e0b" />
+      </g>
+
+      {/* Subtle mini badge pinned to hoodie */}
+      <circle cx="109" cy="148" r="11" fill="#0f172a" stroke="#f59e0b" strokeWidth="1.5" opacity="0.9" />
+      <text x="109" y="151.5" textAnchor="middle" fontSize="8.5" fontWeight="900" fill="#fbbf24" fontFamily="monospace">
+        24/7
+      </text>
+    </g>
+  )
+}
+
+/* -------------------------------------------------------------------------- */
+/* 2. BIEP-BERND — Happy-brummeliger adipöser Aztec-Barcode                   */
+/* -------------------------------------------------------------------------- */
+function AztecArt({ uid, animated }: { uid: string; animated: boolean }) {
+  return (
+    <g>
+      <defs>
+        <radialGradient id={`${uid}-paper`} cx="0.34" cy="0.28" r="0.78">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="52%" stopColor="#eef2f6" />
+          <stop offset="82%" stopColor="#cbd5e1" />
+          <stop offset="100%" stopColor="#64748b" />
+        </radialGradient>
+        <linearGradient id={`${uid}-belly-shade`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#0f172a" stopOpacity="0" />
+          <stop offset="68%" stopColor="#0f172a" stopOpacity="0.06" />
+          <stop offset="100%" stopColor="#0f172a" stopOpacity="0.42" />
+        </linearGradient>
+        <linearGradient id={`${uid}-laser`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#22d3ee" stopOpacity="0" />
+          <stop offset="18%" stopColor="#22d3ee" stopOpacity="0.9" />
+          <stop offset="50%" stopColor="#ecfeff" stopOpacity="1" />
+          <stop offset="82%" stopColor="#22d3ee" stopOpacity="0.9" />
+          <stop offset="100%" stopColor="#22d3ee" stopOpacity="0" />
+        </linearGradient>
+        <clipPath id={`${uid}-body-clip`}>
+          <path d="M48 58 C46 34 72 28 110 28 C148 28 174 34 172 58 C184 98 188 152 174 182 C164 202 138 208 110 208 C82 208 56 202 46 182 C32 152 36 98 48 58 Z" />
+        </clipPath>
+      </defs>
+
+      {/* Chunky short legs & oversized retro red-white sneakers */}
+      <g>
+        <path d="M74 198 L70 229 L96 229 L98 198 Z" fill="#1e293b" stroke="#06090f" strokeWidth="2.6" />
+        <path d="M122 198 L124 229 L150 229 L146 198 Z" fill="#111827" stroke="#06090f" strokeWidth="2.6" />
+        {/* Left sneaker */}
+        <path d="M51 232 C50 224 64 221 96 225 L98 245 L46 245 C44 239 46 235 51 232 Z" fill="#dc2626" stroke="#090d14" strokeWidth="2.6" />
+        <path d="M46 241 L98 241 L97 248 L47 248 Z" fill="#f8fafc" stroke="#0f172a" strokeWidth="1.6" />
+        <path d="M59 233 Q67 228 76 231" fill="none" stroke="#fef2f2" strokeWidth="2.4" strokeLinecap="round" />
+        {/* Right sneaker */}
+        <path d="M169 232 C170 224 156 221 124 225 L122 245 L174 245 C176 239 174 235 169 232 Z" fill="#b91c1c" stroke="#090d14" strokeWidth="2.6" />
+        <path d="M122 241 L174 241 L173 248 L123 248 Z" fill="#e2e8f0" stroke="#0f172a" strokeWidth="1.6" />
+        <path d="M161 233 Q153 228 144 231" fill="none" stroke="#fee2e2" strokeWidth="2.4" strokeLinecap="round" />
+      </g>
+
+      {/* Stubby arms — left proudly on chubby hip, right giving cheerful wave */}
+      <g>
+        <path
+          d="M44 128 C21 132 18 158 37 167"
+          fill="none"
+          stroke="#1e293b"
+          strokeWidth="15"
+          strokeLinecap="round"
+        />
+        <path
+          d="M44 128 C21 132 18 158 37 167"
+          fill="none"
+          stroke="#334155"
+          strokeWidth="9"
+          strokeLinecap="round"
+        />
+        <circle cx="38" cy="167" r="9" fill="#0f172a" stroke="#020617" strokeWidth="2" />
+
+        <path
+          d="M175 128 C195 120 202 104 196 92"
+          fill="none"
+          stroke="#0f172a"
+          strokeWidth="15"
+          strokeLinecap="round"
+        />
+        <path
+          d="M175 128 C195 120 202 104 196 92"
+          fill="none"
+          stroke="#263349"
+          strokeWidth="9"
+          strokeLinecap="round"
+        />
+        {/* White cartoon glove hand */}
+        <circle cx="195" cy="89" r="10" fill="#f1f5f9" stroke="#0f172a" strokeWidth="2.4" />
+        <ellipse cx="187" cy="86" rx="4" ry="3" fill="#e2e8f0" stroke="#0f172a" strokeWidth="1.6" />
+      </g>
+
+      {/* Rotund pillow-shaped 3D Aztec barcode torso */}
+      <path
+        d="M48 58 C46 34 72 28 110 28 C148 28 174 34 172 58 C184 98 188 152 174 182 C164 202 138 208 110 208 C82 208 56 202 46 182 C32 152 36 98 48 58 Z"
+        fill={`url(#${uid}-paper)`}
+        stroke="#090d14"
+        strokeWidth="3.2"
+      />
+
+      {/* Inside clipped rotund body: crisp Aztec barcode grid + concentric bullseye + thermal creases */}
+      <g clipPath={`url(#${uid}-body-clip)`}>
+        {/* Ticket top thermal notch & orange edge strip */}
+        <rect x="30" y="26" width="160" height="10" fill="#0284c7" opacity="0.25" />
+
+        {/* Outer Aztec pixel modules framing the plump torso */}
+        <g fill="#0f172a" opacity="0.93">
+          {AZTEC_MODULES.map(([col, row]) => (
+            <rect
+              key={`${col}-${row}`}
+              x={44 + col * 12}
+              y={40 + row * 15}
+              width="10.2"
+              height="12.5"
+              rx="1.4"
+            />
+          ))}
+        </g>
+
+        {/* Iconic concentric Aztec bullseye finder square sitting proudly on his chubby belly */}
+        <g transform="translate(110 144)">
+          <rect x="-32" y="-29" width="64" height="58" rx="4" fill="#f8fafc" />
+          <rect x="-27" y="-24" width="54" height="48" rx="3" fill="#0f172a" />
+          <rect x="-20" y="-17.5" width="40" height="35" rx="2.5" fill="#f8fafc" />
+          <rect x="-13" y="-11.5" width="26" height="23" rx="2" fill="#0f172a" />
+          <rect x="-6.5" y="-6" width="13" height="12" rx="1.2" fill="#f8fafc" />
+          <rect x="-2.8" y="-2.5" width="5.6" height="5" rx="0.6" fill="#0f172a" />
+        </g>
+
+        {/* Subtle chubby belly roll crease & thermal paper shading */}
+        <path d="M52 174 Q110 194 168 174" fill="none" stroke="#475569" strokeWidth="2.5" opacity="0.45" />
+        <path d="M62 114 Q110 124 158 114" fill="none" stroke="#94a3b8" strokeWidth="1.8" opacity="0.5" />
+        {/* Warm key sheen & deep belly volume shadow */}
+        <ellipse cx="78" cy="70" rx="52" ry="44" fill={`url(#${uid}-key-warm)`} />
+        <rect x="28" y="24" width="164" height="190" fill={`url(#${uid}-belly-shade)`} />
+        {/* Cyan right-side subway rim light */}
+        <path d="M168 48 C184 98 184 152 169 184" fill="none" stroke="#38bdf8" strokeWidth="8" opacity="0.32" filter={`url(#${uid}-soft)`} />
+
+        {/* Live animated cyan scanner laser sweeping across his belly */}
+        <g className={animated ? 'avatar-scan-beam' : ''}>
+          <rect x="34" y="130" width="152" height="12" fill="#22d3ee" opacity="0.22" filter={`url(#${uid}-soft)`} />
+          <rect x="34" y="135" width="152" height="2.8" fill={`url(#${uid}-laser)`} />
+        </g>
+      </g>
+
+      {/* Dog-eared folded corner on top-right */}
+      <path d="M152 29 L172 47 L154 49 Z" fill="#cbd5e1" stroke="#334155" strokeWidth="1.6" strokeLinejoin="round" />
+
+      {/* Expressive happy-grumpy face panel integrated cleanly in upper torso */}
+      <g>
+        <rect x="64" y="55" width="92" height="58" rx="18" fill="#f8fafc" opacity="0.96" />
+        <rect x="64" y="55" width="92" height="58" rx="18" fill="none" stroke="#0f172a" strokeWidth="1.5" opacity="0.16" />
+
+        {/* Plump rosy pink cheeks */}
+        <ellipse cx="78" cy="87" rx="11" ry="7" fill="#fb7185" opacity="0.55" />
+        <ellipse cx="142" cy="87" rx="11" ry="7" fill="#fb7185" opacity="0.55" />
+        <circle cx="75" cy="85" r="2.2" fill="#ffe4e6" opacity="0.8" />
+        <circle cx="139" cy="85" r="2.2" fill="#ffe4e6" opacity="0.8" />
+
+        {/* Happy twinkling squinting eyes under grumpy brows */}
+        <g className={animated ? 'avatar-blink' : ''} style={{ transformOrigin: '110px 77px' }}>
+          <ellipse cx="90" cy="77" rx="7.5" ry="7.2" fill="#0f172a" />
+          <ellipse cx="130" cy="77" rx="7.5" ry="7.2" fill="#0f172a" />
+          <circle cx="88" cy="74.5" r="2.6" fill="#ffffff" />
+          <circle cx="128" cy="74.5" r="2.6" fill="#ffffff" />
+          <circle cx="92.5" cy="79" r="1.1" fill="#38bdf8" />
+          <circle cx="132.5" cy="79" r="1.1" fill="#38bdf8" />
+        </g>
+
+        {/* Thick grumpy furrowed V-eyebrows (the comic contrast with his happy grin!) */}
+        <path d="M74 63 L103 72 L100 65 L77 57 Z" fill="#0f172a" stroke="#020617" strokeWidth="1" strokeLinejoin="round" />
+        <path d="M146 63 L117 72 L120 65 L143 57 Z" fill="#0f172a" stroke="#020617" strokeWidth="1" strokeLinejoin="round" />
+
+        {/* Stubby cute nose */}
+        <path d="M107 80 Q110 86 114 81" fill="none" stroke="#475569" strokeWidth="2.4" strokeLinecap="round" />
+
+        {/* Big stubborn happy-grumpy wide grin with tiny underbite tooth */}
+        <path
+          d="M86 91 C96 105 124 106 135 89 C125 94 96 94 86 91 Z"
+          fill="#7f1d1d"
+          stroke="#0f172a"
+          strokeWidth="2.4"
+          strokeLinejoin="round"
+        />
+        <path d="M101 99 Q110 96 119 99 Q110 103 101 99 Z" fill="#fb7185" />
+        {/* Cheeky underbite tooth */}
+        <path d="M119 93 L125 92 L123 97 L119 96 Z" fill="#ffffff" stroke="#0f172a" strokeWidth="1" />
+      </g>
+
+      {/* Tiny bright "BIEP!" tag sticker at top corner */}
+      <g transform="translate(52 24) rotate(-11)">
+        <rect width="34" height="14" rx="3" fill="#22d3ee" stroke="#083344" strokeWidth="1.6" />
+        <text x="17" y="10" textAnchor="middle" fontSize="7.6" fontWeight="900" fill="#083344" fontFamily="monospace">
+          BIEP!
+        </text>
+      </g>
+    </g>
+  )
+}
+
+/* -------------------------------------------------------------------------- */
+/* 3. ROCCO ROTIER — Ticket-Straßenwerber mit rotierendem Pfeilschild         */
+/* -------------------------------------------------------------------------- */
+function SpinnerArt({ uid, animated }: { uid: string; animated: boolean }) {
+  return (
+    <g>
+      <defs>
+        <linearGradient id={`${uid}-ticket-gold`} x1="0.1" y1="0" x2="0.95" y2="1">
+          <stop offset="0%" stopColor="#fde047" />
+          <stop offset="45%" stopColor="#f59e0b" />
+          <stop offset="100%" stopColor="#b45309" />
+        </linearGradient>
+        <linearGradient id={`${uid}-ticket-red`} x1="0" y1="0" x2="1" y2="0.8">
+          <stop offset="0%" stopColor="#f43f5e" />
+          <stop offset="55%" stopColor="#dc2626" />
+          <stop offset="100%" stopColor="#881337" />
+        </linearGradient>
+        <linearGradient id={`${uid}-denim`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#334155" />
+          <stop offset="55%" stopColor="#1e293b" />
+          <stop offset="100%" stopColor="#0f172a" />
+        </linearGradient>
+        <linearGradient id={`${uid}-arrow`} x1="0" y1="0" x2="1" y2="0.5">
+          <stop offset="0%" stopColor="#ef4444" />
+          <stop offset="50%" stopColor="#f97316" />
+          <stop offset="100%" stopColor="#facc15" />
+        </linearGradient>
+      </defs>
+
+      {/* Wide dynamic hip-hop street stance legs & skate sneakers */}
+      <g>
+        <path d="M84 185 L58 232 L85 236 L104 192 Z" fill={`url(#${uid}-denim)`} stroke="#06090f" strokeWidth="2.6" />
+        <path d="M116 192 L134 236 L160 232 L136 185 Z" fill={`url(#${uid}-denim)`} stroke="#06090f" strokeWidth="2.6" />
+        {/* Cuffed denim rims */}
+        <path d="M58 227 L86 231 L85 236 L57 232 Z" fill="#64748b" stroke="#0f172a" strokeWidth="1.2" />
+        <path d="M133 231 L160 227 L161 232 L134 236 Z" fill="#475569" stroke="#0f172a" strokeWidth="1.2" />
+        {/* Wallet chain */}
+        <path d="M77 192 Q66 208 75 218" fill="none" stroke="#cbd5e1" strokeWidth="2" strokeDasharray="3 2" />
+        {/* Left skate shoe */}
+        <path d="M40 245 C40 234 54 228 84 233 L86 248 L40 248 Z" fill="#facc15" stroke="#090d14" strokeWidth="2.4" />
+        <path d="M40 244 L86 244 L86 249 L40 249 Z" fill="#0f172a" />
+        <path d="M55 236 L67 238" stroke="#111827" strokeWidth="2.5" strokeLinecap="round" />
+        {/* Right skate shoe */}
+        <path d="M178 245 C178 234 164 228 134 233 L132 248 L178 248 Z" fill="#eab308" stroke="#090d14" strokeWidth="2.4" />
+        <path d="M132 244 L178 244 L178 249 L132 249 Z" fill="#0f172a" />
+        <path d="M163 236 L151 238" stroke="#111827" strokeWidth="2.5" strokeLinecap="round" />
+      </g>
+
+      {/* Left arm balancing out dynamically */}
+      <g>
+        <path d="M56 126 C32 134 22 152 20 166" fill="none" stroke="#0f172a" strokeWidth="16" strokeLinecap="round" />
+        <path d="M56 126 C32 134 22 152 20 166" fill="none" stroke="#1e3a5f" strokeWidth="10" strokeLinecap="round" />
+        {/* Peace/cool hand in fingerless glove */}
+        <circle cx="19" cy="168" r="8.5" fill="#111827" stroke="#020617" strokeWidth="2" />
+        <path d="M14 173 L11 182 M20 175 L21 183" stroke="#e2b494" strokeWidth="3.2" strokeLinecap="round" />
+      </g>
+
+      {/* 3D Cardboard Side Depth Bevel of giant perforated Ticket Costume */}
+      <path
+        d="M159 68 L168 74 L166 106 A12 12 0 0 0 166 130 L165 189 L156 193 Z"
+        fill="#78350f"
+        stroke="#090d14"
+        strokeWidth="2.2"
+        strokeLinejoin="round"
+      />
+
+      {/* Giant Oversized Perforated Paper Ticket Costume */}
+      <g transform="rotate(-3 108 130)">
+        <path
+          d="M55 64 L158 64 L158 106 A13 13 0 0 0 158 132 L158 190 L55 190 L55 132 A13 13 0 0 0 55 106 Z"
+          fill={`url(#${uid}-ticket-gold)`}
+          stroke="#090d14"
+          strokeWidth="3.2"
+          strokeLinejoin="round"
+        />
+        {/* Crimson Hochbahn top & bottom ticket bands */}
+        <path d="M57 66 L156 66 L156 87 L57 87 Z" fill={`url(#${uid}-ticket-red)`} />
+        <path d="M57 166 L156 166 L156 188 L57 188 Z" fill={`url(#${uid}-ticket-red)`} />
+        {/* Inner vintage border frame */}
+        <rect x="64" y="92" width="85" height="69" rx="5" fill="#fef3c7" stroke="#92400e" strokeWidth="1.8" strokeDasharray="4 2" />
+        {/* Horizontal perforation line through side notches */}
+        <line x1="68" y1="119" x2="145" y2="119" stroke="#b45309" strokeWidth="1.2" strokeDasharray="3 3" opacity="0.45" />
+
+        {/* Header text on ticket costume */}
+        <text x="106" y="80" textAnchor="middle" fontSize="11" fontWeight="900" fill="#fef9c3" letterSpacing="1.6" fontFamily="monospace">
+          ★ HVV-TIPP ★
+        </text>
+        <text x="106" y="180" textAnchor="middle" fontSize="9.2" fontWeight="900" fill="#fde68a" letterSpacing="1" fontFamily="monospace">
+          RING AB · ENTW.
+        </text>
+
+        {/* Peeling tape patch & mini graffiti tag for worn street vibe */}
+        <rect x="132" y="148" width="22" height="8" rx="1" fill="#e2e8f0" opacity="0.7" transform="rotate(24 143 152)" />
+        <text x="69" y="157" fontSize="6.5" fontWeight="900" fill="#0ea5e9" fontFamily="monospace">HH</text>
+
+        {/* Hyped-up grinning winking mascot face inside ticket cutout */}
+        <g>
+          {/* Left energetic eye */}
+          <ellipse cx="91" cy="115" rx="7" ry="8.5" fill="#0f172a" />
+          <circle cx="89" cy="112" r="2.8" fill="#ffffff" />
+          {/* Right winking eye */}
+          <path d="M114 115 Q122 108 130 115" fill="none" stroke="#0f172a" strokeWidth="3.6" strokeLinecap="round" />
+          {/* Raised excited brows */}
+          <path d="M81 103 Q91 98 99 103" fill="none" stroke="#7c2d12" strokeWidth="2.8" strokeLinecap="round" />
+          <path d="M114 102 Q122 97 131 103" fill="none" stroke="#7c2d12" strokeWidth="2.8" strokeLinecap="round" />
+          {/* Rosy cheeks + tiny hustle sweatdrop */}
+          <ellipse cx="78" cy="126" rx="7" ry="4.5" fill="#fb7185" opacity="0.6" />
+          <ellipse cx="134" cy="126" rx="7" ry="4.5" fill="#fb7185" opacity="0.6" />
+          <path d="M141 102 C144 108 145 111 141 112 C137 111 138 108 141 102 Z" fill="#38bdf8" />
+          {/* Huge enthusiastic grin */}
+          <path d="M85 129 Q106 156 128 129 Z" fill="#7f1d1d" stroke="#0f172a" strokeWidth="2.5" strokeLinejoin="round" />
+          <path d="M88 130 L125 130 L122 136 L91 136 Z" fill="#ffffff" />
+          <path d="M98 142 Q106 138 115 142 Q106 149 98 142 Z" fill="#fb7185" />
+        </g>
+
+        {/* Warm top-left key highlight */}
+        <path d="M58 66 L108 66 L64 112 L58 95 Z" fill="#ffffff" opacity="0.16" />
+
+        {/* Cocked street knit beanie perched on upper-left ticket corner */}
+        <g transform="translate(76 47) rotate(-16)">
+          <path d="M-24 18 C-22 -8 22 -8 24 18 Z" fill="#dc2626" stroke="#090d14" strokeWidth="2.6" />
+          <path d="M-19 10 L19 10" stroke="#fef3c7" strokeWidth="4" />
+          <rect x="-27" y="14" width="54" height="10" rx="4" fill="#1e293b" stroke="#090d14" strokeWidth="2.2" />
+          <circle cx="0" cy="-4" r="6" fill="#facc15" stroke="#090d14" strokeWidth="2" />
+        </g>
+      </g>
+
+      {/* Chunky DJ headphones dangling loosely near bottom edge */}
+      <g transform="translate(106 186)">
+        <path d="M-22 -4 Q0 12 22 -4" fill="none" stroke="#94a3b8" strokeWidth="3.5" />
+        <rect x="-28" y="-10" width="10" height="15" rx="4" fill="#0f172a" stroke="#cbd5e1" strokeWidth="1.6" />
+        <rect x="18" y="-10" width="10" height="15" rx="4" fill="#0f172a" stroke="#cbd5e1" strokeWidth="1.6" />
+      </g>
+
+      {/* Raised right arm spinning the GIANT street-advertising ARROW sign */}
+      <g>
+        <path d="M155 112 C175 98 179 78 164 52" fill="none" stroke="#0f172a" strokeWidth="16" strokeLinecap="round" />
+        <path d="M155 112 C175 98 179 78 164 52" fill="none" stroke="#1e3a5f" strokeWidth="10" strokeLinecap="round" />
+        {/* Cyan rim light on raised sleeve */}
+        <path d="M161 108 C176 96 180 78 168 56" fill="none" stroke="#38bdf8" strokeWidth="2.5" opacity="0.65" strokeLinecap="round" />
+      </g>
+
+      {/* LIVE CONTINUOUSLY ROTATING / SPINNING GIANT ARROW STREET SIGN */}
+      <g transform="translate(158 46)">
+        {/* Subtle motion blur spin ring */}
+        <ellipse
+          cx="0"
+          cy="0"
+          rx="42"
+          ry="42"
+          fill="none"
+          stroke="#fde047"
+          strokeWidth="2.2"
+          strokeDasharray="12 16 6 20"
+          opacity={animated ? '0.48' : '0.2'}
+        />
+        <g className={animated ? 'avatar-sign-spin' : ''}>
+          {/* Wooden board shadow backplate */}
+          <path
+            d="M-52 -15 L12 -15 L12 -27 L56 2 L12 31 L12 19 L-52 19 L-42 2 Z"
+            fill="#450a0a"
+            transform="translate(2 3)"
+          />
+          {/* Giant glowing neon-striped arrow sign */}
+          <path
+            d="M-52 -16 L12 -16 L12 -28 L56 0 L12 28 L12 16 L-52 16 L-41 0 Z"
+            fill={`url(#${uid}-arrow)`}
+            stroke="#090d14"
+            strokeWidth="2.8"
+            strokeLinejoin="round"
+          />
+          {/* Inner cream racing stripe */}
+          <path
+            d="M-40 -10 L15 -10 L15 -19 L46 0 L15 19 L15 10 L-40 10 L-33 0 Z"
+            fill="#fffbeb"
+            stroke="#b91c1c"
+            strokeWidth="1.6"
+          />
+          <text
+            x="1"
+            y="4"
+            textAnchor="middle"
+            fontSize="11.5"
+            fontWeight="900"
+            fill="#991b1b"
+            letterSpacing="0.8"
+            fontFamily="sans-serif"
+          >
+            TARIF!
+          </text>
+          {/* Retro marquee lightbulb dots along arrow rim */}
+          <circle cx="-36" cy="-13" r="2.2" fill="#fef08a" />
+          <circle cx="-12" cy="-13" r="2.2" fill="#fef08a" />
+          <circle cx="10" cy="-13" r="2.2" fill="#fef08a" />
+          <circle cx="-36" cy="13" r="2.2" fill="#fef08a" />
+          <circle cx="-12" cy="13" r="2.2" fill="#fef08a" />
+          <circle cx="10" cy="13" r="2.2" fill="#fef08a" />
+          <circle cx="49" cy="0" r="2.5" fill="#ffffff" />
+        </g>
+        {/* Spinning gloved hand pivot */}
+        <circle cx="0" cy="0" r="7.5" fill="#111827" stroke="#facc15" strokeWidth="1.8" />
+      </g>
+    </g>
+  )
+}
+
+/* -------------------------------------------------------------------------- */
+/* 4. UNDERCOVER-UWE — Sehr „unauffälliger“ Zivil-Kontrolleur                 */
+/* -------------------------------------------------------------------------- */
+function KontrolleurArt({ uid, animated }: { uid: string; animated: boolean }) {
+  return (
+    <g>
+      <defs>
+        <linearGradient id={`${uid}-bomber`} x1="0.1" y1="0" x2="0.95" y2="1">
+          <stop offset="0%" stopColor="#881337" />
+          <stop offset="48%" stopColor="#4c0519" />
+          <stop offset="100%" stopColor="#1e1b2e" />
+        </linearGradient>
+        <linearGradient id={`${uid}-uwe-skin`} x1="0.2" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stopColor="#f0c4a4" />
+          <stop offset="55%" stopColor="#cf9873" />
+          <stop offset="100%" stopColor="#8c5c40" />
+        </linearGradient>
+        <linearGradient id={`${uid}-shades`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#334155" />
+          <stop offset="35%" stopColor="#090d14" />
+          <stop offset="100%" stopColor="#020617" />
+        </linearGradient>
+      </defs>
+
+      {/* Straight sensible jeans & rugged hiking boots */}
+      <g>
+        <path d="M77 183 L74 233 L103 233 L106 186 Z" fill="#1e3a5f" stroke="#06090f" strokeWidth="2.6" />
+        <path d="M114 186 L117 233 L146 233 L143 183 Z" fill="#172c49" stroke="#06090f" strokeWidth="2.6" />
+        <rect x="74" y="227" width="29" height="6" fill="#475569" stroke="#0f172a" strokeWidth="1.2" />
+        <rect x="117" y="227" width="29" height="6" fill="#334155" stroke="#0f172a" strokeWidth="1.2" />
+        {/* Hiking boots */}
+        <path d="M62 239 C62 232 72 230 103 232 L104 248 L59 248 Z" fill="#5c3a21" stroke="#090d14" strokeWidth="2.5" />
+        <path d="M59 244 L104 244 L104 249 L59 249 Z" fill="#111827" />
+        <path d="M158 239 C158 232 148 230 117 232 L116 248 L161 248 Z" fill="#452915" stroke="#090d14" strokeWidth="2.5" />
+        <path d="M116 244 L161 244 L161 249 L116 249 Z" fill="#111827" />
+      </g>
+
+      {/* Stocky burgundy/navy retro bomber jacket */}
+      <g>
+        {/* Right arm resting casually on hip */}
+        <path d="M63 116 C38 128 35 162 63 173" fill="none" stroke="#0f172a" strokeWidth="20" strokeLinecap="round" />
+        <path d="M63 116 C38 128 35 162 63 173" fill="none" stroke="#1e293b" strokeWidth="14" strokeLinecap="round" />
+        <circle cx="65" cy="173" r="9.5" fill={`url(#${uid}-uwe-skin)`} stroke="#0f172a" strokeWidth="2.2" />
+
+        {/* Left arm holding folded "casual" newspaper */}
+        <path d="M157 116 C181 128 184 156 162 169" fill="none" stroke="#090d14" strokeWidth="20" strokeLinecap="round" />
+        <path d="M157 116 C181 128 184 156 162 169" fill="none" stroke="#182234" strokeWidth="14" strokeLinecap="round" />
+
+        {/* Folded newspaper ("MOIN POST" upside down!) */}
+        <g transform="translate(154 139) rotate(14)">
+          <rect width="38" height="28" rx="2" fill="#e2e8f0" stroke="#1e293b" strokeWidth="2" />
+          <rect x="4" y="4" width="30" height="5" fill="#0f172a" />
+          <line x1="4" y1="13" x2="21" y2="13" stroke="#475569" strokeWidth="2" />
+          <line x1="4" y1="18" x2="32" y2="18" stroke="#64748b" strokeWidth="1.6" />
+          <line x1="4" y1="22" x2="26" y2="22" stroke="#64748b" strokeWidth="1.6" />
+          <text x="19" y="8.2" textAnchor="middle" fontSize="4.6" fontWeight="900" fill="#f8fafc" fontFamily="serif">
+            MOIN POST
+          </text>
+        </g>
+        <circle cx="160" cy="168" r="9" fill={`url(#${uid}-uwe-skin)`} stroke="#0f172a" strokeWidth="2.2" />
+
+        {/* Main bomber torso */}
+        <path
+          d="M64 104 C82 96 138 96 156 104 L161 180 C140 190 80 190 59 180 Z"
+          fill={`url(#${uid}-bomber)`}
+          stroke="#090d14"
+          strokeWidth="3"
+        />
+        {/* Warm shoulder highlight + cyan rim */}
+        <path d="M67 107 C76 102 89 100 98 100" fill="none" stroke="#fda4af" strokeWidth="2.4" opacity="0.55" strokeLinecap="round" />
+        <path d="M155 107 L159 175" fill="none" stroke="#38bdf8" strokeWidth="2.6" opacity="0.55" strokeLinecap="round" />
+
+        {/* Center ribbed collar & metallic zipper */}
+        <path d="M88 99 Q110 112 132 99 L128 110 Q110 119 92 110 Z" fill="#0f172a" stroke="#020617" strokeWidth="1.8" />
+        <line x1="110" y1="114" x2="110" y2="185" stroke="#cbd5e1" strokeWidth="2.2" strokeDasharray="3 2" opacity="0.65" />
+        {/* Ribbed jacket waistband */}
+        <path d="M60 176 Q110 186 160 176 L158 188 Q110 197 62 188 Z" fill="#0f172a" stroke="#020617" strokeWidth="2" />
+
+        {/* DEAD GIVEAWAY #1: Official bright blue "PRÜFDIENST" lanyard badge blatantly dangling out */}
+        <g transform="translate(106 116) rotate(4)">
+          <line x1="0" y1="-6" x2="4" y2="16" stroke="#0284c7" strokeWidth="3.6" />
+          <rect x="-10" y="15" width="28" height="20" rx="2.5" fill="#e0f2fe" stroke="#0369a1" strokeWidth="1.8" />
+          <rect x="-10" y="15" width="28" height="6" rx="1" fill="#0284c7" />
+          <text x="4" y="29" textAnchor="middle" fontSize="6.4" fontWeight="900" fill="#0c4a6e" fontFamily="monospace">
+            PRÜF!
+          </text>
+        </g>
+
+        {/* DEAD GIVEAWAY #2: Rugged black HVV Prüfgerät (barcode scanner) sticking out of chest pocket! */}
+        <g transform="translate(65 110) rotate(-14)">
+          <rect width="23" height="36" rx="4" fill="#0f172a" stroke="#334155" strokeWidth="2" />
+          {/* Glowing scanner screen */}
+          <rect
+            x="3.5"
+            y="4"
+            width="16"
+            height="14"
+            rx="1.5"
+            fill="#06b6d4"
+            className={animated ? 'avatar-led-pulse' : ''}
+            filter={`url(#${uid}-glow)`}
+          />
+          <text x="11.5" y="13" textAnchor="middle" fontSize="4.8" fontWeight="900" fill="#083344" fontFamily="monospace">
+            SCAN
+          </text>
+          {/* Red laser emitter top window */}
+          <rect x="6" y="-2.5" width="11" height="3.5" rx="1" fill="#ef4444" />
+          <circle cx="8" cy="23" r="1.6" fill="#94a3b8" />
+          <circle cx="15" cy="23" r="1.6" fill="#22c55e" />
+        </g>
+        {/* Pocket flap trying and failing to cover it */}
+        <rect x="66" y="134" width="26" height="17" rx="2" fill="#6b0f2a" stroke="#090d14" strokeWidth="1.8" />
+
+        {/* Overly loud "fellow kids" neon-orange diagonal fanny pack (Bauchtasche) */}
+        <path d="M62 152 L152 108" stroke="#111827" strokeWidth="8.5" strokeLinecap="round" />
+        <g transform="translate(120 144) rotate(-22)">
+          <path d="M-28 -10 Q0 -16 28 -10 L25 12 Q0 18 -25 12 Z" fill="#f97316" stroke="#090d14" strokeWidth="2.4" />
+          <path d="M-22 -2 Q0 -7 22 -2" fill="none" stroke="#111827" strokeWidth="2.4" />
+          <rect x="-4" y="-6" width="8" height="4" rx="1" fill="#fde047" />
+          <text x="0" y="9" textAnchor="middle" fontSize="6.2" fontWeight="900" fill="#431407" fontFamily="sans-serif">
+            COOL
+          </text>
+        </g>
+      </g>
+
+      {/* Head with subtle suspicious glance animation */}
+      <g className={animated ? 'avatar-head-tilt' : ''} style={{ transformOrigin: '110px 92px' }}>
+        {/* Neck */}
+        <rect x="97" y="88" width="26" height="16" rx="4" fill="#b77f5c" stroke="#090d14" strokeWidth="2" />
+        {/* Ears */}
+        <ellipse cx="75" cy="67" rx="6.5" ry="9" fill="#c98e6b" stroke="#090d14" strokeWidth="2.2" />
+        <ellipse cx="145" cy="67" rx="6.5" ry="9" fill="#a87050" stroke="#090d14" strokeWidth="2.2" />
+        {/* Square stern weathered face */}
+        <path
+          d="M78 52 C78 30 142 30 142 52 L140 81 C138 96 124 101 110 101 C96 101 82 96 80 81 Z"
+          fill={`url(#${uid}-uwe-skin)`}
+          stroke="#090d14"
+          strokeWidth="2.8"
+        />
+        {/* Grey-brown side hair tufts peeking under the backwards cap */}
+        <path d="M77 54 C72 58 73 66 78 67 Z" fill="#6b7280" stroke="#1f2937" strokeWidth="1.2" />
+        <path d="M143 54 C148 58 147 66 142 67 Z" fill="#4b5563" stroke="#1f2937" strokeWidth="1.2" />
+
+        {/* Backwards mustard-yellow snapback cap */}
+        <g>
+          {/* Cap brim sticking backwards to the right */}
+          <path d="M134 45 L167 48 C168 55 160 58 138 56 Z" fill="#a16207" stroke="#090d14" strokeWidth="2.5" />
+          {/* Dome */}
+          <path d="M75 51 C73 24 147 24 145 51 Z" fill="#eab308" stroke="#090d14" strokeWidth="2.8" />
+          <path d="M84 36 C95 29 112 27 124 30" fill="none" stroke="#fef08a" strokeWidth="2.8" opacity="0.65" strokeLinecap="round" />
+          {/* Cutout arch & plastic snapback strap facing FRONT on his forehead */}
+          <path d="M95 51 A15 11 0 0 1 125 51 Z" fill="#d9a482" stroke="#090d14" strokeWidth="2" />
+          <rect x="92" y="46" width="36" height="6" rx="2" fill="#1e293b" stroke="#090d14" strokeWidth="1.5" />
+          <circle cx="104" cy="49" r="1.2" fill="#94a3b8" />
+          <circle cx="110" cy="49" r="1.2" fill="#94a3b8" />
+          <circle cx="116" cy="49" r="1.2" fill="#94a3b8" />
+        </g>
+
+        {/* Skeptical raised left eyebrow peeking over aviator shades */}
+        <path d="M84 56 Q94 51 103 57" fill="none" stroke="#374151" strokeWidth="3.2" strokeLinecap="round" />
+        <path d="M117 58 L135 55" fill="none" stroke="#374151" strokeWidth="3.2" strokeLinecap="round" />
+
+        {/* Dark reflective aviator sunglasses */}
+        <g>
+          <path
+            d="M80 61 L107 61 L105 74 C102 79 84 79 81 72 Z"
+            fill={`url(#${uid}-shades)`}
+            stroke="#fbbf24"
+            strokeWidth="2.2"
+          />
+          <path
+            d="M113 61 L140 61 L139 72 C136 79 118 79 115 74 Z"
+            fill={`url(#${uid}-shades)`}
+            stroke="#fbbf24"
+            strokeWidth="2.2"
+          />
+          <line x1="106" y1="62" x2="114" y2="62" stroke="#fbbf24" strokeWidth="2.4" />
+          {/* Glossy diagonal reflections */}
+          <path d="M84 63 L93 63 L87 74 L82 72 Z" fill="#38bdf8" opacity="0.45" />
+          <path d="M117 63 L126 63 L120 74 L115 72 Z" fill="#fde68a" opacity="0.4" />
+        </g>
+
+        {/* Broad nose */}
+        <path d="M106 72 C104 79 107 82 110 82 C113 82 116 79 114 72" fill="#c98e6b" stroke="#5c3a21" strokeWidth="1.8" />
+
+        {/* Enormous bushy handlebar mustache */}
+        <path
+          d="M110 81 C97 78 85 83 82 92 C90 95 96 90 110 89 C124 90 130 95 138 92 C135 83 123 78 110 81 Z"
+          fill="#4b5563"
+          stroke="#111827"
+          strokeWidth="2.2"
+          strokeLinejoin="round"
+        />
+        <path d="M91 86 Q100 83 108 85 M113 85 Q122 83 130 86" fill="none" stroke="#9ca3af" strokeWidth="1.5" strokeLinecap="round" />
+
+        {/* Deadpan subtle smirk beneath mustache */}
+        <path d="M102 94 Q111 96 119 92" fill="none" stroke="#451a03" strokeWidth="2.2" strokeLinecap="round" />
+      </g>
+    </g>
+  )
+}
+
+/* -------------------------------------------------------------------------- */
+/* 5. MÜNZ-MANNI — Launischer, zugeklebter Fahrkartenautomat                  */
+/* -------------------------------------------------------------------------- */
+function AutomatArt({ uid, animated }: { uid: string; animated: boolean }) {
+  return (
+    <g>
+      <defs>
+        <linearGradient id={`${uid}-cab-red`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#ef4444" />
+          <stop offset="48%" stopColor="#b91c1c" />
+          <stop offset="100%" stopColor="#6b0f1a" />
+        </linearGradient>
+        <linearGradient id={`${uid}-cab-blue`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#1e3a5f" />
+          <stop offset="55%" stopColor="#0f233c" />
+          <stop offset="100%" stopColor="#07111f" />
+        </linearGradient>
+        <linearGradient id={`${uid}-crt`} x1="0" y1="0" x2="0.2" y2="1">
+          <stop offset="0%" stopColor="#082f49" />
+          <stop offset="55%" stopColor="#0c1929" />
+          <stop offset="100%" stopColor="#030712" />
+        </linearGradient>
+      </defs>
+
+      {/* Stubby hydraulic accordion legs & heavy steel tread boots */}
+      <g>
+        <rect x="73" y="198" width="22" height="32" rx="3" fill="#334155" stroke="#090d14" strokeWidth="2.6" />
+        <path d="M74 206 L94 206 M74 214 L94 214 M74 222 L94 222" stroke="#0f172a" strokeWidth="2.4" />
+        <rect x="121" y="198" width="22" height="32" rx="3" fill="#1e293b" stroke="#090d14" strokeWidth="2.6" />
+        <path d="M122 206 L142 206 M122 214 L142 214 M122 222 L142 222" stroke="#0f172a" strokeWidth="2.4" />
+        {/* Left steel boot */}
+        <path d="M55 236 C56 227 72 226 98 228 L100 247 L52 247 Z" fill="#1e293b" stroke="#05070b" strokeWidth="2.6" />
+        <rect x="52" y="242" width="48" height="6" fill="#facc15" stroke="#090d14" strokeWidth="1.4" />
+        {/* Right steel boot */}
+        <path d="M161 236 C160 227 144 226 118 228 L116 247 L164 247 Z" fill="#0f172a" stroke="#05070b" strokeWidth="2.6" />
+        <rect x="116" y="242" width="48" height="6" fill="#eab308" stroke="#090d14" strokeWidth="1.4" />
+      </g>
+
+      {/* Left robotic arm sassily waving/rejecting a crumpled 5-Euro bill! */}
+      <g className={animated ? 'avatar-bill-wag' : ''} style={{ transformOrigin: '54px 128px' }}>
+        <path d="M54 128 C28 126 18 112 22 93" fill="none" stroke="#090d14" strokeWidth="13" strokeLinecap="round" />
+        <path d="M54 128 C28 126 18 112 22 93" fill="none" stroke="#64748b" strokeWidth="8" strokeDasharray="4 3" strokeLinecap="round" />
+        {/* Crumpled 5-Euro-style paper banknote */}
+        <g transform="translate(2 64) rotate(-18)">
+          <path d="M0 4 L12 0 L24 5 L34 1 L32 18 L20 22 L10 17 L1 20 Z" fill="#cbd5e1" stroke="#334155" strokeWidth="1.6" />
+          <path d="M12 1 L10 17 M23 5 L20 21" stroke="#94a3b8" strokeWidth="1.1" />
+          <text x="16" y="14" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#475569" fontFamily="sans-serif">
+            5€
+          </text>
+          {/* Red X reject spark */}
+          <path d="M27 -4 L34 3 M34 -4 L27 3" stroke="#ef4444" strokeWidth="2.2" strokeLinecap="round" />
+        </g>
+        {/* Pincer claw */}
+        <path d="M15 92 C14 82 28 80 29 90" fill="none" stroke="#cbd5e1" strokeWidth="3.5" strokeLinecap="round" />
+        <circle cx="22" cy="94" r="5" fill="#475569" stroke="#090d14" strokeWidth="1.6" />
+      </g>
+
+      {/* Right robotic arm resting defiantly on steel hip */}
+      <g>
+        <path d="M166 130 C191 136 193 162 169 172" fill="none" stroke="#090d14" strokeWidth="13" strokeLinecap="round" />
+        <path d="M166 130 C191 136 193 162 169 172" fill="none" stroke="#475569" strokeWidth="8" strokeDasharray="4 3" strokeLinecap="round" />
+        <circle cx="168" cy="172" r="6" fill="#94a3b8" stroke="#090d14" strokeWidth="2" />
+      </g>
+
+      {/* 3D Side depth panel of vending machine cabinet */}
+      <path d="M156 36 L172 44 L172 198 L156 202 Z" fill="#07111f" stroke="#04070d" strokeWidth="2.6" strokeLinejoin="round" />
+      <path d="M158 106 L170 112 L170 194 L158 198 Z" fill="#3b0712" opacity="0.7" />
+      {/* Cyan rim glint on back steel edge */}
+      <line x1="170" y1="47" x2="170" y2="195" stroke="#38bdf8" strokeWidth="2.4" opacity="0.65" />
+
+      {/* Main iconic Hamburg red & petrol-blue ticket vending machine body */}
+      <rect x="52" y="34" width="106" height="168" rx="9" fill={`url(#${uid}-cab-blue)`} stroke="#05070b" strokeWidth="3.2" />
+      {/* Bold crimson-red upper rain-hood header & lower armored chassis */}
+      <path d="M52 43 C52 38 56 34 61 34 L149 34 C154 34 158 38 158 43 L158 63 L52 63 Z" fill={`url(#${uid}-cab-red)`} stroke="#05070b" strokeWidth="2.4" />
+      <path d="M54 146 L156 146 L156 194 C156 198 152 200 148 200 L62 200 C58 200 54 198 54 194 Z" fill={`url(#${uid}-cab-red)`} stroke="#05070b" strokeWidth="2" />
+
+      {/* Top illuminated "FAHRKARTEN" header marquee */}
+      <rect x="61" y="41" width="88" height="15" rx="3" fill="#0f172a" stroke="#fca5a5" strokeWidth="1" />
+      <text x="105" y="51.5" textAnchor="middle" fontSize="8.8" fontWeight="900" fill="#fde047" letterSpacing="1" fontFamily="monospace">
+        FAHRKARTEN
+      </text>
+
+      {/* Warm amber overhead edge reflection */}
+      <line x1="59" y1="37" x2="148" y2="37" stroke="#fde68a" strokeWidth="2.4" opacity="0.55" strokeLinecap="round" />
+
+      {/* Recessed glowing CRT/Touchscreen Face */}
+      <g>
+        <rect x="62" y="71" width="86" height="58" rx="6" fill="#1e293b" stroke="#020617" strokeWidth="2.4" />
+        <rect x="66" y="75" width="78" height="50" rx="4" fill={`url(#${uid}-crt)`} />
+        {/* Subtle CRT scanlines */}
+        <g stroke="#38bdf8" strokeWidth="0.6" opacity="0.12">
+          <line x1="68" y1="81" x2="142" y2="81" />
+          <line x1="68" y1="88" x2="142" y2="88" />
+          <line x1="68" y1="95" x2="142" y2="95" />
+          <line x1="68" y1="102" x2="142" y2="102" />
+          <line x1="68" y1="109" x2="142" y2="109" />
+          <line x1="68" y1="116" x2="142" y2="116" />
+        </g>
+
+        {/* Sassy annoyed-yet-smug glowing amber digital eyes */}
+        <g className={animated ? 'avatar-blink' : ''} style={{ transformOrigin: '105px 94px' }} filter={`url(#${uid}-glow)`}>
+          <path d="M77 88 L97 93 L95 100 L78 99 Z" fill="#fbbf24" />
+          <path d="M133 88 L113 93 L115 100 L132 99 Z" fill="#fbbf24" />
+          <rect x="85" y="94" width="4" height="4" fill="#fef9c3" />
+          <rect x="121" y="94" width="4" height="4" fill="#fef9c3" />
+        </g>
+
+        {/* Cheeky crooked pixel grin */}
+        <path
+          d="M84 109 L94 112 L114 111 L126 104"
+          fill="none"
+          stroke="#fbbf24"
+          strokeWidth="3"
+          strokeLinecap="square"
+          filter={`url(#${uid}-glow)`}
+        />
+
+        {/* Tiny defiant status ticker */}
+        <text x="105" y="121.5" textAnchor="middle" fontSize="5.4" fontWeight="800" fill="#38bdf8" fontFamily="monospace">
+          NUR PASSEND!
+        </text>
+
+        {/* Curved glossy glass glare arc */}
+        <path d="M68 77 L106 77 L75 96 L68 96 Z" fill="#ffffff" opacity="0.1" />
+      </g>
+
+      {/* Keypad, coin slot & pulsing contactless NFC pad */}
+      <g>
+        <rect x="64" y="133" width="24" height="9" rx="1.5" fill="#94a3b8" stroke="#0f172a" strokeWidth="1.2" />
+        <rect x="93" y="133" width="14" height="9" rx="1.5" fill="#0f172a" stroke="#64748b" strokeWidth="1" />
+        <line x1="100" y1="135" x2="100" y2="140" stroke="#fde047" strokeWidth="1.8" />
+        {/* Pulsing contactless NFC badge */}
+        <rect
+          x="114"
+          y="132"
+          width="31"
+          height="11"
+          rx="2"
+          fill="#0c4a6e"
+          stroke="#38bdf8"
+          strokeWidth="1.2"
+          className={animated ? 'avatar-led-pulse' : ''}
+        />
+        <text x="129.5" y="139.8" textAnchor="middle" fontSize="5.6" fontWeight="900" fill="#7dd3fc" fontFamily="monospace">
+          NFC ✕
+        </text>
+      </g>
+
+      {/* Lower armored dispenser chute spitting a curling ticket like a cheeky tongue! */}
+      <g>
+        <rect x="74" y="156" width="62" height="22" rx="4" fill="#090d14" stroke="#94a3b8" strokeWidth="2" />
+        <rect x="78" y="159" width="54" height="7" fill="#1e293b" />
+        {/* Curling ticket tongue */}
+        <g className={animated ? 'avatar-tongue-flutter' : ''} style={{ transformOrigin: '105px 164px' }}>
+          <path
+            d="M91 163 L119 163 C121 174 123 185 113 189 C105 192 94 189 92 181 C90 174 91 168 91 163 Z"
+            fill="#fef3c7"
+            stroke="#0f172a"
+            strokeWidth="1.6"
+          />
+          <rect x="92" y="168" width="27" height="4" fill="#e11d48" />
+          <line x1="96" y1="177" x2="114" y2="177" stroke="#475569" strokeWidth="1.6" />
+          <line x1="98" y1="182" x2="111" y2="182" stroke="#64748b" strokeWidth="1.3" />
+        </g>
+      </g>
+
+      {/* Heavy authentic Hamburg graffiti tags, drips & peeling stickers! */}
+      <g>
+        {/* Tilted "MOIN" cyan sticker */}
+        <g transform="translate(56 150) rotate(-14)">
+          <rect width="20" height="10" rx="1.5" fill="#facc15" stroke="#090d14" strokeWidth="1" />
+          <text x="10" y="7.4" textAnchor="middle" fontSize="5.6" fontWeight="900" fill="#111827" fontFamily="monospace">
+            MOIN
+          </text>
+        </g>
+        {/* "DEFECT" hot pink sticker */}
+        <g transform="translate(131 151) rotate(11)">
+          <rect width="24" height="9.5" rx="1.5" fill="#f472b6" stroke="#090d14" strokeWidth="1" />
+          <text x="12" y="7" textAnchor="middle" fontSize="4.9" fontWeight="900" fill="#1f2937" fontFamily="monospace">
+            NO EC!
+          </text>
+        </g>
+        {/* Spray-paint wild tag + drip on lower rim */}
+        <text x="61" y="194" fontSize="9.5" fontWeight="900" fill="#38bdf8" opacity="0.88" fontFamily="cursive">
+          U3!
+        </text>
+        <path d="M68 194 L68 200 M142 183 L142 197" stroke="#fb923c" strokeWidth="2" strokeLinecap="round" opacity="0.85" />
+        <circle cx="144" cy="182" r="5" fill="#fb923c" opacity="0.7" />
+        {/* Chipped metallic scratches exposing steel */}
+        <path d="M56 88 L60 95 M151 99 L155 104 M58 179 L64 176" stroke="#cbd5e1" strokeWidth="1.4" opacity="0.65" strokeLinecap="round" />
+      </g>
+    </g>
+  )
+}
+
+export default SubwayAvatar

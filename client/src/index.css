@@ -1,54 +1,97 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter var", sans-serif;
+  --font-sans: "Inter var", "DIN Alternate", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
-  /* v4 defaults borders to currentColor; keep the v3 gray-200 default */
   *,
   ::after,
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-gray-200, currentColor);
+    border-color: var(--color-slate-700, currentColor);
   }
 
   body {
-    @apply bg-gray-50 text-gray-900;
+    background-color: #04060a;
+    color: #f1f5f9;
   }
 }
 
-@layer components {
-  .btn {
-    @apply rounded-md px-4 py-2 font-medium transition-colors duration-200;
-  }
-
-  .btn-primary {
-    @apply bg-sky-500 text-white hover:bg-sky-600;
-  }
-
-  .btn-secondary {
-    @apply bg-slate-200 text-slate-800 hover:bg-slate-300;
-  }
-
-  .input {
-    @apply rounded-md border border-gray-300 px-4 py-2 focus:border-sky-500 focus:outline-hidden focus:ring-2 focus:ring-sky-500/50;
-  }
+/* ---------- Diegetic Hamburg U-Bahn UI ---------- */
+.subway-panel {
+  background: linear-gradient(180deg, rgba(17, 24, 38, 0.92) 0%, rgba(9, 13, 22, 0.95) 100%);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.65);
 }
 
+.led-board {
+  background:
+    radial-gradient(rgba(251, 191, 36, 0.08) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(5, 9, 17, 0.94) 0%, rgba(9, 14, 24, 0.92) 100%);
+  background-size: 6px 6px, 100% 100%;
+  box-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.8),
+    0 0 28px rgba(251, 191, 36, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.led-text-amber {
+  text-shadow:
+    0 0 10px rgba(251, 191, 36, 0.85),
+    0 0 26px rgba(245, 158, 11, 0.5);
+}
+
+.led-text-cyan {
+  text-shadow:
+    0 0 10px rgba(56, 189, 248, 0.85),
+    0 0 26px rgba(14, 165, 233, 0.5);
+}
+
+.led-text-red {
+  text-shadow:
+    0 0 12px rgba(248, 113, 113, 0.95),
+    0 0 32px rgba(239, 68, 68, 0.7);
+}
+
+/* Authentic semicircular side punch-notches on Hamburg paper ticket cards */
+.ticket-stub {
+  -webkit-mask-image:
+    radial-gradient(circle 6px at 0% 50%, transparent 94%, #000 100%),
+    radial-gradient(circle 6px at 100% 50%, transparent 94%, #000 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(circle 6px at 0% 50%, transparent 94%, #000 100%),
+    radial-gradient(circle 6px at 100% 50%, transparent 94%, #000 100%);
+  mask-composite: intersect;
+}
+
+/* ---------- 2.5D Depth Parallax ---------- */
+.parallax-back {
+  transform: translate3d(calc(var(--px, 0) * 4px), calc(var(--py, 0) * 2px), 0);
+}
+
+.parallax-front {
+  transform: translate3d(calc(var(--px, 0) * 11px), calc(var(--py, 0) * 5px), 0);
+}
+
+/* ---------- Emoji Impact Wobble ---------- */
 @keyframes player-hit-wobble {
   0% {
     transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
   }
   20% {
-    transform: translate3d(calc(var(--hit-dir, 1) * 9px), -3px, 0) rotate(calc(var(--hit-dir, 1) * 7deg)) scale(0.95);
+    transform: translate3d(calc(var(--hit-dir, 1) * 10px), -4px, 0) rotate(calc(var(--hit-dir, 1) * 8deg)) scale(0.94);
   }
   45% {
-    transform: translate3d(calc(var(--hit-dir, 1) * -6px), 2px, 0) rotate(calc(var(--hit-dir, 1) * -5deg)) scale(1.03);
+    transform: translate3d(calc(var(--hit-dir, 1) * -7px), 2px, 0) rotate(calc(var(--hit-dir, 1) * -6deg)) scale(1.04);
   }
   70% {
-    transform: translate3d(calc(var(--hit-dir, 1) * 3px), -1px, 0) rotate(calc(var(--hit-dir, 1) * 2.5deg)) scale(0.99);
+    transform: translate3d(calc(var(--hit-dir, 1) * 3px), -1px, 0) rotate(calc(var(--hit-dir, 1) * 3deg)) scale(0.99);
   }
   100% {
     transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
@@ -57,4 +100,229 @@
 
 .animate-hit-wobble {
   animation: player-hit-wobble 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Ticket & Score Pop Animations ---------- */
+@keyframes ticket-stamp-in {
+  0% {
+    transform: translateY(-10px) scale(1.22) rotate(-8deg);
+    opacity: 0.4;
+  }
+  65% {
+    transform: translateY(2px) scale(0.95) rotate(2deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.animate-ticket-stamp {
+  animation: ticket-stamp-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes tunnel-score-pop {
+  0% {
+    transform: scale(0.84) translateY(8px);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-tunnel-score {
+  animation: tunnel-score-pop 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---------- Live Per-Avatar Character Animations ---------- */
+@keyframes avatar-breathe {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+  50% {
+    transform: translateY(-2.5px) scaleY(1.014);
+  }
+}
+
+.avatar-breathe {
+  transform-origin: center bottom;
+  animation: avatar-breathe 3.1s ease-in-out infinite;
+}
+
+@keyframes avatar-celebrate {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-7px) rotate(-1.5deg);
+  }
+  60% {
+    transform: translateY(-2px) rotate(1.5deg);
+  }
+}
+
+.avatar-celebrate {
+  animation: avatar-celebrate 680ms ease-out 1;
+}
+
+@keyframes avatar-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.08);
+  }
+}
+
+.avatar-blink {
+  animation: avatar-blink 4.6s ease-in-out infinite;
+}
+
+@keyframes avatar-coat-flash {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(1.032);
+  }
+}
+
+.avatar-coat-flash {
+  animation: avatar-coat-flash 3.6s ease-in-out infinite;
+}
+
+@keyframes avatar-scan-beam {
+  0%,
+  100% {
+    transform: translateY(-16px);
+    opacity: 0.78;
+  }
+  50% {
+    transform: translateY(34px);
+    opacity: 1;
+  }
+}
+
+.avatar-scan-beam {
+  animation: avatar-scan-beam 2.5s ease-in-out infinite;
+}
+
+/* Signature continuous rotating street-advertisement arrow sign for Rocco Rotier! */
+@keyframes avatar-sign-spin {
+  0% {
+    transform: rotate(0deg) scaleX(1);
+  }
+  25% {
+    transform: rotate(90deg) scaleX(0.92);
+  }
+  50% {
+    transform: rotate(180deg) scaleX(1);
+  }
+  75% {
+    transform: rotate(270deg) scaleX(0.92);
+  }
+  100% {
+    transform: rotate(360deg) scaleX(1);
+  }
+}
+
+.avatar-sign-spin {
+  transform-box: view-box;
+  transform-origin: 0px 0px;
+  animation: avatar-sign-spin 2.2s linear infinite;
+}
+
+@keyframes avatar-led-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.48;
+  }
+}
+
+.avatar-led-pulse {
+  animation: avatar-led-pulse 1.3s ease-in-out infinite;
+}
+
+@keyframes avatar-head-tilt {
+  0%,
+  72%,
+  100% {
+    transform: rotate(0deg);
+  }
+  80% {
+    transform: rotate(-4deg);
+  }
+  90% {
+    transform: rotate(3.5deg);
+  }
+}
+
+.avatar-head-tilt {
+  animation: avatar-head-tilt 5.2s ease-in-out infinite;
+}
+
+@keyframes avatar-bill-wag {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+  75% {
+    transform: rotate(-5deg);
+  }
+}
+
+.avatar-bill-wag {
+  animation: avatar-bill-wag 2.8s ease-in-out infinite;
+}
+
+@keyframes avatar-tongue-flutter {
+  0%,
+  100% {
+    transform: rotate(0deg) scaleY(1);
+  }
+  50% {
+    transform: rotate(3deg) scaleY(1.06);
+  }
+}
+
+.avatar-tongue-flutter {
+  animation: avatar-tongue-flutter 2.1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar-breathe,
+  .avatar-celebrate,
+  .avatar-blink,
+  .avatar-coat-flash,
+  .avatar-scan-beam,
+  .avatar-sign-spin,
+  .avatar-led-pulse,
+  .avatar-head-tilt,
+  .avatar-bill-wag,
+  .avatar-tongue-flutter,
+  .animate-ticket-stamp,
+  .animate-tunnel-score {
+    animation: none;
+  }
+  .parallax-back,
+  .parallax-front {
+    transform: none;
+  }
 }

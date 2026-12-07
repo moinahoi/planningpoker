@@ -23,7 +23,7 @@ function renderAt(path: string) {
 }
 
 const typeName = (name: string) =>
-  fireEvent.change(screen.getByLabelText('Your Name'), { target: { value: name } })
+  fireEvent.change(screen.getByLabelText('Dein Name'), { target: { value: name } })
 
 beforeEach(() => {
   localStorage.clear()
@@ -31,29 +31,42 @@ beforeEach(() => {
 })
 
 describe('HomePage: create game', () => {
-  test('shows only name field and create button', () => {
+  test('shows title, 5 avatars, name field, and create button', () => {
     renderAt('/')
-    expect(screen.getByRole('heading', { name: 'Planning Poker' })).toBeTruthy()
-    expect(screen.queryByLabelText('Game ID')).toBeNull()
-    expect(screen.getByRole('button', { name: 'Create New Game' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: /Fahrschein bitte!/ })).toBeTruthy()
+    expect(screen.getAllByRole('radio')).toHaveLength(5)
+    expect(screen.queryByLabelText('Zug-Nummer')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Neuen Zug starten' })).toBeTruthy()
   })
 
   test('requires a name', () => {
     renderAt('/')
-    fireEvent.click(screen.getByRole('button', { name: 'Create New Game' }))
-    expect(screen.getByText('Please enter your name')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Neuen Zug starten' }))
+    expect(screen.getByText('Bitte gib zuerst deinen Namen ein.')).toBeTruthy()
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
-  test('creates a game, stores the name and opens the game room', async () => {
+  test('creates a game, persists name and selected avatar, and opens the room', async () => {
     respond({ gameId: 'abc123' })
     renderAt('/')
+    fireEvent.click(screen.getByRole('radio', { name: /Biep-Bernd/ }))
     typeName('Alice')
-    fireEvent.click(screen.getByRole('button', { name: 'Create New Game' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Neuen Zug starten' }))
 
     expect(await screen.findByText('game room abc123')).toBeTruthy()
     expect(fetchMock).toHaveBeenCalledWith('/api/games', { method: 'POST' })
     expect(localStorage.getItem('playerName')).toBe('Alice')
+    expect(localStorage.getItem('playerAvatar')).toBe('aztec')
+  })
+
+  test('restores saved name and avatar on a later visit', () => {
+    localStorage.setItem('playerName', 'Maren')
+    localStorage.setItem('playerAvatar', 'spinner')
+    renderAt('/')
+    expect((screen.getByLabelText('Dein Name') as HTMLInputElement).value).toBe('Maren')
+    expect(
+      screen.getByRole('radio', { name: /Rocco Rotier/ }).getAttribute('aria-checked'),
+    ).toBe('true')
   })
 
   test.each([
@@ -64,48 +77,60 @@ describe('HomePage: create game', () => {
     setup()
     renderAt('/')
     typeName('Alice')
-    fireEvent.click(screen.getByRole('button', { name: 'Create New Game' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Neuen Zug starten' }))
 
-    expect(await screen.findByText('Failed to create game. Please try again.')).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Create New Game' })).toBeTruthy()
+    expect(
+      await screen.findByText('Zug konnte nicht bereitgestellt werden. Bitte nochmal versuchen.'),
+    ).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Neuen Zug starten' })).toBeTruthy()
   })
 })
 
 describe('HomePage: invite link', () => {
   test('shows the invite banner with a read-only game id', () => {
     renderAt('/invite/xyz789')
-    expect(screen.getByText(/invited to join/)).toBeTruthy()
-    const gameId = screen.getByLabelText('Game ID') as HTMLInputElement
+    expect(screen.getByText(/eingeladen/)).toBeTruthy()
+    const gameId = screen.getByLabelText('Zug-Nummer') as HTMLInputElement
     expect(gameId.value).toBe('xyz789')
     expect(gameId.readOnly).toBe(true)
   })
 
   test('requires a name to join', () => {
     renderAt('/invite/xyz789')
-    fireEvent.submit(screen.getByRole('button', { name: 'Join This Game' }))
-    expect(screen.getByText('Please enter your name')).toBeTruthy()
+    fireEvent.submit(screen.getByRole('button', { name: 'In diesen Zug einsteigen' }))
+    expect(screen.getByText('Bitte gib zuerst deinen Namen ein.')).toBeTruthy()
   })
 
-  test('joins the game with a name', async () => {
+  test('joins the game with chosen name and avatar', async () => {
     renderAt('/invite/xyz789')
+    fireEvent.click(screen.getByRole('radio', { name: /Münz-Manni/ }))
     typeName('Bob')
-    fireEvent.click(screen.getByRole('button', { name: 'Join This Game' }))
+    fireEvent.click(screen.getByRole('button', { name: 'In diesen Zug einsteigen' }))
 
     expect(await screen.findByText('game room xyz789')).toBeTruthy()
     expect(localStorage.getItem('playerName')).toBe('Bob')
+    expect(localStorage.getItem('playerAvatar')).toBe('automat')
   })
 
-  test('skips the form when a name is already stored', async () => {
+  test('skips the form when both name and avatar are already stored', async () => {
     localStorage.setItem('playerName', 'Bob')
+    localStorage.setItem('playerAvatar', 'kontrolleur')
     renderAt('/invite/xyz789')
     expect(await screen.findByText('game room xyz789')).toBeTruthy()
+  })
+
+  test('stays on invite form when returning user has a name but no avatar chosen yet', () => {
+    localStorage.setItem('playerName', 'Bob')
+    renderAt('/invite/xyz789')
+    expect((screen.getByLabelText('Dein Name') as HTMLInputElement).value).toBe('Bob')
+    expect(screen.getByRole('button', { name: 'In diesen Zug einsteigen' })).toBeTruthy()
   })
 
   test('can still create a new game instead', async () => {
     respond({ gameId: 'new111' })
     renderAt('/invite/xyz789')
     typeName('Bob')
-    fireEvent.click(screen.getByRole('button', { name: 'Create New Game' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Neuen Zug starten' }))
     expect(await screen.findByText('game room new111')).toBeTruthy()
   })
 })
