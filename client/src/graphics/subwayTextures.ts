@@ -168,7 +168,7 @@ function drawWildstylePiece(ctx: CanvasRenderingContext2D, opts: WildstyleOpts, 
   ctx.translate(x, y)
   ctx.rotate(angle)
   ctx.globalAlpha = alpha
-  ctx.font = `900 italic ${size}px "Impact", "Arial Black", "Inter var", sans-serif`
+  ctx.font = `900 italic ${size}px "Impact", "Arial Black", sans-serif`
   ctx.textBaseline = 'middle'
   ctx.textAlign = 'center'
   ctx.lineJoin = 'round'
@@ -275,7 +275,7 @@ function drawTagScrawl(
   ctx.translate(x, y)
   ctx.rotate(angle)
   ctx.globalAlpha = alpha
-  ctx.font = `800 italic ${size}px "Marker Felt", "Comic Sans MS", "Inter var", cursive`
+  ctx.font = `800 italic ${size}px "Marker Felt", "Comic Sans MS", cursive`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   ctx.strokeStyle = 'rgba(0,0,0,0.65)'
@@ -337,7 +337,7 @@ function drawSticker(
   ctx.fillStyle = fg
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.font = `900 ${Math.round(h * (sub ? 0.34 : 0.44))}px "Inter var", sans-serif`
+  ctx.font = `900 ${Math.round(h * (sub ? 0.34 : 0.44))}px system-ui, sans-serif`
   ctx.fillText(text, 0, sub ? -h * 0.14 : 0, w - 8)
   if (sub) {
     ctx.font = `700 ${Math.round(h * 0.22)}px ui-monospace, monospace`
@@ -677,13 +677,13 @@ export function getBakedStation(station: HamburgStation): HTMLCanvasElement {
     ctx.fillStyle = '#dc2626'
     ctx.fillRect(ax + 7, ay + 7, aw - 14, 24)
     ctx.fillStyle = '#fef9c3'
-    ctx.font = '900 12px "Inter var", sans-serif'
+    ctx.font = '900 12px system-ui, sans-serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.fillText(title, ax + aw / 2, ay + 19)
     // Body copy wrapped lightly
     ctx.fillStyle = '#0f172a'
-    ctx.font = '800 11px "Inter var", sans-serif'
+    ctx.font = '800 11px system-ui, sans-serif'
     const words = copy.split(' ')
     const mid = Math.ceil(words.length / 2)
     ctx.fillText(words.slice(0, mid).join(' '), ax + aw / 2, ay + 52, aw - 22)
@@ -832,14 +832,14 @@ export function getBakedStation(station: HamburgStation): HTMLCanvasElement {
     traceRoundedRect(ctx, bx, sy - bh / 2, bw, bh, 4)
     ctx.fill()
     ctx.fillStyle = station.lineText
-    ctx.font = `900 ${large ? 18 : 13}px "Inter var", sans-serif`
+    ctx.font = `900 ${large ? 18 : 13}px system-ui, sans-serif`
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.fillText(station.line, bx + bw / 2, sy + 1)
 
     // Station name
     ctx.fillStyle = '#f8fafc'
-    ctx.font = `900 ${large ? 25 : 16}px "Inter var", "DIN Alternate", sans-serif`
+    ctx.font = `900 ${large ? 25 : 16}px "DIN Alternate", system-ui, sans-serif`
     ctx.textAlign = 'left'
     ctx.fillText(station.name, bx + bw + (large ? 14 : 9), sy + 1, sw - bw - 34)
 

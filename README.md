@@ -12,7 +12,7 @@ A real-time story estimation app set inside a graffiti-drenched **Hamburg U-Bahn
 - **Secret ticket voting.** Fibonacci tariff tickets (`0 1 2 3 5 8 13 21 ? ☕`, from *Schwarz* to *Monats-Abo* and *Franzbrötchen*). Others see *that* you stamped a ticket, not *which* one.
 - **Tunnel reveal & rotating stations.** Start the 3-2-1 door-closing countdown (*Zurückbleiben bitte!*); doors slam shut, the train blasts into the tunnel to display the numeric average plus a witty Hamburg transit verdict, and **Nächste Station** pulls into the next of 8 stations (`Landungsbrücken`, `St. Pauli`, `HafenCity Univ.`, `Feldstraße`, `Schlump`, `Jungfernstieg`, `Berliner Tor`, `Rödingsmarkt`).
 - **Emoji throwing.** Hover any other passenger to launch preset or searchable emojis across the wagon with impact wobble.
-- **Audio & mute memory.** Waiting theme music plus subtle Web Audio ticket-punch, door-chime, and train cues — muted state is remembered.
+- **Audio & mute memory.** Subtle Web Audio ticket-punch, door-chime, and train cues — muted state is remembered.
 - **No sign-up, zero server persistence.** One-click invite link, reload-safe rejoin without duplicate seats, and in-memory rooms cleaned up when empty or after one hour.
 
 ## Quick start

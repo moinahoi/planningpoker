@@ -67,7 +67,6 @@ const GameRoom = () => {
     const saved = localStorage.getItem('soundEnabled')
     return saved !== null ? JSON.parse(saved) : true
   })
-  const audioRef = useRef<HTMLAudioElement | null>(null)
   const [recentCustomEmoji, setRecentCustomEmoji] = useState<string | null>(() => {
     const saved = localStorage.getItem('recentThrowEmoji')
     return saved && !PRESET_EMOJIS.includes(saved) ? saved : null
@@ -263,28 +262,6 @@ const GameRoom = () => {
     }
   }, [gameId, playerName, navigate, getPlayerCenter])
 
-  const stopMusic = useCallback(() => {
-    const audio = audioRef.current
-    if (!audio) return
-    audio.pause()
-    audio.currentTime = 0
-  }, [])
-
-  // Theme music plays while some, but not all, players have stamped a ticket
-  useEffect(() => {
-    if (!gameState) return
-    const players = Object.values(gameState.players)
-    const picked = players.filter((p) => p.card !== null).length
-    const voting = picked > 0 && picked < players.length && !gameState.countdown && !gameState.revealed
-    if (!isSoundEnabled || !voting) return stopMusic()
-
-    audioRef.current ??= Object.assign(new Audio('/Jeopardy-theme-song.mp3'), {
-      loop: true,
-      volume: 0.3,
-    })
-    audioRef.current.play().catch(() => {})
-  }, [gameState, isSoundEnabled, stopMusic])
-
   // Subtle Hamburg U-Bahn door chime & traction-motor cues
   useEffect(() => {
     if (!gameState) return
@@ -299,8 +276,6 @@ const GameRoom = () => {
     }
     prevRevealedRef.current = gameState.revealed
   }, [gameState, isSoundEnabled])
-
-  useEffect(() => stopMusic, [stopMusic])
 
   const toggleSound = () =>
     setIsSoundEnabled((prev: boolean) => {
@@ -401,31 +376,35 @@ const GameRoom = () => {
     : ''
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[#04060a] text-slate-100">
-      {/* Compact Diegetic Hamburg U-Bahn Header HUD */}
-      <header className="relative z-30 shrink-0 border-b border-slate-700/80 bg-gradient-to-b from-[#131b28] to-[#0a0f18] px-3 py-2 shadow-[0_8px_24px_rgba(0,0,0,0.6)] sm:px-5">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
-          {/* Station & Line Pill */}
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#00529b] text-lg font-black text-white ring-2 ring-amber-400/90">
+    <div className="relative flex h-screen flex-col overflow-hidden bg-[#04060a] text-slate-100">
+      {/* Floating diegetic U-Bahn ceiling HUD integrated directly over the playing field */}
+      <header
+        className={`pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-[#04060a]/80 via-[#04060a]/30 to-transparent px-3 pb-6 pt-2.5 sm:px-4 sm:pt-3 ${
+          avatarMenuOpen ? 'z-50' : 'z-[35]'
+        }`}
+      >
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-start justify-between gap-2">
+          {/* Station & Line Enamel Capsule */}
+          <div className="pointer-events-auto flex items-center gap-2 rounded-xl border border-slate-300/20 bg-[#070d18]/82 px-2.5 py-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.12)]">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#00529b] text-base font-black text-white ring-1 ring-amber-400/90">
               U
             </span>
             <span
-              className="rounded px-1.5 py-0.5 font-mono text-xs font-black shadow-xs"
+              className="rounded px-1.5 py-0.5 font-mono text-[11px] font-black shadow-xs"
               style={{ backgroundColor: station.lineColor, color: station.lineText }}
             >
               {station.line}
             </span>
             <div className="leading-tight">
-              <div className="flex items-center gap-2">
-                <h1 className="text-sm font-black tracking-tight text-white sm:text-base">
+              <div className="flex items-center gap-1.5">
+                <h1 className="text-sm font-black tracking-tight text-white">
                   {gameState.revealed ? 'Im Tunnel…' : station.name}
                 </h1>
-                <span className="rounded border border-slate-600/80 bg-slate-900 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-300">
+                <span className="rounded border border-amber-300/25 bg-black/45 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-300">
                   Zug: {gameId}
                 </span>
               </div>
-              <p className="hidden text-[11px] text-slate-400 md:block">
+              <p className="hidden text-[10px] text-slate-300/80 md:block">
                 {gameState.revealed
                   ? `Nächster Halt: ${nextStation.name} (${nextStation.line})`
                   : `${station.signSub} · ${players.length}/10 Fahrgäste`}
@@ -433,8 +412,8 @@ const GameRoom = () => {
             </div>
           </div>
 
-          {/* Right HUD Controls */}
-          <div className="flex items-center gap-2">
+          {/* Right HUD Controls Capsule */}
+          <div className="pointer-events-auto flex items-center gap-1.5 rounded-xl border border-slate-300/20 bg-[#070d18]/82 p-1 shadow-[0_10px_28px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.12)]">
             {/* Own clickable Avatar + Name badge (live avatar switcher!) */}
             <div ref={avatarMenuRef} className="relative">
               <button
@@ -443,12 +422,12 @@ const GameRoom = () => {
                 aria-expanded={avatarMenuOpen}
                 aria-label="Avatar wechseln"
                 title="Avatar wechseln"
-                className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-600/80 bg-slate-900/90 py-0.5 pl-1 pr-2.5 text-sm transition hover:border-amber-400/70"
+                className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-transparent bg-white/5 py-0.5 pl-0.5 pr-2 text-sm transition hover:border-amber-400/60 hover:bg-white/10"
               >
-                <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-md bg-slate-800">
+                <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-md bg-slate-800/90">
                   <SubwayAvatar avatar={playerAvatar} size="badge" animated={false} className="h-7 w-7" />
                 </span>
-                <span className="max-w-[110px] truncate text-xs font-bold text-slate-100 sm:text-sm">
+                <span className="max-w-[110px] truncate text-xs font-bold text-slate-100">
                   {playerName}
                 </span>
               </button>
@@ -494,16 +473,18 @@ const GameRoom = () => {
               )}
             </div>
 
+            <span aria-hidden="true" className="h-5 w-px bg-slate-500/35" />
+
             <button
               onClick={() => navigate('/')}
-              className="cursor-pointer rounded-lg border border-slate-600 bg-slate-800/80 px-2.5 py-1.5 text-xs font-bold text-slate-200 transition hover:border-amber-400/70 hover:text-white"
+              className="cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-200 transition hover:bg-white/10 hover:text-white"
             >
               Neuer Zug
             </button>
 
             <button
               onClick={toggleSound}
-              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-600 bg-slate-800/80 text-slate-300 transition hover:border-amber-400/70 hover:text-white"
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-300 transition hover:bg-white/10 hover:text-white"
               title={isSoundEnabled ? 'Ton ausschalten' : 'Ton einschalten'}
               aria-label={isSoundEnabled ? 'Ton ausschalten' : 'Ton einschalten'}
             >
@@ -536,7 +517,7 @@ const GameRoom = () => {
 
             <button
               onClick={copyGameLink}
-              className="cursor-pointer rounded-lg border border-amber-400/70 bg-amber-400/10 px-3 py-1.5 text-xs font-extrabold text-amber-300 transition hover:bg-amber-400 hover:text-slate-950"
+              className="cursor-pointer rounded-lg border border-amber-400/70 bg-amber-400/15 px-3 py-1.5 text-xs font-extrabold text-amber-300 transition hover:bg-amber-400 hover:text-slate-950"
             >
               {copied ? 'Kopiert!' : 'Einladen'}
             </button>
@@ -677,7 +658,8 @@ const GameRoom = () => {
                 style={{
                   left: `${slot.left}%`,
                   top: `${slot.top}%`,
-                  zIndex: isHovered ? 40 : slot.zIndex,
+                  // Lift revealed players above frontCanvas (z-20) so tunnel dimming & vignette never dull score spotlights
+                  zIndex: isHovered ? 40 : showValue ? 10 + slot.zIndex : slot.zIndex,
                   transform: `translate(-50%, -50%) scale(${slot.scale})`,
                 }}
               >
@@ -706,7 +688,7 @@ const GameRoom = () => {
                     style={hitState ? ({ '--hit-dir': hitState.dir } as CSSProperties) : undefined}
                   >
                     {/* Floating Entwertete Fahrkarte (Vote Badge) */}
-                    <div className="mb-0.5 flex h-11 items-center justify-center">
+                    <div className="mb-1 flex h-12 items-center justify-center">
                       {!hasVoted ? (
                         <div className="ticket-stub flex h-10 w-9 items-center justify-center rounded border border-dashed border-slate-400/55 bg-slate-900/55 text-[10px] font-mono text-slate-400 backdrop-blur-[1px] transition-colors group-hover:border-amber-400/80">
                           ···
@@ -714,12 +696,25 @@ const GameRoom = () => {
                       ) : showValue ? (
                         <div
                           key={`rev-${String(player.card)}`}
-                          className="animate-ticket-stamp ticket-stub relative flex h-11 w-11 flex-col items-center justify-center rounded border-2 border-amber-300 bg-gradient-to-b from-amber-50 to-amber-200 text-slate-950 shadow-[0_0_20px_rgba(251,191,36,0.55)]"
+                          data-spotlight="true"
+                          className="animate-ticket-stamp relative -translate-y-1 flex items-center justify-center"
                         >
-                          <span className="h-1.5 w-full bg-rose-600" aria-hidden="true" />
-                          <span className="flex flex-1 items-center text-base font-black leading-none">
-                            {player.card}
-                          </span>
+                          <span
+                            aria-hidden="true"
+                            className="score-spotlight-beam pointer-events-none absolute bottom-1 left-1/2 h-36 w-28 -translate-x-1/2"
+                          />
+                          <span
+                            aria-hidden="true"
+                            className="score-spotlight-halo pointer-events-none absolute left-1/2 top-1/2 h-32 w-32 -translate-x-1/2 -translate-y-1/2 rounded-full"
+                          />
+                          <div className="score-spotlight-card relative">
+                            <div className="ticket-stub relative flex h-14 w-14 flex-col items-center justify-center rounded-md border-2 border-amber-100 bg-gradient-to-b from-white via-[#fffbeb] to-[#fde68a] text-slate-950">
+                              <span className="h-1.5 w-full bg-rose-600" aria-hidden="true" />
+                              <span className="flex flex-1 items-center text-2xl font-black leading-none tracking-tight tabular-nums">
+                                {player.card}
+                              </span>
+                            </div>
+                          </div>
                         </div>
                       ) : (
                         <div
@@ -737,8 +732,14 @@ const GameRoom = () => {
 
                     {/* Full-body animated Avatar with grounded contact shadow */}
                     <div
-                      className={`relative h-[108px] w-[92px] sm:h-[132px] sm:w-[112px] lg:h-[150px] lg:w-[128px] ${
-                        slot.depth === 'back' ? 'brightness-[0.86]' : ''
+                      className={`relative h-[108px] w-[92px] transition-[filter] duration-500 sm:h-[132px] sm:w-[112px] lg:h-[150px] lg:w-[128px] ${
+                        gameState.revealed
+                          ? slot.depth === 'back'
+                            ? 'brightness-[0.52] saturate-[0.75]'
+                            : 'brightness-[0.64] saturate-[0.82]'
+                          : slot.depth === 'back'
+                            ? 'brightness-[0.86]'
+                            : ''
                       }`}
                     >
                       {/* Grounded dark contact shadow painted right onto the wagon floor */}

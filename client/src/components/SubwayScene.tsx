@@ -321,7 +321,7 @@ const SubwayScene = ({
         backCtx!.drawImage(tunnel.canvas, tx, 0)
         backCtx!.drawImage(tunnel.canvas, tx + BAKE_WIDTH, 0)
 
-        // Speed-blur motion streaks flashing outside when at speed
+        // Speed-blur motion streaks flashing outside when at speed (subdued so scores stay readable)
         if (speedNorm > 0.15) {
           backCtx!.save()
           backCtx!.globalCompositeOperation = 'lighter'
@@ -331,28 +331,34 @@ const SubwayScene = ({
             const sx = ((BAKE_WIDTH * 2 - ((elapsed * (1600 + i * 190)) % (BAKE_WIDTH + len))) % (BAKE_WIDTH + len)) - len
             backCtx!.fillStyle =
               i % 4 === 0
-                ? `rgba(255, 190, 92, ${0.12 * speedNorm})`
+                ? `rgba(255, 190, 92, ${0.06 * speedNorm})`
                 : i % 4 === 1
-                  ? `rgba(56, 189, 248, ${0.1 * speedNorm})`
-                  : `rgba(226, 232, 240, ${0.06 * speedNorm})`
+                  ? `rgba(56, 189, 248, ${0.05 * speedNorm})`
+                  : `rgba(226, 232, 240, ${0.03 * speedNorm})`
             backCtx!.fillRect(sx, sy, len, i % 3 === 0 ? 3.5 : 1.8)
           }
           backCtx!.restore()
         }
 
-        // Third-rail electric spark burst lighting up the lower tunnel wall!
+        // Third-rail electric spark burst lighting up the lower tunnel wall (muted for legibility)
         if (sparkIntensity > 0.02) {
           const spX = 480 + Math.sin(elapsed * 41) * 320
           const spY = 510
           backCtx!.save()
           backCtx!.globalCompositeOperation = 'lighter'
           const spGrad = backCtx!.createRadialGradient(spX, spY, 4, spX, spY, 320)
-          spGrad.addColorStop(0, `rgba(224, 242, 254, ${0.85 * sparkIntensity})`)
-          spGrad.addColorStop(0.35, `rgba(56, 189, 248, ${0.42 * sparkIntensity})`)
+          spGrad.addColorStop(0, `rgba(224, 242, 254, ${0.42 * sparkIntensity})`)
+          spGrad.addColorStop(0.35, `rgba(56, 189, 248, ${0.2 * sparkIntensity})`)
           spGrad.addColorStop(1, 'rgba(0,0,0,0)')
           backCtx!.fillStyle = spGrad
           backCtx!.fillRect(0, 120, BAKE_WIDTH, 560)
           backCtx!.restore()
+        }
+
+        // Deepen rushing exterior tunnel contrast so passing graffiti doesn't fight score badges
+        if (!state.ambientOnly) {
+          backCtx!.fillStyle = 'rgba(2, 4, 10, 0.45)'
+          backCtx!.fillRect(0, 0, BAKE_WIDTH, BAKE_HEIGHT)
         }
       }
 
@@ -486,14 +492,20 @@ const SubwayScene = ({
       backCtx!.restore()
       backCtx!.restore()
 
+      // Smoothly dim the moving tunnel & wagon interior while riding so score spotlights stand out
+      const tunnelDark = 1 - stationVis * (0.45 + 0.55 * doorOpen)
+      if (!state.ambientOnly && tunnelDark > 0.01) {
+        backCtx!.fillStyle = `rgba(2, 5, 12, ${(tunnelDark * 0.56).toFixed(3)})`
+        backCtx!.fillRect(0, 0, vw, vh)
+      }
+
       // ======================= FRONT CANVAS (VOLUMETRIC LIGHTS OVER AVATARS!) =======================
       frontCtx!.clearRect(0, 0, vw, vh)
 
-      // 1. Subtle tunnel atmospheric darkening so sweeping lights & tunnel score pop dramatically
-      const tunnelDark = 1 - stationVis * (0.45 + 0.55 * doorOpen)
-      const ambientShade = state.ambientOnly ? 0.24 : 0.06 + tunnelDark * 0.22 - sparkIntensity * 0.14
+      // 1. Tunnel atmospheric darkening (revealed seats sit above z-20 so spotlights stay crisp)
+      const ambientShade = state.ambientOnly ? 0.24 : 0.06 + tunnelDark * 0.28 - sparkIntensity * 0.06
       if (ambientShade > 0.01) {
-        frontCtx!.fillStyle = `rgba(4, 8, 16, ${Math.max(0, ambientShade).toFixed(3)})`
+        frontCtx!.fillStyle = `rgba(2, 6, 14, ${Math.max(0, ambientShade).toFixed(3)})`
         frontCtx!.fillRect(0, 0, vw, vh)
       }
 
@@ -526,15 +538,15 @@ const SubwayScene = ({
         frontCtx!.fill()
       }
 
-      // 3. REAL-TIME SWEEPING TUNNEL LIGHT SHAFTS WASHING ACROSS THE WAGON & ALL 10 AVATARS!
+      // 3. REAL-TIME SWEEPING TUNNEL LIGHT SHAFTS (kept subtle so revealed scores remain legible)
       if (speedNorm > 0.08 && !reducedMotion) {
         for (let i = 0; i < tunnel.lampPositions.length; i++) {
           const worldX = ((tunnel.lampPositions[i] * BAKE_WIDTH - tunnelOffset) % BAKE_WIDTH + BAKE_WIDTH) % BAKE_WIDTH
           const isCool = i === 1
           const rgb = isCool ? '125, 211, 252' : '255, 194, 102'
           const beam = frontCtx!.createLinearGradient(worldX, 170, worldX - 180, BAKE_HEIGHT)
-          beam.addColorStop(0, `rgba(${rgb}, ${(0.2 * speedNorm).toFixed(3)})`)
-          beam.addColorStop(0.55, `rgba(${rgb}, ${(0.1 * speedNorm).toFixed(3)})`)
+          beam.addColorStop(0, `rgba(${rgb}, ${(0.1 * speedNorm).toFixed(3)})`)
+          beam.addColorStop(0.55, `rgba(${rgb}, ${(0.045 * speedNorm).toFixed(3)})`)
           beam.addColorStop(1, 'rgba(0,0,0,0)')
           frontCtx!.fillStyle = beam
           frontCtx!.beginPath()
@@ -547,10 +559,10 @@ const SubwayScene = ({
         }
       }
 
-      // 4. Third-rail cyan electric flash reflection washing across avatar rims
+      // 4. Third-rail cyan electric flash reflection washing across the dimmed wagon
       if (sparkIntensity > 0.05) {
         const sg = frontCtx!.createLinearGradient(0, 180, 0, BAKE_HEIGHT)
-        sg.addColorStop(0, `rgba(125, 211, 252, ${(0.18 * sparkIntensity).toFixed(3)})`)
+        sg.addColorStop(0, `rgba(125, 211, 252, ${(0.08 * sparkIntensity).toFixed(3)})`)
         sg.addColorStop(1, 'rgba(14, 165, 233, 0)')
         frontCtx!.fillStyle = sg
         frontCtx!.fillRect(0, 180, BAKE_WIDTH, BAKE_HEIGHT - 180)
@@ -601,8 +613,8 @@ const SubwayScene = ({
         Math.max(vw, vh) * 0.78,
       )
       vig.addColorStop(0, 'rgba(0,0,0,0)')
-      vig.addColorStop(0.7, 'rgba(2,6,14,0.22)')
-      vig.addColorStop(1, 'rgba(2,4,10,0.72)')
+      vig.addColorStop(0.7, `rgba(2,6,14,${(0.22 + (state.ambientOnly ? 0 : tunnelDark * 0.18)).toFixed(3)})`)
+      vig.addColorStop(1, `rgba(2,4,10,${(0.72 + (state.ambientOnly ? 0 : tunnelDark * 0.14)).toFixed(3)})`)
       frontCtx!.fillStyle = vig
       frontCtx!.fillRect(0, 0, vw, vh)
 

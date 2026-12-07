@@ -44,9 +44,6 @@ function state(cards: Record<string, Card>, extra: object = {}) {
   }
 }
 
-const play = vi.spyOn(HTMLMediaElement.prototype, 'play')
-const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause')
-
 function renderRoom() {
   return render(
     <MemoryRouter initialEntries={['/game/g1']}>
@@ -74,8 +71,6 @@ beforeEach(() => {
   fake.socket.emit.mockClear()
   fetchMock.mockReset().mockResolvedValue({ ok: true })
   fake.socket.disconnect.mockClear()
-  play.mockReset().mockResolvedValue(undefined)
-  pause.mockReset().mockImplementation(() => {})
   vi.spyOn(console, 'log').mockImplementation(() => {})
 })
 
@@ -158,11 +153,12 @@ describe('GameRoom: voting round & tunnel transition', () => {
     expect(screen.queryByRole('button', { name: 'Türen schließen & aufdecken' })).toBeNull()
   })
 
-  test('reveal shows all votes and the tunnel average, locks the tickets', async () => {
+  test('reveal shows all votes with spotlights and the tunnel average, locks the tickets', async () => {
     await enterRoom()
     await server('game-updated', state({ me: 5, bob: 8 }, { revealed: true, average: '6.5' }))
     expect(screen.getByTestId('tunnel-average').textContent).toBe('6.5')
     expect(screen.getByText('Durchschnitt')).toBeTruthy()
+    expect(document.querySelectorAll('[data-spotlight="true"]')).toHaveLength(2)
     expect((screen.getByRole('button', { name: '13' }) as HTMLButtonElement).disabled).toBe(true)
   })
 
@@ -217,24 +213,6 @@ describe('GameRoom: header actions & avatar switcher', () => {
     fireEvent.click(screen.getByTitle('Ton ausschalten'))
     expect(localStorage.getItem('soundEnabled')).toBe('false')
     expect(screen.getByTitle('Ton einschalten')).toBeTruthy()
-  })
-})
-
-describe('GameRoom: theme music', () => {
-  test('plays once someone picks, stops when everyone has picked', async () => {
-    await enterRoom()
-    await server('game-updated', state({ me: null, bob: true }))
-    expect(play).toHaveBeenCalled()
-    pause.mockClear()
-    await server('game-updated', state({ me: 5, bob: true }))
-    expect(pause).toHaveBeenCalled()
-  })
-
-  test('stays silent when muted', async () => {
-    localStorage.setItem('soundEnabled', 'false')
-    await enterRoom()
-    await server('game-updated', state({ me: null, bob: true }))
-    expect(play).not.toHaveBeenCalled()
   })
 })
 

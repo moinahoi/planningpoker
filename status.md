@@ -1,0 +1,19 @@
+# Projekt-Status
+
+Fortlaufende Übersicht aller Features und Änderungen über Sessions hinweg.
+
+## 2026-12-07
+
+| Änderung | Bereich | Status | Notiz |
+| --- | --- | --- | --- |
+| Fortlaufende `status.md` + Regel in `AGENTS.md` | Doku / Prozess | Erledigt | Änderungen werden ab sofort sessionübergreifend protokolliert |
+| Jeopardy-Wartemusik entfernen | Audio / `GameRoom` | Erledigt | `Jeopardy-theme-song.mp3` und Audio-Loop entfernt; Web-Audio-U-Bahn-Sounds bleiben |
+| `rsms.me`-Font entfernen | Styling / `index.html`, `subwayTextures` | Erledigt | Externes Stylesheet und `Inter var`-Referenzen entfernt, Fallback auf `DIN Alternate` / `system-ui` |
+| Header-Menü ins Spielfeld integrieren | UI / `GameRoom` | Erledigt | Schwebende halbtransparente Decken-HUD-Kapseln über `SubwayScene` (ohne `backdrop-blur`), `banner`-Landmark erhalten |
+| Hintergrund während Fahrt abdunkeln & Score-Spotlights | UI / `SubwayScene`, `GameRoom`, `index.css` | Erledigt | Tunnelfahrt deutlich dunkler/ruhiger, aufgedeckte Seats über `frontCanvas` gehoben, jeder Score mit Lichtkegel, Halo und größerem Ticket |
+
+## Basisstand (Archiv)
+
+| Änderung | Bereich | Status | Notiz |
+| --- | --- | --- | --- |
+| Release `v2.0.0` — Hamburg U-Bahn Redesign | Gesamt | Erledigt | 2.5D-Szene, 5 animierte ÖPNV-Avatare, 8 Stationen, Emoji-Werfer |
