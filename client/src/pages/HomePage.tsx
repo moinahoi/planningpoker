@@ -63,7 +63,7 @@ const HomePage = () => {
 
   // Returning passengers with BOTH name and avatar saved skip the invite form automatically.
   useEffect(() => {
-    if (paramGameId && localStorage.getItem('playerName') && getStoredAvatar()) {
+    if (paramGameId && localStorage.getItem('playerName')?.trim() && getStoredAvatar()) {
       navigate(`/game/${paramGameId}`)
     }
   }, [paramGameId, navigate])

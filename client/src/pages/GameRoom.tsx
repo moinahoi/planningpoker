@@ -203,8 +203,12 @@ const GameRoom = () => {
 
   // Check that the game exists, then connect and join with persisted name + avatar.
   useEffect(() => {
-    if (!gameId || !playerName) {
-      navigate('/')
+    if (!gameId) {
+      navigate('/', { replace: true })
+      return
+    }
+    if (!playerName.trim()) {
+      navigate(`/invite/${encodeURIComponent(gameId)}`, { replace: true })
       return
     }
 

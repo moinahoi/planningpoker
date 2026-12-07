@@ -147,6 +147,21 @@ test('invite button copies a working invite link', async ({ browser }) => {
   await expect(seat(alice, 'Bob')).toBeVisible()
 })
 
+test('opening a copied /game/:id link in a fresh browser preserves the game id during onboarding', async ({ browser }) => {
+  const alice = await newUser(browser)
+  const gameId = await createGame(alice, 'Alice')
+
+  const bob = await newUser(browser)
+  await bob.goto(`/game/${gameId}`)
+  await expect(bob).toHaveURL(`/invite/${gameId}`)
+  await expect(bob.getByLabel('Zug-Nummer')).toHaveValue(gameId)
+  await bob.getByRole('radio', { name: /Rocco Rotier/ }).click()
+  await bob.getByLabel('Dein Name').fill('Bob')
+  await bob.getByRole('button', { name: 'In diesen Zug einsteigen' }).click()
+  await expect(bob).toHaveURL(`/game/${gameId}`)
+  await expect(seat(alice, 'Bob')).toBeVisible()
+})
+
 test('a player who closes the tab disappears for the others', async ({ browser }) => {
   const { alice, bob } = await twoPlayerGame(browser)
   await bob.context().close()

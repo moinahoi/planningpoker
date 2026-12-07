@@ -12,6 +12,7 @@ Fortlaufende Übersicht aller Features und Änderungen über Sessions hinweg.
 | Header-Menü ins Spielfeld integrieren | UI / `GameRoom` | Erledigt | Schwebende halbtransparente Decken-HUD-Kapseln über `SubwayScene` (ohne `backdrop-blur`), `banner`-Landmark erhalten |
 | Hintergrund während Fahrt abdunkeln & Score-Spotlights | UI / `SubwayScene`, `GameRoom`, `index.css` | Erledigt | Tunnelfahrt deutlich dunkler/ruhiger, aufgedeckte Seats über `frontCanvas` gehoben, jeder Score mit Lichtkegel, Halo und größerem Ticket |
 | U-Bahn-Fahrt verlangsamen & weiter abdunkeln | UI / `SubwayScene` | Erledigt | `MAX_SPEED` auf `1200` px/s, ruhigere Streaks/Shake/Staub, stärkere Tunnel- und Waggon-Abdunklung |
+| Game-ID bei direktem `/game/:gameId`-Link im neuen Fenster behalten | Routing / `GameRoom`, `HomePage` | Erledigt | Weiterleitung auf `/invite/:gameId` (mit `replace: true`) statt `/` bei fehlendem Namen; `trim()`-Abgleich gegen Redirect-Schleife |
 
 ## Basisstand (Archiv)
 

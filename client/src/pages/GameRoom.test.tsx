@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
-import { MemoryRouter, Routes, Route } from 'react-router'
+import { MemoryRouter, Routes, Route, useParams } from 'react-router'
 import GameRoom from './GameRoom'
 
 // Fake socket.io client: records emits, lets tests push server events.
@@ -44,11 +44,14 @@ function state(cards: Record<string, Card>, extra: object = {}) {
   }
 }
 
+const InviteStub = () => <p>invite {useParams().gameId}</p>
+
 function renderRoom() {
   return render(
     <MemoryRouter initialEntries={['/game/g1']}>
       <Routes>
         <Route path="/" element={<p>home page</p>} />
+        <Route path="/invite/:gameId" element={<InviteStub />} />
         <Route path="/game/:gameId" element={<GameRoom />} />
       </Routes>
     </MemoryRouter>,
@@ -75,10 +78,10 @@ beforeEach(() => {
 })
 
 describe('GameRoom: entering', () => {
-  test('redirects home without a stored name', async () => {
+  test('redirects to invite keeping the game id when no name is stored', async () => {
     localStorage.clear()
     renderRoom()
-    expect(await screen.findByText('home page')).toBeTruthy()
+    expect(await screen.findByText('invite g1')).toBeTruthy()
     expect(fake.io).not.toHaveBeenCalledWith('/', expect.anything())
   })
 
