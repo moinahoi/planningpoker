@@ -1,19 +1,19 @@
-# Planning Poker
+# Fahrschein bitte! — Planning Poker
 
-![Planning Poker: players pick cards in secret, then reveal them together](docs/header.png)
+![Fahrschein bitte!: Hamburg U-Bahn story estimation — stamp tickets in secret, ride the tunnel to reveal together](docs/header.png)
 
-A real-time planning poker app for agile teams. Create a room, share the invite link, everyone votes in secret, and the cards are revealed for all players at once.
+A real-time story estimation app set inside a graffiti-drenched **Hamburg U-Bahn** wagon. Create a train, pick your transit avatar, share the invite link, stamp your ticket in secret, and ride into the tunnel to reveal everyone's estimate at once.
 
 ## Features
 
-- **No sign-up.** Enter a name, create a game, and share the invite link (copied with one click).
-- **Secret voting.** Cards are `0 1 2 3 5 8 13 21 ? ☕`. Other players see *that* you voted, not *what* you voted.
-- **Reveal together.** Any player starts a 3-2-1 countdown, then every card is shown to everyone.
-- **Average estimate.** Calculated from numeric cards only; `?` and `☕` are ignored.
-- **New rounds.** One click clears all cards for everyone.
-- **Reconnect-friendly.** Reloading the page rejoins the game under the same name, without a duplicate seat.
-- **Theme music** while votes come in. It can be muted, and the setting is remembered.
-- **Zero persistence.** Games live in memory. A game is removed when its last player leaves, or after one hour.
+- **Hamburg U-Bahn 2.5D scene.** One-time procedurally baked 2K station, wagon interior, split-seam graffiti sliding doors, and dark concrete tunnel — animated with volumetric light cones, flickering ceiling tubes, passing tunnel light beams, dust motes, and mouse parallax.
+- **5 animated ÖPNV avatars (persisted locally).** Pick *Kalle vom Kiez* (hooded ticket dealer), *Biep-Bernd* (chubby happy-grumpy Aztec barcode), *Rocco Rotier* (sign-spinning ticket mascot), *Undercover-Uwe* (obvious undercover inspector), or *Münz-Manni* (grumpy graffiti-bombed ticket machine). Name and avatar stay saved in `localStorage` for future sessions and can be switched live.
+- **Up to 10 integrated passengers.** Two depth planes with grounded floor shadows keep all seats clear of the center panoramic window.
+- **Secret ticket voting.** Fibonacci tariff tickets (`0 1 2 3 5 8 13 21 ? ☕`, from *Schwarz* to *Monats-Abo* and *Franzbrötchen*). Others see *that* you stamped a ticket, not *which* one.
+- **Tunnel reveal & rotating stations.** Start the 3-2-1 door-closing countdown (*Zurückbleiben bitte!*); doors slam shut, the train blasts into the tunnel to display the numeric average plus a witty Hamburg transit verdict, and **Nächste Station** pulls into the next of 8 stations (`Landungsbrücken`, `St. Pauli`, `HafenCity Univ.`, `Feldstraße`, `Schlump`, `Jungfernstieg`, `Berliner Tor`, `Rödingsmarkt`).
+- **Emoji throwing.** Hover any other passenger to launch preset or searchable emojis across the wagon with impact wobble.
+- **Audio & mute memory.** Waiting theme music plus subtle Web Audio ticket-punch, door-chime, and train cues — muted state is remembered.
+- **No sign-up, zero server persistence.** One-click invite link, reload-safe rejoin without duplicate seats, and in-memory rooms cleaned up when empty or after one hour.
 
 ## Quick start
 
@@ -102,10 +102,12 @@ Clients create and check games over REST. Everything else goes over Socket.IO, u
 
 | Client → server | Payload | Effect |
 | --- | --- | --- |
-| `join-game` | `{ gameId, playerName }` | Join, or rejoin and replace a seat with the same name |
-| `select-card` | `{ card }` | Vote or change your vote |
-| `start-countdown` | none | Countdown 3-2-1 for everyone, then reveal |
-| `new-round` | none | Clear all cards and the reveal |
+| `join-game` | `{ gameId, playerName, avatar }` | Join (max 10 players), or rejoin and replace a seat with the same name |
+| `change-avatar` | `{ avatar }` | Switch avatar live and broadcast to the wagon |
+| `select-card` | `{ card }` | Stamp or change your ticket |
+| `start-countdown` | none | Countdown 3-2-1 for everyone, close doors, and reveal in the tunnel |
+| `new-round` | none | Clear all tickets, reset reveal, and advance to the next Hamburg station |
+| `throw-emoji` | `{ targetPlayerId, emoji }` | Broadcast a flying emoji (`emoji-thrown`) to everyone in the room |
 
 The server answers every change with `game-updated` (the game state) or `error` (`{ message }`).
 
@@ -114,6 +116,8 @@ The server answers every change with `game-updated` (the game state) or `error` 
 ```
 ├── client/                 React 19 + Vite 8 + Tailwind CSS 4 (TypeScript)
 │   ├── src/pages/          HomePage, GameRoom (+ *.test.tsx)
+│   ├── src/components/     SubwayScene, SubwayAvatar, EmojiLauncher, EmojiThrowOverlay
+│   ├── src/graphics/       One-time procedural 2K station, wagon, door & tunnel baker
 │   ├── nginx.*.conf        nginx config per DEPLOYMENT_ENV (picked at start)
 │   └── Dockerfile          build → static files served by nginx
 ├── server/                 Express 5 + Socket.IO 4 (Node.js)

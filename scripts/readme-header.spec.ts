@@ -4,7 +4,7 @@ import { test, expect, type Page } from '@playwright/test'
 import path from 'node:path'
 
 const OUTPUT = path.join(__dirname, '..', 'docs', 'header.png')
-const VIEWPORT = { width: 960, height: 600 }
+const VIEWPORT = { width: 1120, height: 680 }
 
 const seat = (page: Page, name: string) =>
   page.getByTestId('player-seat').filter({ hasText: name })
@@ -50,14 +50,15 @@ test('README header image', async ({ browser }) => {
   await pick(bob, '8')
   await pick(carol, '5')
   await expect(seat(alice, 'Carol')).toContainText('?')
+  await alice.waitForTimeout(300)
   const voting = await shoot(alice)
 
-  // 2) Revealed after the countdown
+  // 2) Revealed after the countdown inside the rushing tunnel
   await pick(dave, '3')
   await expect(seat(alice, 'Dave')).toContainText('?')
   await alice.getByRole('button', { name: 'Türen schließen & aufdecken' }).click()
   await expect(alice.getByTestId('tunnel-average')).toBeVisible({ timeout: 6000 })
-  await alice.waitForTimeout(1200) // let doors slam shut and train rush into the tunnel
+  await alice.waitForTimeout(1400) // let doors slam shut and train rush into the tunnel
   const revealed = await shoot(alice)
 
   // Compose the banner
@@ -66,35 +67,44 @@ test('README header image', async ({ browser }) => {
 <html><head><style>
   * { box-sizing: border-box; margin: 0; }
   body {
-    width: 1600px; height: 760px; padding: 52px 64px;
+    width: 1600px; height: 760px; padding: 48px 60px;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
     color: #f8fafc;
-    background: radial-gradient(1200px 600px at 15% -10%, #0c4a6e 0%, transparent 60%),
-                radial-gradient(900px 500px at 110% 120%, #0369a1 0%, transparent 55%), #0b1120;
+    background: radial-gradient(1200px 600px at 12% -10%, rgba(245, 158, 11, 0.22) 0%, transparent 58%),
+                radial-gradient(900px 520px at 108% 115%, rgba(14, 165, 233, 0.22) 0%, transparent 55%), #05080f;
   }
-  header { display: flex; align-items: baseline; gap: 24px; margin-bottom: 40px; }
-  h1 { font-size: 64px; font-weight: 800; letter-spacing: -0.02em; }
-  h1 span { color: #38bdf8; }
-  p.tagline { font-size: 26px; color: #94a3b8; }
-  .shots { display: flex; gap: 40px; }
+  header { display: flex; align-items: center; gap: 20px; margin-bottom: 34px; }
+  .ubadge {
+    width: 58px; height: 58px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    background: #00529b; border: 3px solid #facc15; font-size: 36px; font-weight: 900; color: #fff;
+    box-shadow: 0 10px 26px rgba(0,0,0,.55);
+  }
+  .title-wrap { display: flex; align-items: baseline; gap: 22px; flex-wrap: wrap; }
+  h1 { font-size: 58px; font-weight: 900; letter-spacing: -0.025em; }
+  h1 span { color: #fbbf24; }
+  p.tagline { font-size: 24px; color: #cbd5e1; }
+  .shots { display: flex; gap: 36px; }
   figure { flex: 1; }
-  .window { border-radius: 14px; overflow: hidden; background: #1f2937;
-            box-shadow: 0 30px 60px -20px rgba(0,0,0,.7), 0 0 0 1px rgba(148,163,184,.18); }
-  .bar { height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 14px; background: #111827; }
-  .bar i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+  .window { border-radius: 14px; overflow: hidden; background: #0b1120;
+            box-shadow: 0 30px 60px -20px rgba(0,0,0,.8), 0 0 0 1px rgba(251,191,36,.24); }
+  .bar { height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 14px; background: #0f172a; }
+  .bar i { width: 11px; height: 11px; border-radius: 50%; display: block; }
   .window img { display: block; width: 100%; }
-  figcaption { margin-top: 20px; font-size: 22px; color: #cbd5e1; }
-  figcaption b { color: #38bdf8; margin-right: 8px; }
+  figcaption { margin-top: 18px; font-size: 21px; color: #e2e8f0; }
+  figcaption b { color: #fbbf24; margin-right: 8px; }
 </style></head>
 <body>
   <header>
-    <h1>Planning <span>Poker</span></h1>
-    <p class="tagline">Real-time story estimation for agile teams</p>
+    <div class="ubadge">U</div>
+    <div class="title-wrap">
+      <h1>Fahrschein <span>bitte!</span></h1>
+      <p class="tagline">Hamburg U-Bahn sprint estimation · v2.0</p>
+    </div>
   </header>
   <div class="shots">
     ${[
-      [voting, '1', 'Everyone picks a card in secret'],
-      [revealed, '2', 'Reveal together after a 3-2-1 countdown'],
+      [voting, '1', 'Pick an avatar & stamp your Hamburg tariff ticket in secret'],
+      [revealed, '2', 'Doors slam shut — ride the tunnel to reveal the average together'],
     ]
       .map(
         ([img, step, caption]) => `
