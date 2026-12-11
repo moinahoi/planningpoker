@@ -10,11 +10,12 @@ import {
 
 describe('hamburgTransit domain helpers', () => {
   test('provides distinct avatars and normalizes invalid ids to dealer', () => {
-    expect(AVATARS).toHaveLength(7)
+    expect(AVATARS).toHaveLength(8)
     expect(new Set(AVATARS.map((a) => a.id)).size).toBe(AVATARS.length)
     expect(normalizeAvatar('spinner')).toBe('spinner')
     expect(normalizeAvatar('parkandride')).toBe('parkandride')
     expect(normalizeAvatar('frozen')).toBe('frozen')
+    expect(normalizeAvatar('escooter')).toBe('escooter')
     expect(normalizeAvatar('nope')).toBe('dealer')
     expect(normalizeAvatar(undefined)).toBe('dealer')
   })

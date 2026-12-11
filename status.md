@@ -11,6 +11,7 @@ Fortlaufende Übersicht aller Features und Änderungen über Sessions hinweg.
 | Parallax per URL-Parameter steuern | UI / `SubwayScene`, `parallax` | Erledigt | `?parallax=0`/`off`/`false` schaltet Parallax aus, `?parallax=1`/`on`/`true` schaltet ein und bleibt bei interner Navigation erhalten |
 | Avatar „Petra Park & Ride“ | Avatare / `SubwayAvatar`, Server | Erledigt | Neue P+R-Pendlerin (`parkandride`) inkl. responsivem Avatar-Grid & 2-spaltigem Switcher |
 | Avatar „Señor Frozen“ | Avatare / `SubwayAvatar`, Server | Erledigt | Älterer Herr mit Schnauzbart im glitzernden Eis-Kleid, Schneeflocken-Magie & `BILLETE RABATO` (`frozen`) |
+| Avatar „Flitz-Fiete“ (verbotener E-Scooter) | Avatare / `SubwayAvatar`, Server | Erledigt | Rebellischer Lime-E-Scooter mit `LI-ION`-Akku & `VERBOTEN!`-Schild (`escooter`) |
 
 ## 2026-12-07
 

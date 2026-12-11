@@ -103,6 +103,7 @@ const SubwayAvatar = ({
       {id === 'automat' && <AutomatArt uid={uid} animated={animated && !isBadge} />}
       {id === 'parkandride' && <ParkAndRideArt uid={uid} animated={animated && !isBadge} />}
       {id === 'frozen' && <FrozenArt uid={uid} animated={animated && !isBadge} />}
+      {id === 'escooter' && <EscooterArt uid={uid} animated={animated && !isBadge} />}
     </svg>
   )
 }
@@ -1582,6 +1583,173 @@ function FrozenArt({ uid, animated }: { uid: string; animated: boolean }) {
         <circle cx="24" cy="134" r="2" />
         <polygon points="154,54 157,59 154,64 151,59" fill="#bae6fd" />
         <polygon points="56,92 59,97 56,102 53,97" fill="#bae6fd" />
+      </g>
+    </g>
+  )
+}
+
+/* -------------------------------------------------------------------------- */
+/* 8. FLITZ-FIETE — Rebellischer, verbotener U-Bahn-E-Scooter                 */
+/* -------------------------------------------------------------------------- */
+function EscooterArt({ uid, animated }: { uid: string; animated: boolean }) {
+  return (
+    <g>
+      <defs>
+        <linearGradient id={`${uid}-sc-lime`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#bef264" />
+          <stop offset="48%" stopColor="#84cc16" />
+          <stop offset="100%" stopColor="#4d7c0f" />
+        </linearGradient>
+        <linearGradient id={`${uid}-sc-dark`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#334155" />
+          <stop offset="55%" stopColor="#1e293b" />
+          <stop offset="100%" stopColor="#090d14" />
+        </linearGradient>
+        <linearGradient id={`${uid}-sc-dash`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#0f172a" />
+          <stop offset="100%" stopColor="#020617" />
+        </linearGradient>
+      </defs>
+
+      {/* Scooter footboard deck & chunky treaded rubber wheels */}
+      <g>
+        {/* Rear wheel */}
+        <circle cx="156" cy="229" r="18" fill="#0f172a" stroke="#05070b" strokeWidth="3" />
+        <circle cx="156" cy="229" r="9.5" fill="#475569" stroke="#0f172a" strokeWidth="2" />
+        <circle cx="156" cy="229" r="3.5" fill="#a3e635" />
+        {/* Front wheel */}
+        <circle cx="64" cy="229" r="18" fill="#0f172a" stroke="#05070b" strokeWidth="3" />
+        <circle cx="64" cy="229" r="9.5" fill="#475569" stroke="#0f172a" strokeWidth="2" />
+        <circle cx="64" cy="229" r="3.5" fill="#a3e635" />
+        {/* Rear mudguard & glowing red brake light */}
+        <path d="M139 216 C148 205 168 206 175 218" fill="none" stroke="#1e293b" strokeWidth="6" strokeLinecap="round" />
+        <circle cx="174" cy="218" r="4" fill="#ef4444" filter={`url(#${uid}-glow)`} />
+        {/* Front fork connecting stem to wheel */}
+        <path d="M84 195 L64 229" stroke="#1e293b" strokeWidth="10" strokeLinecap="round" />
+        <path d="M84 195 L64 229" stroke={`url(#${uid}-sc-lime)`} strokeWidth="4.5" strokeLinecap="round" />
+        {/* Angled standing deck */}
+        <path
+          d="M66 213 L154 213 C162 213 165 224 156 227 L64 227 C55 224 58 213 66 213 Z"
+          fill={`url(#${uid}-sc-dark)`}
+          stroke="#05070b"
+          strokeWidth="2.8"
+        />
+        <rect x="76" y="216" width="68" height="4.5" rx="2" fill={`url(#${uid}-sc-lime)`} />
+        {/* Little rebellious kickstand leg */}
+        <path d="M112 227 L102 246 L94 246" fill="none" stroke="#94a3b8" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+
+      {/* Bendy brake-cable arms */}
+      <g>
+        {/* Left cable arm waving a cheeky red warning tag */}
+        <path d="M84 128 C54 126 38 112 40 94" fill="none" stroke="#05070b" strokeWidth="11" strokeLinecap="round" />
+        <path d="M84 128 C54 126 38 112 40 94" fill="none" stroke="#475569" strokeWidth="6" strokeLinecap="round" />
+        {/* Rubber hand waving "pssst!" */}
+        <circle cx="39" cy="91" r="8" fill="#1e293b" stroke="#05070b" strokeWidth="2.2" />
+        <path d="M36 84 L33 74" stroke="#bef264" strokeWidth="4" strokeLinecap="round" />
+        {/* Tiny electric spark above finger */}
+        <path
+          d="M27 72 L32 63 L30 69 L36 66 L31 74"
+          fill="#facc15"
+          stroke="#854d0e"
+          strokeWidth="0.9"
+          className={animated ? 'avatar-led-pulse' : ''}
+        />
+
+        {/* Right cable arm resting defiantly on battery hip */}
+        <path d="M136 128 C166 134 170 162 146 172" fill="none" stroke="#05070b" strokeWidth="11" strokeLinecap="round" />
+        <path d="M136 128 C166 134 170 162 146 172" fill="none" stroke="#334155" strokeWidth="6" strokeLinecap="round" />
+        <circle cx="145" cy="172" r="8" fill="#1e293b" stroke="#05070b" strokeWidth="2.2" />
+      </g>
+
+      {/* Main Lime-Green & Matte-Black Steering Stem + Chunky Lithium Battery Torso */}
+      <g>
+        <path
+          d="M84 98 L136 98 L142 206 C130 212 90 212 78 206 Z"
+          fill={`url(#${uid}-sc-dark)`}
+          stroke="#05070b"
+          strokeWidth="3.2"
+          strokeLinejoin="round"
+        />
+        {/* Signature neon-lime side bumper panels */}
+        <path d="M84 102 L94 102 L91 206 L80 203 Z" fill={`url(#${uid}-sc-lime)`} stroke="#05070b" strokeWidth="2" />
+        <path d="M136 102 L126 102 L129 206 L140 203 Z" fill={`url(#${uid}-sc-lime)`} stroke="#05070b" strokeWidth="2" />
+        {/* Cyan rim glint */}
+        <line x1="138" y1="106" x2="141" y2="200" stroke="#38bdf8" strokeWidth="2.2" opacity="0.6" strokeLinecap="round" />
+
+        {/* Glowing Battery Pack Gauge */}
+        <rect x="96" y="114" width="28" height="46" rx="4" fill="#020617" stroke="#475569" strokeWidth="1.8" />
+        <g className={animated ? 'avatar-led-pulse' : ''}>
+          <rect x="100" y="119" width="20" height="6" rx="1" fill="#84cc16" />
+          <rect x="100" y="128" width="20" height="6" rx="1" fill="#84cc16" />
+          <rect x="100" y="137" width="20" height="6" rx="1" fill="#a3e635" />
+          <rect x="100" y="146" width="20" height="6" rx="1" fill="#facc15" />
+        </g>
+        <text x="110" y="158" textAnchor="middle" fontSize="5.2" fontWeight="900" fill="#bef264" fontFamily="monospace">
+          LI-ION
+        </text>
+
+        {/* HUGE CROOKED RED "VERBOTEN!" PROHIBITION BADGE SLAPPED ON CHEST */}
+        <g transform="translate(112 178) rotate(-10)">
+          <circle cx="0" cy="0" r="24" fill="#fef2f2" stroke="#dc2626" strokeWidth="5.2" />
+          <circle cx="0" cy="0" r="26.5" fill="none" stroke="#090d14" strokeWidth="1.6" />
+          {/* Tiny scooter silhouette inside prohibition circle */}
+          <path d="M-9 7 L8 7 M5 7 L8 -6 L12 -6" fill="none" stroke="#0f172a" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="-8" cy="10" r="3" fill="#0f172a" />
+          <circle cx="8" cy="10" r="3" fill="#0f172a" />
+          {/* Bold diagonal prohibition slash */}
+          <line x1="-16" y1="-16" x2="16" y2="16" stroke="#dc2626" strokeWidth="5.2" strokeLinecap="round" />
+          {/* Peeling yellow "NO U-BAHN" warning strip */}
+          <rect x="-25" y="14" width="50" height="11" rx="2" fill="#facc15" stroke="#090d14" strokeWidth="1.5" />
+          <text x="0" y="21.5" textAnchor="middle" fontSize="6.4" fontWeight="900" fill="#991b1b" fontFamily="monospace">
+            VERBOTEN!
+          </text>
+        </g>
+      </g>
+
+      {/* Handlebar Head & Expressive Glowing Console Face (centered nicely inside badge crop) */}
+      <g>
+        {/* Horizontal T-bar handlebar tube */}
+        <rect x="44" y="45" width="132" height="13" rx="6.5" fill="#1e293b" stroke="#05070b" strokeWidth="2.8" />
+        {/* Left & right textured rubber grips with lime rings */}
+        <rect x="34" y="42" width="28" height="19" rx="5" fill="#0f172a" stroke="#05070b" strokeWidth="2.6" />
+        <rect x="158" y="42" width="28" height="19" rx="5" fill="#0f172a" stroke="#05070b" strokeWidth="2.6" />
+        <rect x="58" y="43" width="6" height="17" rx="1.5" fill="#84cc16" />
+        <rect x="156" y="43" width="6" height="17" rx="1.5" fill="#84cc16" />
+        {/* Grip texture ribs */}
+        <path d="M40 46 L40 57 M46 46 L46 57 M52 46 L52 57 M168 46 L168 57 M174 46 L174 57 M180 46 L180 57" stroke="#334155" strokeWidth="1.8" />
+        {/* Brake levers & brass bell */}
+        <path d="M62 61 Q52 67 42 64" fill="none" stroke="#94a3b8" strokeWidth="3" strokeLinecap="round" />
+        <path d="M158 61 Q168 67 178 64" fill="none" stroke="#94a3b8" strokeWidth="3" strokeLinecap="round" />
+        <path d="M144 45 C144 35 157 35 157 45 Z" fill="#facc15" stroke="#090d14" strokeWidth="2" />
+
+        {/* Central Dashboard Console Head */}
+        <rect x="70" y="34" width="80" height="72" rx="16" fill={`url(#${uid}-sc-lime)`} stroke="#05070b" strokeWidth="3.2" />
+        <rect x="77" y="42" width="66" height="54" rx="11" fill={`url(#${uid}-sc-dash)`} stroke="#090d14" strokeWidth="2.2" />
+        {/* Top glowing LED headlight jewel */}
+        <circle cx="110" cy="36" r="7" fill="#ecfeff" stroke="#090d14" strokeWidth="2" filter={`url(#${uid}-glow)`} />
+        <circle cx="110" cy="36" r="3.5" fill="#38bdf8" />
+
+        {/* Mischievous glowing eyes on speedometer console */}
+        <g className={animated ? 'avatar-blink' : ''} style={{ transformOrigin: '110px 63px' }} filter={`url(#${uid}-glow)`}>
+          <path d="M84 57 L104 62 L101 69 L85 68 Z" fill="#a3e635" />
+          <path d="M136 57 L116 62 L119 69 L135 68 Z" fill="#a3e635" />
+          <circle cx="94" cy="64" r="2.2" fill="#ffffff" />
+          <circle cx="126" cy="64" r="2.2" fill="#ffffff" />
+        </g>
+
+        {/* Cheeky rebel pixel smirk + tiny 20 KM/H badge */}
+        <path
+          d="M90 77 Q110 89 131 74"
+          fill="none"
+          stroke="#bef264"
+          strokeWidth="3.2"
+          strokeLinecap="round"
+          filter={`url(#${uid}-glow)`}
+        />
+        <text x="110" y="92" textAnchor="middle" fontSize="6" fontWeight="900" fill="#38bdf8" fontFamily="monospace">
+          20 KM/H · HH
+        </text>
       </g>
     </g>
   )

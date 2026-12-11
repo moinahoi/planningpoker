@@ -6,6 +6,7 @@ export type AvatarId =
   | 'automat'
   | 'parkandride'
   | 'frozen'
+  | 'escooter'
 
 export interface AvatarDefinition {
   id: AvatarId
@@ -75,6 +76,14 @@ export const AVATARS: readonly AvatarDefinition[] = [
     tagline: '„¡Billete Rabato! Bei Eisregen friere ich sogar die Weichen ein.“',
     accent: '#7dd3fc',
     badgeClass: 'bg-sky-400/20 text-sky-200 border-sky-300/45',
+  },
+  {
+    id: 'escooter',
+    name: 'Flitz-Fiete',
+    role: 'Verbotener E-Scooter',
+    tagline: '„Akku 100 %! Pssst… eigentlich hab ich Hausverbot in der U-Bahn.“',
+    accent: '#84cc16',
+    badgeClass: 'bg-lime-500/20 text-lime-300 border-lime-400/40',
   },
 ] as const
 
