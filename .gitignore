@@ -36,3 +36,4 @@ lerna-debug.log*
 # Test output
 /test-results
 /playwright-report
+/test-assets

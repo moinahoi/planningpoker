@@ -2,6 +2,12 @@
 
 Fortlaufende Übersicht aller Features und Änderungen über Sessions hinweg.
 
+## 2026-12-11
+
+| Änderung | Bereich | Status | Notiz |
+| --- | --- | --- | --- |
+| `test-assets` in `.gitignore` aufnehmen | Repo / `.gitignore` | Erledigt | Lokale Referenz-Assets unter `/test-assets` werden von Git ignoriert |
+
 ## 2026-12-07
 
 | Änderung | Bereich | Status | Notiz |
