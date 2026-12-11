@@ -1,10 +1,21 @@
-const { test, describe, before, after } = require("node:test");
+const { test, describe, before, after, beforeEach, afterEach } = require("node:test");
 const assert = require("node:assert/strict");
 const { io: connect } = require("socket.io-client");
 
 console.log = () => {}; // silence server logs in test output
 
-const { server, io, games, getGameState, calculateAverage, STATION_COUNT } = require("./index");
+const {
+  server,
+  io,
+  games,
+  deleteGame,
+  pruneExpiredGames,
+  protectionConfig,
+  resetProtectionState,
+  getGameState,
+  calculateAverage,
+  STATION_COUNT,
+} = require("./index");
 
 let baseUrl;
 const clients = [];
@@ -17,6 +28,19 @@ before(async () => {
 after(async () => {
   clients.forEach((s) => s.disconnect());
   await new Promise((resolve) => io.close(resolve)); // also closes the http server
+});
+
+beforeEach(() => {
+  resetProtectionState();
+});
+
+afterEach(async () => {
+  const active = clients.splice(0, clients.length);
+  for (const s of active) s.disconnect();
+  if (active.length > 0) {
+    await new Promise((r) => setTimeout(r, 20));
+  }
+  for (const id of Object.keys(games)) deleteGame(id);
 });
 
 // --- helpers ---------------------------------------------------------------
@@ -221,6 +245,7 @@ describe("REST API", () => {
   });
 
   test("POST /games picks random starting stations across new games", async () => {
+    protectionConfig.createGameLimitPerMin = 100;
     const seen = new Set();
     for (let i = 0; i < 40; i++) {
       const gameId = await createGame();
@@ -228,7 +253,7 @@ describe("REST API", () => {
       assert.equal(Number.isInteger(idx), true);
       assert.ok(idx >= 0 && idx < STATION_COUNT);
       seen.add(idx);
-      delete games[gameId];
+      deleteGame(gameId);
     }
     assert.ok(seen.size > 1, `expected multiple distinct starting stations, got ${[...seen]}`);
   });
@@ -487,5 +512,103 @@ describe("socket errors", () => {
     const revealed = getGameState(gameId);
     assert.equal(revealed.deck, "custom");
     assert.equal(revealed.average, "Mittel");
+  });
+});
+
+describe("overload protection", () => {
+  test("returns 503 when maxActiveGames is reached and reclaims expired empty rooms first", async () => {
+    for (const id of Object.keys(games)) deleteGame(id);
+    protectionConfig.maxActiveGames = 2;
+
+    const g1 = await createGame();
+    const g2 = await createGame();
+
+    const blocked = await fetch(`${baseUrl}/games`, { method: "POST" });
+    assert.equal(blocked.status, 503);
+    assert.equal(blocked.headers.get("retry-after"), "30");
+
+    // Once an empty room ages past emptyGameTtlMs, POST /games prunes it and succeeds again.
+    games[g1].createdAt = Date.now() - protectionConfig.emptyGameTtlMs - 1000;
+    const recovered = await fetch(`${baseUrl}/games`, { method: "POST" });
+    assert.equal(recovered.status, 200);
+    const { gameId: g3 } = await recovered.json();
+    assert.equal(games[g1], undefined);
+
+    deleteGame(g2);
+    deleteGame(g3);
+  });
+
+  test("rate-limits rapid POST /games requests per IP with 429", async () => {
+    protectionConfig.createGameLimitPerMin = 2;
+    const g1 = await createGame();
+    const g2 = await createGame();
+
+    const limited = await fetch(`${baseUrl}/games`, { method: "POST" });
+    assert.equal(limited.status, 429);
+    assert.ok(Number(limited.headers.get("retry-after")) >= 1);
+
+    deleteGame(g1);
+    deleteGame(g2);
+  });
+
+  test("prunes idle and empty games on sweep", () => {
+    const now = Date.now();
+    games.idleRoom = {
+      id: "idleRoom",
+      players: { a: { id: "a", name: "A", card: null } },
+      createdAt: now - 10 * 60 * 1000,
+      lastActivityAt: now - protectionConfig.gameIdleTtlMs - 5000,
+    };
+    games.abandonedEmpty = {
+      id: "abandonedEmpty",
+      players: {},
+      createdAt: now - protectionConfig.emptyGameTtlMs - 5000,
+      lastActivityAt: now - protectionConfig.emptyGameTtlMs - 5000,
+    };
+    games.freshRoom = {
+      id: "freshRoom",
+      players: { b: { id: "b", name: "B", card: null } },
+      createdAt: now - 5000,
+      lastActivityAt: now - 1000,
+    };
+
+    const removed = pruneExpiredGames(now);
+    assert.equal(removed, 2);
+    assert.equal(games.idleRoom, undefined);
+    assert.equal(games.abandonedEmpty, undefined);
+    assert.ok(games.freshRoom);
+    deleteGame("freshRoom");
+  });
+
+  test("rate-limits emoji spam bursts per socket", async () => {
+    protectionConfig.emojiBurst = 2;
+    protectionConfig.emojiRefillPerSec = 0.01;
+    const { alice, bob } = await twoPlayerGame();
+    const received = [];
+    bob.on("emoji-thrown", (payload) => received.push(payload));
+
+    for (let i = 0; i < 6; i++) {
+      alice.emit("throw-emoji", { targetPlayerId: bob.id, emoji: "🚀" });
+    }
+    await new Promise((r) => setTimeout(r, 120));
+    assert.equal(received.length, 2);
+  });
+
+  test("rejects excess socket connections when maxTotalSockets is reached", async () => {
+    protectionConfig.maxTotalSockets = 1;
+    const first = client();
+    await waitFor(first, "connect");
+    const blocked = client();
+    const err = await waitFor(blocked, "connect_error");
+    assert.match(err.message, /ausgelastet/);
+  });
+
+  test("rejects excess socket connections per IP when maxSocketsPerIp is reached", async () => {
+    protectionConfig.maxSocketsPerIp = 1;
+    const first = client();
+    await waitFor(first, "connect");
+    const blocked = client();
+    const err = await waitFor(blocked, "connect_error");
+    assert.match(err.message, /Zu viele gleichzeitige Verbindungen/);
   });
 });

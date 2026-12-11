@@ -21,6 +21,7 @@ Fortlaufende Übersicht aller Features und Änderungen über Sessions hinweg.
 | Zahnrädchen-Einstellungsmenü im Spiel | UI / `GameRoom`, `parallax` | Erledigt | Ton und Parallax-Effekt über Zahnrad-Popover im Spiel umschaltbar und im `localStorage` gespeichert |
 | Eigene Schätz-Metrik (Name & Werte) | Server / `HomePage`, `GameRoom` | Erledigt | Freier Metrik-Name und eigene Kartenwerte (numerisch oder ordinal) beim Spielstart angebbar inkl. Live-Vorschau |
 | Avatar „Franzi-Franzbrötchen“ | Avatare / `SubwayAvatar`, Server | Erledigt | Hamburger Zimt-Blätterteig-Legende mit Doppel-Spirale, Bäckereitüte & Dampfwolke (`franzbroetchen`) |
+| Backend-Überlastungsschutz für 2-vCPU/2-GB-VPS | Server / `protection.js`, `index.js` | Erledigt | Max. 200 parallele Spiele, Socket- & IP-Limits, REST- & Emoji-Rate-Limits, 2-Min-Leer-TTL & 30-Min-Idle-TTL, 4-KB-WS-Buffer, `perMessageDeflate: false` |
 
 ## 2026-12-07
 

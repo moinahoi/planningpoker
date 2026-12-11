@@ -86,7 +86,14 @@ const HomePage = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      if (!res.ok) {
+        const body = await res.json().catch(() => null)
+        if ((res.status === 400 || res.status === 429 || res.status === 503) && typeof body?.error === 'string') {
+          setError(body.error)
+          return
+        }
+        throw new Error(`HTTP ${res.status}`)
+      }
       const { gameId } = await res.json()
       enterGame(gameId)
     } catch (err) {
