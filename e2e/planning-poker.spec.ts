@@ -84,6 +84,8 @@ test('two users estimate a story: pick, close doors & ride tunnel, arrive at nex
 
   // Next station resets votes and advances everyone to the next Hamburg station
   await alice.getByRole('button', { name: /Nächste Station/ }).click()
+  await expect(alice.getByText('Fahrkarten entwerten!')).toBeVisible()
+  await expect(alice.getByRole('heading', { level: 1 })).not.toHaveText('Im Tunnel…')
   await expect(alice.getByRole('heading', { level: 1 })).not.toHaveText(initialStation)
   const nextStation = (await alice.getByRole('heading', { level: 1 }).textContent())?.trim() ?? ''
   expect(nextStation.length).toBeGreaterThan(0)
