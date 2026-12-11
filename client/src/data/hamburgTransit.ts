@@ -249,9 +249,9 @@ export const HAMBURG_STATIONS: readonly HamburgStation[] = [
     ambientTint: 'rgba(251, 146, 60, 0.22)',
     signBg: '#1f2421',
     signBorder: '#a3e635',
-    graffitiWords: ['BUNK', 'WILD', 'HH'],
-    adTitle: 'DOM-TARIF',
-    adCopy: 'Achterbahnfahrt im Backlog inklusive.',
+    graffitiWords: ['FCSP', 'DOM!', '1910'],
+    adTitle: 'HAMBURGER DOM',
+    adCopy: 'Riesenrad, Wilde Maus & Achterbahn im Backlog.',
     seed: 419,
   },
   {

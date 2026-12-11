@@ -797,6 +797,267 @@ function drawKiezWayfindingSign(
   ctx.restore()
 }
 
+function drawDomPoster(
+  ctx: CanvasRenderingContext2D,
+  ax: number,
+  ay: number,
+  aw: number,
+  ah: number,
+  ride: 'riesenrad' | 'wildemaus',
+): void {
+  ctx.save()
+  // Outer lightbox frame & shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.58)'
+  ctx.fillRect(ax + 6, ay + 8, aw, ah)
+  ctx.fillStyle = '#1e293b'
+  ctx.fillRect(ax, ay, aw, ah)
+
+  const ix = ax + 7
+  const iy = ay + 7
+  const iw = aw - 14
+  const ih = ah - 14
+
+  // Festive twilight carnival sky gradient
+  const sky = ctx.createLinearGradient(ix, iy, ix, iy + ih)
+  if (ride === 'riesenrad') {
+    sky.addColorStop(0, '#0f172a')
+    sky.addColorStop(0.6, '#1e1b4b')
+    sky.addColorStop(1, '#4c1d95')
+  } else {
+    sky.addColorStop(0, '#18181b')
+    sky.addColorStop(0.55, '#450a0a')
+    sky.addColorStop(1, '#7c2d12')
+  }
+  ctx.fillStyle = sky
+  ctx.fillRect(ix, iy, iw, ih)
+
+  // Glowing top carnival banner
+  ctx.fillStyle = '#dc2626'
+  ctx.fillRect(ix, iy, iw, 20)
+  ctx.fillStyle = '#fef08a'
+  ctx.font = '900 10px "DIN Alternate", system-ui, sans-serif'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText('★ HAMBURGER DOM ★', ix + iw / 2, iy + 10.5)
+
+  if (ride === 'riesenrad') {
+    // Festive starburst fireworks in sky
+    ctx.strokeStyle = '#fde047'
+    ctx.lineWidth = 1.2
+    for (const [fx, fy, fr] of [
+      [ix + 24, iy + 36, 9],
+      [ix + iw - 24, iy + 34, 8],
+    ] as const) {
+      for (let a = 0; a < 8; a++) {
+        const ang = (a * Math.PI) / 4
+        ctx.beginPath()
+        ctx.moveTo(fx + Math.cos(ang) * 2, fy + Math.sin(ang) * 2)
+        ctx.lineTo(fx + Math.cos(ang) * fr, fy + Math.sin(ang) * fr)
+        ctx.stroke()
+      }
+    }
+
+    // Illustrated glowing Ferris wheel (Riesenrad)
+    const cx = ix + iw * 0.5
+    const cy = iy + 54
+    const r = 27
+
+    // A-frame support legs
+    ctx.strokeStyle = '#94a3b8'
+    ctx.lineWidth = 2.6
+    ctx.beginPath()
+    ctx.moveTo(cx - 18, iy + ih - 14)
+    ctx.lineTo(cx, cy)
+    ctx.lineTo(cx + 18, iy + ih - 14)
+    ctx.stroke()
+
+    // Wheel spokes
+    ctx.strokeStyle = 'rgba(254, 240, 138, 0.78)'
+    ctx.lineWidth = 1.2
+    for (let i = 0; i < 10; i++) {
+      const ang = (i * Math.PI * 2) / 10
+      ctx.beginPath()
+      ctx.moveTo(cx, cy)
+      ctx.lineTo(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r)
+      ctx.stroke()
+    }
+
+    // Glowing concentric rims
+    ctx.strokeStyle = '#facc15'
+    ctx.lineWidth = 2.4
+    ctx.beginPath()
+    ctx.arc(cx, cy, r, 0, Math.PI * 2)
+    ctx.stroke()
+    ctx.strokeStyle = '#38bdf8'
+    ctx.lineWidth = 1.4
+    ctx.beginPath()
+    ctx.arc(cx, cy, r * 0.62, 0, Math.PI * 2)
+    ctx.stroke()
+
+    // Colorful hanging gondolas around the rim
+    const gondolaColors = ['#f43f5e', '#38bdf8', '#a3e635', '#f59e0b', '#e879f9']
+    for (let i = 0; i < 10; i++) {
+      const ang = (i * Math.PI * 2) / 10
+      const gx = cx + Math.cos(ang) * r
+      const gy = cy + Math.sin(ang) * r
+      ctx.fillStyle = gondolaColors[i % gondolaColors.length]
+      ctx.fillRect(gx - 3.2, gy - 1.5, 6.4, 5.5)
+    }
+    ctx.fillStyle = '#ffffff'
+    ctx.beginPath()
+    ctx.arc(cx, cy, 3.2, 0, Math.PI * 2)
+    ctx.fill()
+
+    // Bottom caption strip
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)'
+    ctx.fillRect(ix, iy + ih - 16, iw, 16)
+    ctx.fillStyle = '#fde047'
+    ctx.font = '900 8.5px ui-monospace, monospace'
+    ctx.fillText('RIESENRAD · HEILIGENGEISTFELD', ix + iw / 2, iy + ih - 7.5, iw - 8)
+  } else {
+    // Illustrated zig-zag "Wilde Maus" rollercoaster track & racing mouse car!
+    // Steel support stilts
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.45)'
+    ctx.lineWidth = 1.6
+    for (const sx of [ix + 22, ix + 52, ix + 84, ix + 116, ix + 136]) {
+      ctx.beginPath()
+      ctx.moveTo(sx, iy + 38)
+      ctx.lineTo(sx, iy + ih - 16)
+      ctx.stroke()
+    }
+
+    // Classic hairpin zig-zag Wilde Maus steel rails
+    ctx.strokeStyle = '#facc15'
+    ctx.lineWidth = 3.2
+    ctx.lineJoin = 'round'
+    ctx.lineCap = 'round'
+    ctx.beginPath()
+    ctx.moveTo(ix + 12, iy + 36)
+    ctx.lineTo(ix + 126, iy + 36)
+    ctx.quadraticCurveTo(ix + 144, iy + 36, ix + 144, iy + 46)
+    ctx.quadraticCurveTo(ix + 144, iy + 55, ix + 124, iy + 55)
+    ctx.lineTo(ix + 28, iy + 55)
+    ctx.quadraticCurveTo(ix + 10, iy + 55, ix + 10, iy + 65)
+    ctx.quadraticCurveTo(ix + 10, iy + 74, ix + 30, iy + 74)
+    ctx.lineTo(ix + 140, iy + 74)
+    ctx.stroke()
+
+    // Secondary red rail accent
+    ctx.strokeStyle = '#ef4444'
+    ctx.lineWidth = 1.4
+    ctx.stroke()
+
+    // Racing mouse rollercoaster cart zipping along the upper hairpin!
+    ctx.save()
+    ctx.translate(ix + 96, iy + 30)
+    ctx.fillStyle = '#38bdf8'
+    traceRoundedRect(ctx, -14, -7, 26, 11, 4)
+    ctx.fill()
+    ctx.strokeStyle = '#0f172a'
+    ctx.lineWidth = 1.4
+    ctx.stroke()
+    // Cute mouse ears on cart front!
+    ctx.fillStyle = '#f472b6'
+    ctx.beginPath()
+    ctx.arc(8, -8, 3.5, 0, Math.PI * 2)
+    ctx.arc(3, -9, 3.2, 0, Math.PI * 2)
+    ctx.fill()
+    // Speed motion lines behind cart
+    ctx.strokeStyle = '#fef08a'
+    ctx.lineWidth = 1.5
+    ctx.beginPath()
+    ctx.moveTo(-19, -4)
+    ctx.lineTo(-32, -4)
+    ctx.moveTo(-17, 0)
+    ctx.lineTo(-27, 0)
+    ctx.stroke()
+    ctx.restore()
+
+    // Bottom caption strip
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)'
+    ctx.fillRect(ix, iy + ih - 16, iw, 16)
+    ctx.fillStyle = '#fde047'
+    ctx.font = '900 8.5px ui-monospace, monospace'
+    ctx.fillText('WILDE MAUS · VOLLGAS!', ix + iw / 2, iy + ih - 7.5, iw - 8)
+  }
+
+  // Festive twinkling marquee bulb dots along inner poster border
+  ctx.fillStyle = '#fef9c3'
+  for (let bx = ix + 6; bx < ix + iw - 4; bx += 14) {
+    ctx.beginPath()
+    ctx.arc(bx, iy + 2, 1.5, 0, Math.PI * 2)
+    ctx.fill()
+  }
+
+  // Subtle glass reflection
+  ctx.fillStyle = 'rgba(255,255,255,0.14)'
+  ctx.beginPath()
+  ctx.moveTo(ix, iy)
+  ctx.lineTo(ix + iw * 0.45, iy)
+  ctx.lineTo(ix + 18, iy + ih)
+  ctx.lineTo(ix, iy + ih)
+  ctx.closePath()
+  ctx.fill()
+  ctx.restore()
+}
+
+function drawFcspSkullStencil(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  scale: number,
+  angle: number,
+): void {
+  ctx.save()
+  ctx.translate(cx, cy)
+  ctx.rotate(angle)
+  ctx.scale(scale, scale)
+
+  // Iconic St. Pauli brown circular backing splatter
+  ctx.fillStyle = 'rgba(92, 51, 23, 0.82)'
+  ctx.beginPath()
+  ctx.arc(0, 0, 30, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.strokeStyle = '#dc2626'
+  ctx.lineWidth = 2.6
+  ctx.stroke()
+
+  // Crossbones
+  ctx.strokeStyle = '#f8fafc'
+  ctx.lineWidth = 4.5
+  ctx.lineCap = 'round'
+  ctx.beginPath()
+  ctx.moveTo(-18, 16)
+  ctx.lineTo(18, -12)
+  ctx.moveTo(-18, -12)
+  ctx.lineTo(18, 16)
+  ctx.stroke()
+
+  // Stylized skull
+  ctx.fillStyle = '#f8fafc'
+  ctx.beginPath()
+  ctx.arc(0, -4, 13, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillRect(-7, 4, 14, 9)
+  // Eyes & teeth
+  ctx.fillStyle = '#29170b'
+  ctx.beginPath()
+  ctx.arc(-4.5, -4, 3.2, 0, Math.PI * 2)
+  ctx.arc(4.5, -4, 3.2, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillRect(-4, 8, 1.8, 4)
+  ctx.fillRect(-0.8, 8, 1.8, 4)
+  ctx.fillRect(2.4, 8, 1.8, 4)
+
+  // FCSP lettering along bottom rim
+  ctx.fillStyle = '#f8fafc'
+  ctx.font = '900 8.5px system-ui, sans-serif'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText('FCSP', 0, 23)
+  ctx.restore()
+}
+
 /** Pre-bakes a richly textured, heavily graffiti-covered Hamburg U-Bahn station platform once. */
 export function getBakedStation(station: HamburgStation): HTMLCanvasElement {
   const cached = stationCache.get(station.id)
@@ -808,6 +1069,7 @@ export function getBakedStation(station: HamburgStation): HTMLCanvasElement {
   const rng = mulberry32(station.seed)
   const isHafenCity = station.id === 'hafencity'
   const isStPauli = station.id === 'st-pauli'
+  const isFeldstrasse = station.id === 'feldstrasse'
 
   const wallTop = Math.round(H * 0.12)
   const wallBot = Math.round(H * 0.66)
@@ -1061,6 +1323,30 @@ export function getBakedStation(station: HamburgStation): HTMLCanvasElement {
     drawStencilSeagull(ctx, 1300, 326, 0.92, 0.09)
     drawStencilAnchor(ctx, 515, 328, 0.85, '#f43f5e')
     drawStencilAnchor(ctx, 1085, 470, 0.95, '#38bdf8')
+
+    // Extra Feldstraße football / Millerntor street-art tags & FCSP skull stencils
+    if (isFeldstrasse) {
+      // Brown-white-red FC St. Pauli spray stripes along wall
+      ctx.save()
+      ctx.globalAlpha = 0.68
+      ctx.fillStyle = '#5c3317'
+      ctx.fillRect(0, wallBot - 76, W, 8)
+      ctx.fillStyle = '#f8fafc'
+      ctx.fillRect(0, wallBot - 68, W, 6)
+      ctx.fillStyle = '#dc2626'
+      ctx.fillRect(0, wallBot - 62, W, 8)
+      ctx.restore()
+
+      drawTagScrawl(ctx, 488, 434, 'MILLERNTOR!', 24, -0.08, '#f8fafc', rng, 0.94)
+      drawTagScrawl(ctx, 668, 298, 'FCSP 1910', 22, 0.06, '#f8fafc', rng, 0.92)
+      drawTagScrawl(ctx, 932, 304, 'FORZA ST. PAULI', 19, -0.06, '#ef4444', rng, 0.92)
+      drawTagScrawl(ctx, 1112, 438, 'MILLERNTOR →', 20, 0.05, '#fde047', rng, 0.92)
+      drawTagScrawl(ctx, 132, 295, 'FCSP!', 24, -0.1, '#f8fafc', rng, 0.92)
+      drawTagScrawl(ctx, 1472, 295, 'MILLERNTOR', 18, 0.09, '#ef4444', rng, 0.92)
+
+      drawFcspSkullStencil(ctx, 495, 344, 0.88, -0.1)
+      drawFcspSkullStencil(ctx, 1098, 344, 0.88, 0.1)
+    }
   }
 
   // 4. Station advertisement lightboxes (architecture exhibition frames at HafenCity Univ.)
@@ -1120,6 +1406,10 @@ export function getBakedStation(station: HamburgStation): HTMLCanvasElement {
     drawNeonHeart(ctx, 954, 308, 0.95, 0.08, '#e879f9')
     drawNeonHeart(ctx, 1112, 358, 0.92, -0.12, '#ff3b5c')
     drawNeonHeart(ctx, 1472, 300, 1.05, 0.1, '#ff2e93')
+  } else if (isFeldstrasse) {
+    // Hamburger DOM funfair posters: Riesenrad & Wilde Maus right through the open doors!
+    drawDomPoster(ctx, 286, 276, 166, 116, 'riesenrad')
+    drawDomPoster(ctx, 1148, 276, 166, 116, 'wildemaus')
   } else {
     drawAdBox(294, 286, 148, 96, station.adTitle, station.adCopy)
     drawAdBox(1158, 286, 148, 96, 'ABONNIEREN?', 'Großbereich AB jetzt auch für Bugs.')
@@ -1224,8 +1514,13 @@ export function getBakedStation(station: HamburgStation): HTMLCanvasElement {
       ctx.restore()
 
       // Stickers slapped onto every pillar
-      drawSticker(ctx, px + pw / 2, wallTop + 165 + (rng() - 0.5) * 45, 28, 16, (rng() - 0.5) * 0.4, '#facc15', '#111827', 'HH')
-      drawSticker(ctx, px + pw / 2, wallTop + 265 + (rng() - 0.5) * 45, 28, 15, (rng() - 0.5) * 0.4, '#ef4444', '#ffffff', '60€')
+      if (isFeldstrasse) {
+        drawSticker(ctx, px + pw / 2, wallTop + 165 + (rng() - 0.5) * 45, 30, 16, (rng() - 0.5) * 0.4, '#5c3317', '#f8fafc', 'FCSP')
+        drawSticker(ctx, px + pw / 2, wallTop + 265 + (rng() - 0.5) * 45, 30, 15, (rng() - 0.5) * 0.4, '#dc2626', '#f8fafc', '1910')
+      } else {
+        drawSticker(ctx, px + pw / 2, wallTop + 165 + (rng() - 0.5) * 45, 28, 16, (rng() - 0.5) * 0.4, '#facc15', '#111827', 'HH')
+        drawSticker(ctx, px + pw / 2, wallTop + 265 + (rng() - 0.5) * 45, 28, 15, (rng() - 0.5) * 0.4, '#ef4444', '#ffffff', '60€')
+      }
     }
   }
 
