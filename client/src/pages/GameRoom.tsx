@@ -10,7 +10,7 @@ import { getParallaxSearch, isParallaxEnabled } from '../utils/parallax'
 import {
   AVATARS,
   DEFAULT_AVATAR,
-  TICKET_CARDS,
+  getDeckDefinition,
   getPlayerSlot,
   getScoreVerdict,
   getStation,
@@ -19,6 +19,7 @@ import {
   saveStoredAvatar,
   type AvatarId,
   type CardValue,
+  type EstimationDeck,
 } from '../data/hamburgTransit'
 import { playDoorChime, playTicketPunch, playTrainTransition } from '../utils/subwayAudio'
 
@@ -31,6 +32,7 @@ interface Player {
 
 interface GameState {
   id: string
+  deck?: EstimationDeck
   players: Record<string, Player>
   revealed: boolean
   average: string | null
@@ -375,6 +377,7 @@ const GameRoom = () => {
 
   const players = Object.values(gameState.players)
   const currentPlayer = socket && socket.id ? gameState.players[socket.id] : null
+  const deckDef = getDeckDefinition(gameState.deck)
   const stationIdx = gameState.stationIndex ?? 0
   const station = getStation(stationIdx)
   const nextStation = getStation(stationIdx + 1)
@@ -385,6 +388,7 @@ const GameRoom = () => {
     ? getScoreVerdict(
         gameState.average,
         players.map((p) => p.card),
+        deckDef.id,
       )
     : ''
 
@@ -415,6 +419,9 @@ const GameRoom = () => {
                 </h1>
                 <span className="rounded border border-amber-300/25 bg-black/45 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-300">
                   Zug: {gameId}
+                </span>
+                <span className="rounded border border-cyan-400/30 bg-cyan-950/60 px-1.5 py-0.5 font-mono text-[10px] font-bold text-cyan-200">
+                  {deckDef.shortLabel}
                 </span>
               </div>
               <p className="hidden text-[10px] text-slate-300/80 md:block">
@@ -594,7 +601,7 @@ const GameRoom = () => {
                         {gameState.average}
                       </span>
                       <span className="font-mono text-xs font-bold tracking-wider text-cyan-200 uppercase">
-                        Durchschnitt
+                        {deckDef.id === 'tshirt' ? 'Tendenz' : 'Durchschnitt'}
                       </span>
                     </div>
                   ) : (
@@ -802,13 +809,13 @@ const GameRoom = () => {
             <span className="text-amber-300">
               {gameState.revealed
                 ? 'Fahrt läuft — auf „Nächste Station“ klicken für die nächste Story'
-                : 'Zieh deine Fahrkarte (Tarifzone AB) 👇'}
+                : `Zieh deine Fahrkarte (${deckDef.name}) 👇`}
             </span>
           </div>
 
           <div className="flex justify-center overflow-x-auto pb-0.5 pt-1.5">
             <div className="flex items-end gap-1.5 sm:gap-2">
-              {TICKET_CARDS.map((ticket) => {
+              {deckDef.cards.map((ticket) => {
                 const isSelected = String(selectedCard) === String(ticket.value)
                 return (
                   <button

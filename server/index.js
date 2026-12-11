@@ -6,6 +6,7 @@ const cors = require("cors");
 
 const app = express();
 app.use(cors());
+app.use(express.json());
 
 const server = http.createServer(app);
 const io = new Server(server, {
@@ -17,28 +18,36 @@ const PORT = process.env.PORT || 8000;
 // CI bakes the release tag into the image as APP_VERSION
 const VERSION = process.env.APP_VERSION || require("./package.json").version;
 const GAME_TTL_MS = 60 * 60 * 1000;
-const VALID_CARDS = [0, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, "?", "☕"];
+const DECKS = {
+  fibonacci: [0, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, "?", "☕"],
+  tshirt: ["S", "M", "L", "XL", "?", "☕"],
+};
+const TSHIRT_SIZES = ["S", "M", "L", "XL"];
+const DEFAULT_DECK = "fibonacci";
 const VALID_AVATARS = ["dealer", "aztec", "spinner", "kontrolleur", "automat", "parkandride", "frozen", "escooter", "taptoni", "schwarzfahrer", "sam"];
 const DEFAULT_AVATAR = VALID_AVATARS[0];
 const STATION_COUNT = 8;
 const MAX_PLAYERS = 10;
 
 const normalizeAvatar = (avatar) => (VALID_AVATARS.includes(avatar) ? avatar : DEFAULT_AVATAR);
+const normalizeDeck = (deck) => (typeof deck === "string" && Object.hasOwn(DECKS, deck) ? deck : DEFAULT_DECK);
 
-// In-memory store: gameId -> { id, players: { socketId: { id, name, avatar, card } }, revealed, countdown, stationIndex, createdAt }
+// In-memory store: gameId -> { id, deck, players: { socketId: { id, name, avatar, card } }, revealed, countdown, stationIndex, createdAt }
 const games = {};
 
 app.post("/games", (req, res) => {
   const gameId = crypto.randomBytes(6).toString("base64url").slice(0, 6);
+  const deck = normalizeDeck(req.body?.deck);
   games[gameId] = {
     id: gameId,
+    deck,
     players: {},
     revealed: false,
     createdAt: Date.now(),
     countdown: null,
     stationIndex: crypto.randomInt(STATION_COUNT),
   };
-  res.json({ gameId });
+  res.json({ gameId, deck });
 });
 
 app.get("/health", (req, res) => {
@@ -123,7 +132,8 @@ io.on("connection", (socket) => {
 
   socket.on("select-card", ({ card }) => {
     if (!requireGame()) return;
-    if (!VALID_CARDS.includes(card)) {
+    const validCards = DECKS[normalizeDeck(game().deck)];
+    if (!validCards.includes(card)) {
       socket.emit("error", { message: "Invalid card value" });
       return;
     }
@@ -217,6 +227,7 @@ function getGameState(gameId, forPlayerId = null) {
 
   return {
     id: game.id,
+    deck: normalizeDeck(game.deck),
     players,
     revealed: game.revealed,
     average: game.revealed ? calculateAverage(game) : null,
@@ -225,8 +236,17 @@ function getGameState(gameId, forPlayerId = null) {
   };
 }
 
-// Average of numeric cards, one decimal; "?" and "☕" don't count.
+// Average of numeric cards (one decimal) or nearest T-shirt size; "?" and "☕" don't count.
 function calculateAverage(game) {
+  const deck = normalizeDeck(game.deck);
+  if (deck === "tshirt") {
+    const ranks = Object.values(game.players)
+      .map((player) => TSHIRT_SIZES.indexOf(player.card))
+      .filter((rank) => rank >= 0);
+    if (ranks.length === 0) return null;
+    const avgRank = ranks.reduce((sum, rank) => sum + rank, 0) / ranks.length;
+    return TSHIRT_SIZES[Math.round(avgRank)];
+  }
   const cards = Object.values(game.players)
     .map((player) => player.card)
     .filter((card) => typeof card === "number");
@@ -248,4 +268,17 @@ if (require.main === module) {
   server.listen(PORT, () => console.log(`Planning Poker server v${VERSION} running on port ${PORT}`));
 }
 
-module.exports = { app, server, io, games, getGameState, calculateAverage, VALID_AVATARS, MAX_PLAYERS, STATION_COUNT };
+module.exports = {
+  app,
+  server,
+  io,
+  games,
+  getGameState,
+  calculateAverage,
+  DECKS,
+  DEFAULT_DECK,
+  normalizeDeck,
+  VALID_AVATARS,
+  MAX_PLAYERS,
+  STATION_COUNT,
+};

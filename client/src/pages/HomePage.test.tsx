@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, within } from '@testing-library/react'
 import { MemoryRouter, Routes, Route, useParams } from 'react-router'
 import { AVATARS } from '../data/hamburgTransit'
 import HomePage from './HomePage'
@@ -32,10 +32,13 @@ beforeEach(() => {
 })
 
 describe('HomePage: create game', () => {
-  test('shows title, all avatars, name field, and create button', () => {
+  test('shows title, all avatars, metric options, name field, and create button', () => {
     renderAt('/')
     expect(screen.getByRole('heading', { name: /Fahrschein bitte!/ })).toBeTruthy()
-    expect(screen.getAllByRole('radio')).toHaveLength(AVATARS.length)
+    const avatarGroup = screen.getByRole('radiogroup', { name: 'Avatar auswählen' })
+    expect(within(avatarGroup).getAllByRole('radio')).toHaveLength(AVATARS.length)
+    const metricGroup = screen.getByRole('radiogroup', { name: 'Schätz-Metrik auswählen' })
+    expect(within(metricGroup).getAllByRole('radio')).toHaveLength(2)
     expect(screen.queryByLabelText('Zug-Nummer')).toBeNull()
     expect(screen.getByRole('button', { name: 'Neuen Zug starten' })).toBeTruthy()
   })
@@ -55,9 +58,28 @@ describe('HomePage: create game', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Neuen Zug starten' }))
 
     expect(await screen.findByText('game room abc123')).toBeTruthy()
-    expect(fetchMock).toHaveBeenCalledWith('/api/games', { method: 'POST' })
+    expect(fetchMock).toHaveBeenCalledWith('/api/games', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ deck: 'fibonacci' }),
+    })
     expect(localStorage.getItem('playerName')).toBe('Alice')
     expect(localStorage.getItem('playerAvatar')).toBe('aztec')
+  })
+
+  test('allows selecting T-Shirt sizes metric when creating a game', async () => {
+    respond({ gameId: 'ts1234', deck: 'tshirt' })
+    renderAt('/')
+    fireEvent.click(screen.getByRole('radio', { name: /T-Shirt-Größen/ }))
+    typeName('Alice')
+    fireEvent.click(screen.getByRole('button', { name: 'Neuen Zug starten' }))
+
+    expect(await screen.findByText('game room ts1234')).toBeTruthy()
+    expect(fetchMock).toHaveBeenCalledWith('/api/games', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ deck: 'tshirt' }),
+    })
   })
 
   test('restores saved name and avatar on a later visit', () => {

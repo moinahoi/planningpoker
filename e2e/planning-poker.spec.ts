@@ -244,3 +244,27 @@ test('players can throw preset and palette emojis by hovering another player', a
     await expect(page.getByTestId('thrown-emoji')).toHaveCount(0, { timeout: 6000 })
   }
 })
+
+test('creating a game with T-Shirt sizes lets players vote S/M/L/XL and shows Tendenz', async ({ browser }) => {
+  const alice = await newUser(browser)
+  const bob = await newUser(browser)
+
+  await alice.goto('/')
+  await alice.getByRole('radio', { name: /T-Shirt-Größen/ }).click()
+  await alice.getByLabel('Dein Name').fill('Alice')
+  await alice.getByRole('button', { name: 'Neuen Zug starten' }).click()
+  await expect(alice).toHaveURL(/\/game\/[\w-]{6}$/)
+  const gameId = alice.url().split('/game/')[1]
+
+  await joinViaInvite(bob, gameId, 'Bob', 'Señor Frozen')
+  await expect(seat(alice, 'Bob').locator('svg[data-avatar="frozen"]')).toBeVisible()
+
+  await pickCard(alice, 'S')
+  await pickCard(bob, 'L')
+  await alice.getByRole('button', { name: 'Türen schließen & aufdecken' }).click()
+
+  for (const page of [alice, bob]) {
+    await expect(page.getByTestId('tunnel-average')).toHaveText('M', { timeout: 6000 })
+    await expect(page.getByText('Tendenz')).toBeVisible()
+  }
+})

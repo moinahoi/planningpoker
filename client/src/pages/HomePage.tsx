@@ -6,11 +6,14 @@ import { getParallaxSearch, isParallaxEnabled } from '../utils/parallax'
 import {
   AVATARS,
   AVATAR_MAP,
+  DECKS,
   DEFAULT_AVATAR,
+  DEFAULT_DECK,
   HAMBURG_STATIONS,
   getStoredAvatar,
   saveStoredAvatar,
   type AvatarId,
+  type EstimationDeck,
 } from '../data/hamburgTransit'
 
 const HomePage = () => {
@@ -30,6 +33,7 @@ const HomePage = () => {
   const [selectedAvatar, setSelectedAvatar] = useState<AvatarId>(
     () => getStoredAvatar() ?? DEFAULT_AVATAR,
   )
+  const [selectedDeck, setSelectedDeck] = useState<EstimationDeck>(DEFAULT_DECK)
   const [initialStationIndex] = useState(() => Math.floor(Math.random() * HAMBURG_STATIONS.length))
   const [error, setError] = useState('')
 
@@ -54,7 +58,11 @@ const HomePage = () => {
 
     try {
       setIsCreating(true)
-      const res = await fetch('/api/games', { method: 'POST' })
+      const res = await fetch('/api/games', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ deck: selectedDeck }),
+      })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const { gameId } = await res.json()
       enterGame(gameId)
@@ -250,6 +258,51 @@ const HomePage = () => {
                   </div>
                 )}
               </div>
+
+              {/* Estimation Metric Selection when starting a new game */}
+              {!paramGameId && (
+                <div className="mb-5">
+                  <span className="mb-2 block text-xs font-bold tracking-wider text-amber-300 uppercase">
+                    Schätz-Metrik
+                  </span>
+                  <div
+                    role="radiogroup"
+                    aria-label="Schätz-Metrik auswählen"
+                    className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+                  >
+                    {DECKS.map((deck) => {
+                      const isSelected = selectedDeck === deck.id
+                      return (
+                        <button
+                          key={deck.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={isSelected}
+                          aria-label={`${deck.name} (${deck.preview})`}
+                          onClick={() => setSelectedDeck(deck.id)}
+                          className={`flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left transition-all focus:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                            isSelected
+                              ? 'border-amber-400 bg-amber-400/15 text-white shadow-[0_0_20px_rgba(251,191,36,0.2)]'
+                              : 'border-slate-700/80 bg-slate-900/75 text-slate-300 hover:border-slate-500 hover:bg-slate-800/80'
+                          }`}
+                        >
+                          <div>
+                            <div className="text-xs font-extrabold">{deck.name}</div>
+                            <div className="mt-0.5 font-mono text-[11px] text-slate-400">
+                              {deck.preview}
+                            </div>
+                          </div>
+                          {isSelected && (
+                            <span className="shrink-0 rounded bg-amber-400 px-1.5 py-0.5 font-mono text-[9px] font-black text-slate-950">
+                              AKTIV
+                            </span>
+                          )}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
 
               {/* Action Buttons */}
               {paramGameId ? (

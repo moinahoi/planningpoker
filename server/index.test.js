@@ -21,8 +21,11 @@ after(async () => {
 
 // --- helpers ---------------------------------------------------------------
 
-async function createGame() {
-  const res = await fetch(`${baseUrl}/games`, { method: "POST" });
+async function createGame(deck) {
+  const res = await fetch(`${baseUrl}/games`, {
+    method: "POST",
+    ...(deck ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deck }) } : {}),
+  });
   assert.equal(res.status, 200);
   return (await res.json()).gameId;
 }
@@ -98,6 +101,18 @@ describe("calculateAverage", () => {
     assert.equal(calculateAverage(game("?", null)), null);
     assert.equal(calculateAverage(game()), null);
   });
+
+  test("averages t-shirt sizes to nearest size and ignores ?, coffee, and null", () => {
+    const tshirtGame = (...cards) => ({
+      deck: "tshirt",
+      players: Object.fromEntries(cards.map((card, i) => [i, { card }])),
+    });
+    assert.equal(calculateAverage(tshirtGame("S", "L")), "M");
+    assert.equal(calculateAverage(tshirtGame("M", "M")), "M");
+    assert.equal(calculateAverage(tshirtGame("M", "L")), "L");
+    assert.equal(calculateAverage(tshirtGame("S", "?", "☕", null)), "S");
+    assert.equal(calculateAverage(tshirtGame("?", "☕", null)), null);
+  });
 });
 
 describe("getGameState", () => {
@@ -153,12 +168,23 @@ describe("REST API", () => {
     assert.ok(body.stationIndex >= 0 && body.stationIndex < STATION_COUNT);
     assert.deepEqual(body, {
       id: gameId,
+      deck: "fibonacci",
       players: {},
       revealed: false,
       average: null,
       countdown: null,
       stationIndex: body.stationIndex,
     });
+  });
+
+  test("POST /games accepts tshirt deck and falls back to fibonacci on unknown deck", async () => {
+    const tshirtId = await createGame("tshirt");
+    const tshirtState = await (await fetch(`${baseUrl}/games/${tshirtId}`)).json();
+    assert.equal(tshirtState.deck, "tshirt");
+
+    const fallbackId = await createGame("unknown-deck");
+    const fallbackState = await (await fetch(`${baseUrl}/games/${fallbackId}`)).json();
+    assert.equal(fallbackState.deck, "fibonacci");
   });
 
   test("POST /games picks random starting stations across new games", async () => {
@@ -373,10 +399,34 @@ describe("socket errors", () => {
 
   test("invalid card value", async () => {
     const { alice } = await twoPlayerGame();
-    for (const card of [4, "5", "x", null]) {
+    for (const card of [4, "5", "M", "x", null]) {
       const err = waitFor(alice, "error");
       alice.emit("select-card", { card });
       assert.deepEqual(await err, { message: "Invalid card value" });
     }
+  });
+
+  test("tshirt game accepts S/M/L/XL/?/☕ and rejects Fibonacci numbers", async () => {
+    const gameId = await createGame("tshirt");
+    const alice = client();
+    const bob = client();
+    await join(alice, gameId, "Alice", 1);
+    const aliceSeesBob = waitFor(alice, "game-updated", playerCount(2));
+    await join(bob, gameId, "Bob", 2);
+    await aliceSeesBob;
+
+    const err = waitFor(alice, "error");
+    alice.emit("select-card", { card: 5 });
+    assert.deepEqual(await err, { message: "Invalid card value" });
+
+    alice.emit("select-card", { card: "S" });
+    await waitFor(alice, "game-updated", (s) => s.players[alice.id].card === "S");
+    bob.emit("select-card", { card: "L" });
+    await waitFor(bob, "game-updated", (s) => s.players[bob.id].card === "L");
+
+    games[gameId].revealed = true;
+    const revealed = getGameState(gameId);
+    assert.equal(revealed.deck, "tshirt");
+    assert.equal(revealed.average, "M");
   });
 });

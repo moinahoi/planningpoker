@@ -15,6 +15,7 @@ Fortlaufende Übersicht aller Features und Änderungen über Sessions hinweg.
 | Avatar „Tap Toni“ | Avatare / `SubwayAvatar`, Server | Erledigt | Kontaktloser Check-In-Tapper mit NFC-Wellen, Smartphone & `TAP·GO`-Karte (`taptoni`) |
 | Avatar „Schleich-Sören“ (Fahren ohne Fahrschein) | Avatare / `SubwayAvatar`, Server | Erledigt | Nervöser Schwarzfahrer mit hochgeschlagenem Kragen, leerer Tasche & 1 %-Handy (`schwarzfahrer`) |
 | Avatar „SAM Signiermaschine“ | Avatare / `SubwayAvatar`, Server | Erledigt | 19"-Rechenzentrum-HSM mit OLED-Visor, SAM-Chip, Schlüsselschalter & Krypto-Siegel (`sam`) |
+| Wählbare Schätz-Metrik (Fibonacci / T-Shirt S–M–L–XL) | Server / `HomePage`, `GameRoom` | Erledigt | Metrik-Auswahl beim Spielstart (`fibonacci` oder `tshirt`), Deck-Validierung & T-Shirt-Tendenz im Tunnel |
 
 ## 2026-12-07
 

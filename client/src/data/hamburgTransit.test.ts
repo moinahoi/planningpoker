@@ -2,10 +2,12 @@ import { describe, test, expect } from 'vitest'
 import {
   AVATARS,
   HAMBURG_STATIONS,
+  getDeckDefinition,
   getPlayerSlot,
   getScoreVerdict,
   getStation,
   normalizeAvatar,
+  normalizeDeck,
 } from './hamburgTransit'
 
 describe('hamburgTransit domain helpers', () => {
@@ -39,5 +41,22 @@ describe('hamburgTransit domain helpers', () => {
     expect(getScoreVerdict('5.0', [5, 5, 5])).toMatch(/einig/)
     expect(getScoreVerdict('11.0', [1, 21])).toMatch(/Streuung/)
     expect(getScoreVerdict(null, ['?', '☕'])).toMatch(/Franzbrötchen/)
+  })
+
+  test('supports fibonacci and t-shirt decks with verdicts and fallback', () => {
+    expect(normalizeDeck('tshirt')).toBe('tshirt')
+    expect(normalizeDeck('nope')).toBe('fibonacci')
+    expect(getDeckDefinition('tshirt').cards.map((c) => c.value)).toEqual([
+      'S',
+      'M',
+      'L',
+      'XL',
+      '?',
+      '☕',
+    ])
+    expect(getScoreVerdict('M', ['M', 'M'], 'tshirt')).toMatch(/einig/)
+    expect(getScoreVerdict('M', ['S', 'XL'], 'tshirt')).toMatch(/Streuung/)
+    expect(getScoreVerdict('L', ['M', 'L'], 'tshirt')).toMatch(/Großbereich \(L\)/)
+    expect(getScoreVerdict(null, ['?', '☕'], 'tshirt')).toMatch(/Franzbrötchen/)
   })
 })

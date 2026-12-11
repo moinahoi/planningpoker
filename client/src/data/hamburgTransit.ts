@@ -334,6 +334,7 @@ export function getStation(index: number | undefined): HamburgStation {
 }
 
 export type CardValue = number | string
+export type EstimationDeck = 'fibonacci' | 'tshirt'
 
 export interface TicketCardDefinition {
   value: CardValue
@@ -342,6 +343,16 @@ export interface TicketCardDefinition {
   stripe: string
   accent: string
 }
+
+export interface DeckDefinition {
+  id: EstimationDeck
+  name: string
+  shortLabel: string
+  preview: string
+  cards: readonly TicketCardDefinition[]
+}
+
+export const DEFAULT_DECK: EstimationDeck = 'fibonacci'
 
 export const TICKET_CARDS: readonly TicketCardDefinition[] = [
   { value: 0, label: 'Schwarz', zone: '0 €*', stripe: '#64748b', accent: '#cbd5e1' },
@@ -355,6 +366,48 @@ export const TICKET_CARDS: readonly TicketCardDefinition[] = [
   { value: '?', label: 'Tarifdschungel', zone: 'HÄ?!', stripe: '#8b5cf6', accent: '#c4b5fd' },
   { value: '☕', label: 'Franzbrötchen', zone: 'PAUSE', stripe: '#d97706', accent: '#fde68a' },
 ] as const
+
+export const TSHIRT_TICKET_CARDS: readonly TicketCardDefinition[] = [
+  { value: 'S', label: 'Kurzstrecke', zone: 'SIZE S', stripe: '#0ea5e9', accent: '#7dd3fc' },
+  { value: 'M', label: 'Einzelkarte', zone: 'SIZE M', stripe: '#10b981', accent: '#6ee7b7' },
+  { value: 'L', label: 'Tageskarte', zone: 'SIZE L', stripe: '#f59e0b', accent: '#fcd34d' },
+  { value: 'XL', label: 'Gesamtnetz', zone: 'SIZE XL', stripe: '#e11d48', accent: '#fda4af' },
+  { value: '?', label: 'Tarifdschungel', zone: 'HÄ?!', stripe: '#8b5cf6', accent: '#c4b5fd' },
+  { value: '☕', label: 'Franzbrötchen', zone: 'PAUSE', stripe: '#d97706', accent: '#fde68a' },
+] as const
+
+export const DECKS: readonly DeckDefinition[] = [
+  {
+    id: 'fibonacci',
+    name: 'Fibonacci',
+    shortLabel: 'Fibonacci',
+    preview: '0 · 1 · 2 · 3 · 5 · 8 · 13 · 21',
+    cards: TICKET_CARDS,
+  },
+  {
+    id: 'tshirt',
+    name: 'T-Shirt-Größen',
+    shortLabel: 'T-Shirt',
+    preview: 'S · M · L · XL',
+    cards: TSHIRT_TICKET_CARDS,
+  },
+] as const
+
+export const DECK_MAP: Record<EstimationDeck, DeckDefinition> = Object.fromEntries(
+  DECKS.map((deck) => [deck.id, deck]),
+) as Record<EstimationDeck, DeckDefinition>
+
+export function isValidDeck(value: unknown): value is EstimationDeck {
+  return typeof value === 'string' && value in DECK_MAP
+}
+
+export function normalizeDeck(value: unknown): EstimationDeck {
+  return isValidDeck(value) ? value : DEFAULT_DECK
+}
+
+export function getDeckDefinition(value: unknown): DeckDefinition {
+  return DECK_MAP[normalizeDeck(value)]
+}
 
 export interface PlayerSlot {
   left: number // % of stage width
@@ -401,7 +454,36 @@ export function getPlayerSlot(index: number, total: number): PlayerSlot {
   return ALL_SLOTS[slotIdx]
 }
 
-export function getScoreVerdict(average: string | null, cards: readonly (number | string | null | true)[]): string {
+const TSHIRT_ORDER = ['S', 'M', 'L', 'XL'] as const
+
+export function getScoreVerdict(
+  average: string | null,
+  cards: readonly (number | string | null | true)[],
+  deck: EstimationDeck = DEFAULT_DECK,
+): string {
+  if (deck === 'tshirt') {
+    const sizes = cards.filter(
+      (c): c is (typeof TSHIRT_ORDER)[number] =>
+        typeof c === 'string' && (TSHIRT_ORDER as readonly string[]).includes(c),
+    )
+    if (average === null || sizes.length === 0) {
+      return 'Anschlusszug verpasst — erst mal ein Franzbrötchen!'
+    }
+    const ranks = sizes.map((s) => TSHIRT_ORDER.indexOf(s))
+    const min = Math.min(...ranks)
+    const max = Math.max(...ranks)
+    if (sizes.length >= 2 && min === max) {
+      return 'Pünktlicher als die U3 — alle exakt einig!'
+    }
+    if (sizes.length >= 2 && max - min >= 3) {
+      return 'Schienenersatzverkehr nötig — wilde Tarif-Streuung!'
+    }
+    if (average === 'S') return 'Kurzstrecke (S) — zwei Stationen, fix erledigt.'
+    if (average === 'M') return 'Einzelkarte AB (M) — entspannte Tour durch die City.'
+    if (average === 'L') return 'Ganztageskarte Großbereich (L) — Proviant einpacken!'
+    return 'Gesamtbereich A–F (XL) — bitte Story aufteilen!'
+  }
+
   const nums = cards.filter((c): c is number => typeof c === 'number')
   if (average === null || nums.length === 0) {
     return 'Anschlusszug verpasst — erst mal ein Franzbrötchen!'

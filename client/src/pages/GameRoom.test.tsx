@@ -185,6 +185,24 @@ describe('GameRoom: voting round & tunnel transition', () => {
     expect(screen.getByText(/Kaffeepause im Tunnel/)).toBeTruthy()
     expect(screen.getByRole('button', { name: /Nächste Station/ })).toBeTruthy()
   })
+
+  test('renders T-Shirt size cards, sends selected size, and shows Tendenz on reveal', async () => {
+    await enterRoom(state({ me: null, bob: null }, { deck: 'tshirt' }))
+    for (const card of ['S', 'M', 'L', 'XL', '?', '☕']) {
+      expect(screen.getByRole('button', { name: card })).toBeTruthy()
+    }
+    expect(screen.queryByRole('button', { name: '5' })).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'L' }))
+    expect(fake.socket.emit).toHaveBeenCalledWith('select-card', { card: 'L' })
+
+    await server(
+      'game-updated',
+      state({ me: 'S', bob: 'L' }, { deck: 'tshirt', revealed: true, average: 'M' }),
+    )
+    expect(screen.getByTestId('tunnel-average').textContent).toBe('M')
+    expect(screen.getByText('Tendenz')).toBeTruthy()
+  })
 })
 
 describe('GameRoom: header actions & avatar switcher', () => {
