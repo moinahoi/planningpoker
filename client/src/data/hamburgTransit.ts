@@ -7,6 +7,7 @@ export type AvatarId =
   | 'parkandride'
   | 'frozen'
   | 'escooter'
+  | 'taptoni'
 
 export interface AvatarDefinition {
   id: AvatarId
@@ -84,6 +85,14 @@ export const AVATARS: readonly AvatarDefinition[] = [
     tagline: '„Akku 100 %! Pssst… eigentlich hab ich Hausverbot in der U-Bahn.“',
     accent: '#84cc16',
     badgeClass: 'bg-lime-500/20 text-lime-300 border-lime-400/40',
+  },
+  {
+    id: 'taptoni',
+    name: 'Tap Toni',
+    role: 'Check-In-Tapper',
+    tagline: '„Kurz ranhalten, *BIEP* — eingecheckt! Auschecken? Ach ja…“',
+    accent: '#14b8a6',
+    badgeClass: 'bg-teal-500/20 text-teal-300 border-teal-400/40',
   },
 ] as const
 

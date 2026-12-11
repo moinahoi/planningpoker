@@ -12,6 +12,7 @@ Fortlaufende Übersicht aller Features und Änderungen über Sessions hinweg.
 | Avatar „Petra Park & Ride“ | Avatare / `SubwayAvatar`, Server | Erledigt | Neue P+R-Pendlerin (`parkandride`) inkl. responsivem Avatar-Grid & 2-spaltigem Switcher |
 | Avatar „Señor Frozen“ | Avatare / `SubwayAvatar`, Server | Erledigt | Älterer Herr mit Schnauzbart im glitzernden Eis-Kleid, Schneeflocken-Magie & `BILLETE RABATO` (`frozen`) |
 | Avatar „Flitz-Fiete“ (verbotener E-Scooter) | Avatare / `SubwayAvatar`, Server | Erledigt | Rebellischer Lime-E-Scooter mit `LI-ION`-Akku & `VERBOTEN!`-Schild (`escooter`) |
+| Avatar „Tap Toni“ | Avatare / `SubwayAvatar`, Server | Erledigt | Kontaktloser Check-In-Tapper mit NFC-Wellen, Smartphone & `TAP·GO`-Karte (`taptoni`) |
 
 ## 2026-12-07
 

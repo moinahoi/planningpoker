@@ -361,6 +361,24 @@
   animation: avatar-frost-pulse 2.6s ease-in-out infinite;
 }
 
+@keyframes avatar-nfc-pulse {
+  0%,
+  100% {
+    transform: scale(0.92);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.16);
+    opacity: 1;
+  }
+}
+
+.avatar-nfc-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: avatar-nfc-pulse 1.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .avatar-breathe,
   .avatar-celebrate,
@@ -373,6 +391,7 @@
   .avatar-bill-wag,
   .avatar-tongue-flutter,
   .avatar-frost-pulse,
+  .avatar-nfc-pulse,
   .animate-ticket-stamp,
   .animate-tunnel-score {
     animation: none;

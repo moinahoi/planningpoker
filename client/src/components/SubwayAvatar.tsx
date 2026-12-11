@@ -104,6 +104,7 @@ const SubwayAvatar = ({
       {id === 'parkandride' && <ParkAndRideArt uid={uid} animated={animated && !isBadge} />}
       {id === 'frozen' && <FrozenArt uid={uid} animated={animated && !isBadge} />}
       {id === 'escooter' && <EscooterArt uid={uid} animated={animated && !isBadge} />}
+      {id === 'taptoni' && <TapToniArt uid={uid} animated={animated && !isBadge} />}
     </svg>
   )
 }
@@ -1750,6 +1751,172 @@ function EscooterArt({ uid, animated }: { uid: string; animated: boolean }) {
         <text x="110" y="92" textAnchor="middle" fontSize="6" fontWeight="900" fill="#38bdf8" fontFamily="monospace">
           20 KM/H · HH
         </text>
+      </g>
+    </g>
+  )
+}
+
+/* -------------------------------------------------------------------------- */
+/* 9. TAP TONI — Kontaktloser Check-In/Be-Out-Tap-Fan                         */
+/* -------------------------------------------------------------------------- */
+function TapToniArt({ uid, animated }: { uid: string; animated: boolean }) {
+  return (
+    <g>
+      <defs>
+        <linearGradient id={`${uid}-tt-jacket`} x1="0.1" y1="0" x2="0.95" y2="1">
+          <stop offset="0%" stopColor="#14b8a6" />
+          <stop offset="50%" stopColor="#0f766e" />
+          <stop offset="100%" stopColor="#134e4a" />
+        </linearGradient>
+        <linearGradient id={`${uid}-tt-skin`} x1="0.2" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stopColor="#e8b896" />
+          <stop offset="56%" stopColor="#c9916d" />
+          <stop offset="100%" stopColor="#8b5a3c" />
+        </linearGradient>
+        <linearGradient id={`${uid}-tt-hair`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#334155" />
+          <stop offset="55%" stopColor="#1e293b" />
+          <stop offset="100%" stopColor="#090d14" />
+        </linearGradient>
+      </defs>
+
+      {/* Tapered commuter joggers & sleek teal-white sneakers */}
+      <g>
+        <path d="M80 183 L74 232 L101 232 L106 186 Z" fill="#1e293b" stroke="#05070b" strokeWidth="2.6" />
+        <path d="M114 186 L119 232 L146 232 L140 183 Z" fill="#0f172a" stroke="#05070b" strokeWidth="2.6" />
+        <rect x="74" y="226" width="27" height="6" rx="2" fill="#0f766e" stroke="#05070b" strokeWidth="1.2" />
+        <rect x="119" y="226" width="27" height="6" rx="2" fill="#115e59" stroke="#05070b" strokeWidth="1.2" />
+        {/* Sneakers */}
+        <path d="M56 238 C58 230 72 227 102 230 L103 247 L53 247 Z" fill="#0f172a" stroke="#05070b" strokeWidth="2.5" />
+        <path d="M53 243 L103 243 L102 248 L54 248 Z" fill="#2dd4bf" />
+        <path d="M164 238 C162 230 148 227 118 230 L117 247 L167 247 Z" fill="#090d14" stroke="#05070b" strokeWidth="2.5" />
+        <path d="M117 243 L167 243 L166 248 L118 248 Z" fill="#14b8a6" />
+      </g>
+
+      {/* Left arm flashing a contactless bank/transit card */}
+      <g>
+        <path d="M67 114 C40 120 28 134 32 152" fill="none" stroke="#05070b" strokeWidth="18" strokeLinecap="round" />
+        <path d="M67 114 C40 120 28 134 32 152" fill="none" stroke="#0f766e" strokeWidth="12" strokeLinecap="round" />
+        <circle cx="33" cy="153" r="8" fill={`url(#${uid}-tt-skin)`} stroke="#05070b" strokeWidth="2.1" />
+        {/* Contactless NFC transit card */}
+        <g transform="translate(8 124) rotate(-14)">
+          <rect width="36" height="23" rx="3.5" fill="#0f172a" stroke="#2dd4bf" strokeWidth="1.8" />
+          <rect x="4" y="6" width="8" height="6" rx="1.2" fill="#fbbf24" />
+          <path d="M24 9 Q28 12 24 15 M27 7 Q33 12 27 17" fill="none" stroke="#2dd4bf" strokeWidth="1.6" strokeLinecap="round" />
+          <text x="5" y="19.5" fontSize="4.8" fontWeight="900" fill="#99f6e4" fontFamily="monospace">
+            TAP·GO
+          </text>
+        </g>
+      </g>
+
+      {/* Main Modern Techwear Zip-Jacket with Glowing Contactless Chest Emblem */}
+      <g>
+        <path
+          d="M66 103 C84 95 136 95 154 103 L158 186 C136 195 84 195 62 186 Z"
+          fill={`url(#${uid}-tt-jacket)`}
+          stroke="#05070b"
+          strokeWidth="3"
+        />
+        {/* Dark navy chest colorblock panel */}
+        <path d="M74 108 L146 108 L142 156 L78 156 Z" fill="#0f172a" stroke="#05070b" strokeWidth="2" />
+        {/* Warm key highlight & cyan rim */}
+        <path d="M70 106 C81 100 94 99 104 99" fill="none" stroke="#fde68a" strokeWidth="2.4" opacity="0.55" strokeLinecap="round" />
+        <path d="M153 108 L156 180" fill="none" stroke="#5eead4" strokeWidth="2.6" opacity="0.68" strokeLinecap="round" />
+        {/* Glowing giant NFC wave symbol on chest */}
+        <g transform="translate(110 132)" filter={`url(#${uid}-glow)`}>
+          <circle cx="-11" cy="0" r="3" fill="#2dd4bf" />
+          <path d="M-4 -6 Q2 0 -4 6" fill="none" stroke="#2dd4bf" strokeWidth="2.6" strokeLinecap="round" />
+          <path d="M2 -11 Q11 0 2 11" fill="none" stroke="#5eead4" strokeWidth="2.6" strokeLinecap="round" />
+          <path d="M8 -16 Q20 0 8 16" fill="none" stroke="#99f6e4" strokeWidth="2.6" strokeLinecap="round" />
+        </g>
+        {/* Hoodie collar & ribbed waist */}
+        <path d="M86 98 Q110 112 134 98 L129 109 Q110 118 91 109 Z" fill="#0f172a" stroke="#05070b" strokeWidth="2" />
+        <path d="M63 177 Q110 186 157 177 L156 187 Q110 196 64 187 Z" fill="#0f172a" stroke="#05070b" strokeWidth="2" />
+      </g>
+
+      {/* Right arm tapping glowing smartphone against Check-In NFC Reader Pad! */}
+      <g>
+        <path d="M152 114 C172 116 178 106 176 92" fill="none" stroke="#05070b" strokeWidth="18" strokeLinecap="round" />
+        <path d="M152 114 C172 116 178 106 176 92" fill="none" stroke="#14b8a6" strokeWidth="12" strokeLinecap="round" />
+        {/* Glowing smartwatch band on wrist */}
+        <rect x="167" y="96" width="14" height="7" rx="2" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.5" transform="rotate(-12 174 99)" />
+
+        {/* Pulsing concentric NFC tap rings right at the check-in contact point! */}
+        <g transform="translate(182 70)" className={animated ? 'avatar-nfc-pulse' : ''}>
+          <circle cx="0" cy="0" r="24" fill="none" stroke="#2dd4bf" strokeWidth="2.2" strokeDasharray="7 5" opacity="0.85" />
+          <circle cx="0" cy="0" r="15" fill="none" stroke="#5eead4" strokeWidth="2.5" opacity="0.9" />
+          <circle cx="0" cy="0" r="7" fill="#99f6e4" opacity="0.55" filter={`url(#${uid}-glow)`} />
+        </g>
+
+        {/* Sleek vertical Check-In Smartphone showing emerald "✓ IN" confirmation */}
+        <g transform="translate(161 54) rotate(12)">
+          <rect width="26" height="44" rx="5" fill="#0f172a" stroke="#cbd5e1" strokeWidth="2" />
+          <rect x="3" y="5" width="20" height="33" rx="2.5" fill="#042f2e" />
+          <circle cx="13" cy="18" r="7.5" fill="#10b981" filter={`url(#${uid}-glow)`} />
+          <path d="M9.5 18 L12 20.8 L16.8 15" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          <text x="13" y="33.5" textAnchor="middle" fontSize="5.4" fontWeight="900" fill="#5eead4" fontFamily="monospace">
+            CHECK-IN
+          </text>
+        </g>
+        {/* Hand holding phone */}
+        <circle cx="172" cy="92" r="8" fill={`url(#${uid}-tt-skin)`} stroke="#05070b" strokeWidth="2.1" />
+        {/* Floating crisp *BIEP!* tap tag */}
+        <g transform="translate(154 27) rotate(8)">
+          <rect width="34" height="14" rx="3.5" fill="#2dd4bf" stroke="#042f2e" strokeWidth="1.6" />
+          <text x="17" y="10" textAnchor="middle" fontSize="7.5" fontWeight="900" fill="#042f2e" fontFamily="monospace">
+            *TAP!*
+          </text>
+        </g>
+      </g>
+
+      {/* Head: upbeat modern commuter with wireless earbuds & bright grin */}
+      <g>
+        <rect x="98" y="88" width="24" height="15" rx="4" fill="#b7805e" stroke="#05070b" strokeWidth="2" />
+        {/* Ears + crisp white wireless earbuds */}
+        <ellipse cx="77" cy="68" rx="5.5" ry="7.5" fill="#c9916d" stroke="#05070b" strokeWidth="2" />
+        <ellipse cx="143" cy="68" rx="5.5" ry="7.5" fill="#b07a58" stroke="#05070b" strokeWidth="2" />
+        <path d="M75 69 L75 78 M145 69 L145 78" stroke="#f8fafc" strokeWidth="3.2" strokeLinecap="round" />
+        <circle cx="76" cy="69" r="2.6" fill="#2dd4bf" stroke="#0f172a" strokeWidth="1" />
+        <circle cx="144" cy="69" r="2.6" fill="#2dd4bf" stroke="#0f172a" strokeWidth="1" />
+
+        {/* Face */}
+        <path
+          d="M79 52 C79 30 141 30 141 52 L139 79 C136 94 123 100 110 100 C97 100 84 94 81 79 Z"
+          fill={`url(#${uid}-tt-skin)`}
+          stroke="#05070b"
+          strokeWidth="2.8"
+        />
+
+        {/* Trendy voluminous swept dark hair */}
+        <path
+          d="M76 58 C72 34 86 20 110 19 C134 19 148 33 144 58 C140 46 132 39 121 40 C110 42 96 47 84 44 C80 48 78 53 76 58 Z"
+          fill={`url(#${uid}-tt-hair)`}
+          stroke="#05070b"
+          strokeWidth="2.6"
+          strokeLinejoin="round"
+        />
+        <path d="M90 27 Q110 22 130 29" fill="none" stroke="#2dd4bf" strokeWidth="2" opacity="0.55" strokeLinecap="round" />
+
+        {/* Sparkling upbeat eyes */}
+        <g className={animated ? 'avatar-blink' : ''} style={{ transformOrigin: '110px 66px' }}>
+          <ellipse cx="95" cy="66" rx="5.5" ry="6" fill="#0f172a" />
+          <ellipse cx="125" cy="66" rx="5.5" ry="6" fill="#0f172a" />
+          <circle cx="93.5" cy="64" r="2.2" fill="#ffffff" />
+          <circle cx="123.5" cy="64" r="2.2" fill="#ffffff" />
+          <circle cx="97" cy="68" r="1" fill="#2dd4bf" />
+          <circle cx="127" cy="68" r="1" fill="#2dd4bf" />
+        </g>
+
+        {/* Upbeat brows & cheeks */}
+        <path d="M86 55 Q95 50 103 55" fill="none" stroke="#1e293b" strokeWidth="2.6" strokeLinecap="round" />
+        <path d="M117 55 Q125 50 134 55" fill="none" stroke="#1e293b" strokeWidth="2.6" strokeLinecap="round" />
+        <ellipse cx="87" cy="77" rx="6" ry="3.8" fill="#fb7185" opacity="0.45" />
+        <ellipse cx="133" cy="77" rx="6" ry="3.8" fill="#fb7185" opacity="0.45" />
+
+        {/* Nose & huge friendly confident grin */}
+        <path d="M108 69 Q110 75 113 73" fill="none" stroke="#8b5a3c" strokeWidth="2" strokeLinecap="round" />
+        <path d="M95 82 Q110 96 125 82 Z" fill="#7f1d1d" stroke="#05070b" strokeWidth="2.1" strokeLinejoin="round" />
+        <path d="M97 82.5 L123 82.5 L121 87 L99 87 Z" fill="#ffffff" />
       </g>
     </g>
   )
