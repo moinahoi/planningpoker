@@ -29,6 +29,7 @@ Fortlaufende Übersicht aller Features und Änderungen über Sessions hinweg.
 | Station Feldstraße DOM- & FCSP-Gimmicks | Grafik / `subwayTextures`, `hamburgTransit` | Erledigt | Hamburger-DOM-Leuchtkästen (Riesenrad & Wilde Maus), FCSP/Millerntor-Tags, Totenkopf-Stencils & braun-weiß-rote Akzente |
 | Station Landungsbrücken vorbeifliegende Möwe | Animation / `SubwayScene` | Erledigt | Gelegentlich vorbeigleitende Elbmöwe mit animiertem Flügelschlag (und manchmal geklautem Ticket) vor den Fenstern & Türen |
 | `parallax`-Query-Parameter entfernen & Doku aktualisieren | UI / `parallax`, `README.md` | Erledigt | URL-Parameter-Parsing entfernt (Steuerung erfolgt über das Zahnrad-Einstellungsmenü), `README.md` auf aktuellen Stand gebracht |
+| Release `v2.2.0` | Release | Erledigt | Version auf `2.2.0` in Root, Server und Client gebumpt, getaggt (`v2.2.0`) und gepusht |
 
 ## 2026-12-07
 
