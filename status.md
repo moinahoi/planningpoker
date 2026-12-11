@@ -14,6 +14,7 @@ Fortlaufende Übersicht aller Features und Änderungen über Sessions hinweg.
 | Avatar „Flitz-Fiete“ (verbotener E-Scooter) | Avatare / `SubwayAvatar`, Server | Erledigt | Rebellischer Lime-E-Scooter mit `LI-ION`-Akku & `VERBOTEN!`-Schild (`escooter`) |
 | Avatar „Tap Toni“ | Avatare / `SubwayAvatar`, Server | Erledigt | Kontaktloser Check-In-Tapper mit NFC-Wellen, Smartphone & `TAP·GO`-Karte (`taptoni`) |
 | Avatar „Schleich-Sören“ (Fahren ohne Fahrschein) | Avatare / `SubwayAvatar`, Server | Erledigt | Nervöser Schwarzfahrer mit hochgeschlagenem Kragen, leerer Tasche & 1 %-Handy (`schwarzfahrer`) |
+| Avatar „SAM Signiermaschine“ | Avatare / `SubwayAvatar`, Server | Erledigt | 19"-Rechenzentrum-HSM mit OLED-Visor, SAM-Chip, Schlüsselschalter & Krypto-Siegel (`sam`) |
 
 ## 2026-12-07
 

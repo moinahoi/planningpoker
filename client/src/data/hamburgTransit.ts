@@ -9,6 +9,7 @@ export type AvatarId =
   | 'escooter'
   | 'taptoni'
   | 'schwarzfahrer'
+  | 'sam'
 
 export interface AvatarDefinition {
   id: AvatarId
@@ -102,6 +103,14 @@ export const AVATARS: readonly AvatarDefinition[] = [
     tagline: '„Ich schwör, mein Handy-Akku ging gerade bei 1 % aus…“',
     accent: '#a855f7',
     badgeClass: 'bg-purple-500/20 text-purple-300 border-purple-400/40',
+  },
+  {
+    id: 'sam',
+    name: 'SAM Signiermaschine',
+    role: 'Rechenzentrum-HSM',
+    tagline: '„2048-Bit-Signatur in 0,4 ms — ohne mein Siegel fährt hier nichts.“',
+    accent: '#10b981',
+    badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
   },
 ] as const
 

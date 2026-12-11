@@ -106,6 +106,7 @@ const SubwayAvatar = ({
       {id === 'escooter' && <EscooterArt uid={uid} animated={animated && !isBadge} />}
       {id === 'taptoni' && <TapToniArt uid={uid} animated={animated && !isBadge} />}
       {id === 'schwarzfahrer' && <SchwarzfahrerArt uid={uid} animated={animated && !isBadge} />}
+      {id === 'sam' && <SamArt uid={uid} animated={animated && !isBadge} />}
     </svg>
   )
 }
@@ -2071,6 +2072,189 @@ function SchwarzfahrerArt({ uid, animated }: { uid: string; animated: boolean })
           strokeLinejoin="round"
         />
         <path d="M72 88 L85 110 M148 88 L135 110" stroke="#a855f7" strokeWidth="1.8" opacity="0.6" strokeLinecap="round" />
+      </g>
+    </g>
+  )
+}
+
+/* -------------------------------------------------------------------------- */
+/* 11. SAM SIGNIERMASCHINE — Rechenzentrum-HSM für Ticket-Signaturen          */
+/* -------------------------------------------------------------------------- */
+function SamArt({ uid, animated }: { uid: string; animated: boolean }) {
+  return (
+    <g>
+      <defs>
+        <linearGradient id={`${uid}-sam-steel`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#334155" />
+          <stop offset="48%" stopColor="#1e293b" />
+          <stop offset="100%" stopColor="#090d14" />
+        </linearGradient>
+        <linearGradient id={`${uid}-sam-bezel`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#064e3b" />
+          <stop offset="45%" stopColor="#022c22" />
+          <stop offset="100%" stopColor="#020617" />
+        </linearGradient>
+        <linearGradient id={`${uid}-sam-gold`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#fef08a" />
+          <stop offset="50%" stopColor="#f59e0b" />
+          <stop offset="100%" stopColor="#b45309" />
+        </linearGradient>
+      </defs>
+
+      {/* Sprouting Data-Center Fiber-Optic Patch Cables (Yellow OS2 & Aqua OM4) */}
+      <g fill="none" strokeLinecap="round">
+        <path d="M84 42 C78 24 64 20 56 29" stroke="#facc15" strokeWidth="4.2" />
+        <path d="M98 42 C96 22 108 16 118 24" stroke="#22d3ee" strokeWidth="4.2" />
+        <path d="M126 42 C134 24 148 22 154 31" stroke="#10b981" strokeWidth="3.8" />
+        <circle cx="56" cy="29" r="3" fill="#0f172a" stroke="#facc15" strokeWidth="1.5" />
+        <circle cx="118" cy="24" r="3" fill="#0f172a" stroke="#22d3ee" strokeWidth="1.5" />
+        <circle cx="154" cy="31" r="3" fill="#0f172a" stroke="#10b981" strokeWidth="1.5" />
+      </g>
+
+      {/* Heavy Braided Server-Rack Legs & ESD Grounded Steel Boots */}
+      <g>
+        <rect x="74" y="197" width="22" height="33" rx="3" fill="#1e293b" stroke="#05070b" strokeWidth="2.6" />
+        <path d="M75 205 L95 205 M75 213 L95 213 M75 221 L95 221" stroke="#10b981" strokeWidth="1.8" opacity="0.65" />
+        <rect x="120" y="197" width="22" height="33" rx="3" fill="#0f172a" stroke="#05070b" strokeWidth="2.6" />
+        <path d="M121 205 L141 205 M121 213 L141 213 M121 221 L141 221" stroke="#10b981" strokeWidth="1.8" opacity="0.65" />
+        {/* Grounded steel feet */}
+        <path d="M56 236 C58 228 72 226 98 228 L100 247 L53 247 Z" fill="#1e293b" stroke="#05070b" strokeWidth="2.6" />
+        <rect x="53" y="242" width="47" height="5.5" fill="#10b981" stroke="#05070b" strokeWidth="1.4" />
+        <path d="M160 236 C158 228 144 226 118 228 L116 247 L163 247 Z" fill="#0f172a" stroke="#05070b" strokeWidth="2.6" />
+        <rect x="116" y="242" width="47" height="5.5" fill="#059669" stroke="#05070b" strokeWidth="1.4" />
+      </g>
+
+      {/* Left Robotic Cable-Arm holding a fresh Hamburg ticket ready for signing */}
+      <g>
+        <path d="M52 132 C29 130 22 114 28 96" fill="none" stroke="#05070b" strokeWidth="13" strokeLinecap="round" />
+        <path d="M52 132 C29 130 22 114 28 96" fill="none" stroke="#475569" strokeWidth="8" strokeDasharray="4 3" strokeLinecap="round" />
+        {/* Freshly signed ticket with glowing emerald seal */}
+        <g transform="translate(6 66) rotate(-14)">
+          <rect width="36" height="24" rx="2.5" fill="#fef3c7" stroke="#0f172a" strokeWidth="1.8" />
+          <rect width="36" height="5.5" rx="1" fill="#059669" />
+          <line x1="4" y1="12" x2="18" y2="12" stroke="#334155" strokeWidth="1.8" />
+          <line x1="4" y1="17" x2="15" y2="17" stroke="#64748b" strokeWidth="1.4" />
+          {/* Glowing emerald crypto signature stamp */}
+          <circle cx="27" cy="15" r="6.5" fill="#10b981" stroke="#022c22" strokeWidth="1.4" filter={`url(#${uid}-glow)`} />
+          <path d="M24.2 15 L26.2 17.2 L30 13" fill="none" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+        <circle cx="28" cy="95" r="6" fill="#64748b" stroke="#05070b" strokeWidth="1.8" />
+      </g>
+
+      {/* Right Robotic Arm wielding a glowing cryptographic key/seal stamper */}
+      <g className={animated ? 'avatar-bill-wag' : ''} style={{ transformOrigin: '164px 132px' }}>
+        <path d="M164 132 C188 128 194 112 186 92" fill="none" stroke="#05070b" strokeWidth="13" strokeLinecap="round" />
+        <path d="M164 132 C188 128 194 112 186 92" fill="none" stroke="#475569" strokeWidth="8" strokeDasharray="4 3" strokeLinecap="round" />
+        {/* Cryptographic Golden HSM Key / Stamp */}
+        <g transform="translate(178 66) rotate(14)">
+          <circle cx="8" cy="10" r="8.5" fill={`url(#${uid}-sam-gold)`} stroke="#05070b" strokeWidth="2" />
+          <circle cx="8" cy="10" r="3" fill="#022c22" />
+          <rect x="5.5" y="18" width="5" height="17" rx="1.5" fill={`url(#${uid}-sam-gold)`} stroke="#05070b" strokeWidth="1.8" />
+          <path d="M10.5 26 L16 26 M10.5 31 L15 31" stroke="#f59e0b" strokeWidth="2.8" strokeLinecap="round" />
+        </g>
+        <circle cx="186" cy="95" r="6" fill="#64748b" stroke="#05070b" strokeWidth="1.8" />
+      </g>
+
+      {/* 3D Rackmount HSM Server Chassis Side Depth */}
+      <path d="M158 42 L172 49 L172 196 L158 200 Z" fill="#050912" stroke="#03050a" strokeWidth="2.5" strokeLinejoin="round" />
+      <line x1="170" y1="52" x2="170" y2="193" stroke="#10b981" strokeWidth="2.4" opacity="0.65" />
+
+      {/* 19-inch Rackmount Side Mounting Ears with Screw Holes */}
+      <g fill="#475569" stroke="#05070b" strokeWidth="2">
+        <rect x="44" y="44" width="10" height="152" rx="2.5" />
+        <rect x="156" y="44" width="10" height="152" rx="2.5" />
+        <circle cx="49" cy="56" r="2.2" fill="#090d14" stroke="none" />
+        <circle cx="49" cy="184" r="2.2" fill="#090d14" stroke="none" />
+        <circle cx="161" cy="56" r="2.2" fill="#090d14" stroke="none" />
+        <circle cx="161" cy="184" r="2.2" fill="#090d14" stroke="none" />
+      </g>
+
+      {/* Main Armored HSM Appliance Chassis */}
+      <rect x="52" y="40" width="106" height="160" rx="8" fill={`url(#${uid}-sam-steel)`} stroke="#05070b" strokeWidth="3.2" />
+      {/* Top Emerald Header Band */}
+      <path d="M52 48 C52 43 56 40 61 40 L149 40 C154 40 158 43 158 48 L158 63 L52 63 Z" fill="#065f46" stroke="#05070b" strokeWidth="2.2" />
+      <text x="105" y="55" textAnchor="middle" fontSize="8.8" fontWeight="900" fill="#a7f3d0" letterSpacing="1" fontFamily="monospace">
+        SAM · HSM-9000
+      </text>
+
+      {/* Recessed Glowing Emerald OLED Matrix Face */}
+      <g>
+        <rect x="61" y="69" width="88" height="56" rx="6" fill="#0f172a" stroke="#020617" strokeWidth="2.4" />
+        <rect x="65" y="73" width="80" height="48" rx="4" fill={`url(#${uid}-sam-bezel)`} />
+        {/* Crisp Matrix Grid Scanlines */}
+        <g stroke="#10b981" strokeWidth="0.6" opacity="0.16">
+          <line x1="67" y1="80" x2="143" y2="80" />
+          <line x1="67" y1="88" x2="143" y2="88" />
+          <line x1="67" y1="96" x2="143" y2="96" />
+          <line x1="67" y1="104" x2="143" y2="104" />
+          <line x1="67" y1="112" x2="143" y2="112" />
+        </g>
+
+        {/* Focused Confident Cryptographic Visor Eyes */}
+        <g className={animated ? 'avatar-blink' : ''} style={{ transformOrigin: '105px 91px' }} filter={`url(#${uid}-glow)`}>
+          <rect x="77" y="85" width="21" height="11" rx="3" fill="#10b981" />
+          <rect x="112" y="85" width="21" height="11" rx="3" fill="#10b981" />
+          <rect x="85" y="88" width="5" height="5" rx="1" fill="#ecfdf5" />
+          <rect x="120" y="88" width="5" height="5" rx="1" fill="#ecfdf5" />
+        </g>
+
+        {/* Glowing Digital Signature Waveform Smile */}
+        <path
+          d="M80 107 L88 107 L93 103 L99 111 L106 105 L112 110 L118 106 L130 106"
+          fill="none"
+          stroke="#34d399"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          filter={`url(#${uid}-glow)`}
+        />
+        <text x="105" y="118.5" textAnchor="middle" fontSize="5" fontWeight="800" fill="#6ee7b7" fontFamily="monospace">
+          SHA-256 · SIGNED ✓
+        </text>
+      </g>
+
+      {/* Middle Hardware Row: Physical Brass HSM Keylock + SAM Smartcard Chip + Blinking Status LEDs */}
+      <g>
+        {/* Brass Tamper-Proof Security Keylock */}
+        <circle cx="74" cy="143" r="10" fill={`url(#${uid}-sam-gold)`} stroke="#05070b" strokeWidth="2" />
+        <circle cx="74" cy="143" r="6" fill="#0f172a" />
+        <rect x="72.5" y="139" width="3" height="8" rx="1" fill="#fde047" />
+
+        {/* Gold-Contact SAM Smartcard Module Slot */}
+        <rect x="91" y="134" width="30" height="18" rx="2.5" fill="#0f172a" stroke="#64748b" strokeWidth="1.5" />
+        <rect x="96" y="137.5" width="14" height="11" rx="1.8" fill={`url(#${uid}-sam-gold)`} stroke="#78350f" strokeWidth="1" />
+        <path d="M101 137.5 L101 148.5 M105 137.5 L105 148.5 M96 143 L110 143" stroke="#78350f" strokeWidth="0.9" />
+        <text x="115.5" y="145" textAnchor="middle" fontSize="4.6" fontWeight="900" fill="#a7f3d0" fontFamily="monospace">
+          SAM
+        </text>
+
+        {/* Pulsing Rack Status LEDs */}
+        <g className={animated ? 'avatar-led-pulse' : ''} filter={`url(#${uid}-glow)`}>
+          <circle cx="132" cy="138" r="2.6" fill="#10b981" />
+          <circle cx="141" cy="138" r="2.6" fill="#22d3ee" />
+          <circle cx="132" cy="147" r="2.6" fill="#10b981" />
+          <circle cx="141" cy="147" r="2.6" fill="#facc15" />
+        </g>
+      </g>
+
+      {/* Lower Cooling Vents & Holographic "FIPS TAMPER SEAL" Badge */}
+      <g>
+        <rect x="62" y="160" width="86" height="30" rx="4" fill="#090d14" stroke="#334155" strokeWidth="1.6" />
+        <g stroke="#1e293b" strokeWidth="3" strokeLinecap="round">
+          <line x1="68" y1="167" x2="108" y2="167" />
+          <line x1="68" y1="175" x2="108" y2="175" />
+          <line x1="68" y1="183" x2="108" y2="183" />
+        </g>
+        {/* Holographic Tamper Seal */}
+        <g transform="translate(113 164) rotate(-6)">
+          <rect width="31" height="20" rx="2.5" fill="#047857" stroke="#6ee7b7" strokeWidth="1.4" />
+          <text x="15.5" y="9" textAnchor="middle" fontSize="4.6" fontWeight="900" fill="#ecfdf5" fontFamily="monospace">
+            TAMPER
+          </text>
+          <text x="15.5" y="16" textAnchor="middle" fontSize="5.2" fontWeight="900" fill="#fde047" fontFamily="monospace">
+            SEAL ✓
+          </text>
+        </g>
       </g>
     </g>
   )
