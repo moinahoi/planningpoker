@@ -24,6 +24,7 @@ Fortlaufende Übersicht aller Features und Änderungen über Sessions hinweg.
 | Backend-Überlastungsschutz für 2-vCPU/2-GB-VPS | Server / `protection.js`, `index.js` | Erledigt | Max. 200 parallele Spiele, Socket- & IP-Limits, REST- & Emoji-Rate-Limits, 2-Min-Leer-TTL & 30-Min-Idle-TTL, 4-KB-WS-Buffer, `perMessageDeflate: false` |
 | `README.md` aufräumen & aktualisieren | Doku / `README.md` | Erledigt | Verschlankt, Deployment/Coolify/Project-Structure/CI-Badge entfernt, Features (12 Avatare, Metriken, Settings) & `?parallax`-Query-Parameter dokumentiert |
 | Start-Screen Hintergrund verschwommen & dunkler | UI / `SubwayScene` | Erledigt | `ambientOnly`-Modus erhält weichen 6px-Blur (`scale-[1.03]`), geringere Helligkeit und stärkeres Abdunkeln |
+| Station HafenCity Univ. Architektur-Redesign | Grafik / `subwayTextures` | Erledigt | Cleanere Metall-Kassettenwände ohne Graffiti, HCU-Architektur-/Kunst-Ausstellungsposter und 6 große bunte Decken-Lampenkuben |
 
 ## 2026-12-07
 

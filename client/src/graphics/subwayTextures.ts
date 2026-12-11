@@ -450,6 +450,225 @@ let tunnelCache: BakedTunnel | null = null
 let wagonCache: HTMLCanvasElement | null = null
 let doorsCache: BakedDoors | null = null
 
+function drawHafenCityLightCube(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  topY: number,
+  w: number,
+  h: number,
+  colorLight: string,
+  colorMid: string,
+  colorDeep: string,
+  wallBot: number,
+): void {
+  const depth = 16
+  const x = cx - w / 2
+  const y = topY
+
+  ctx.save()
+  // Huge soft colorful architectural wall-wash glow & floor reflection
+  ctx.globalCompositeOperation = 'lighter'
+  const wallGlow = ctx.createRadialGradient(cx, y + h * 0.7, 12, cx, y + h + 130, 290)
+  wallGlow.addColorStop(0, colorLight)
+  wallGlow.addColorStop(0.32, colorMid)
+  wallGlow.addColorStop(1, 'rgba(0,0,0,0)')
+  ctx.globalAlpha = 0.34
+  ctx.fillStyle = wallGlow
+  ctx.fillRect(cx - 310, y - 40, 620, wallBot - y + 120)
+
+  const floorRefl = ctx.createRadialGradient(cx, wallBot + 40, 8, cx, wallBot + 40, 145)
+  floorRefl.addColorStop(0, colorLight)
+  floorRefl.addColorStop(0.45, colorMid)
+  floorRefl.addColorStop(1, 'rgba(0,0,0,0)')
+  ctx.globalAlpha = 0.32
+  ctx.fillStyle = floorRefl
+  ctx.fillRect(cx - 160, wallBot, 320, 100)
+  ctx.restore()
+
+  ctx.save()
+  // Taut architectural steel suspension cables from ceiling
+  ctx.strokeStyle = '#94a3b8'
+  ctx.lineWidth = 2.2
+  ctx.beginPath()
+  ctx.moveTo(x + 14, 0)
+  ctx.lineTo(x + 14, y)
+  ctx.moveTo(x + w - 14, 0)
+  ctx.lineTo(x + w - 14, y)
+  ctx.stroke()
+
+  // Drop shadow behind cube
+  ctx.fillStyle = 'rgba(0,0,0,0.48)'
+  ctx.fillRect(x + 8, y + 8, w + depth * 0.6, h + depth * 0.55)
+
+  // Right 3D angled side face of cube
+  ctx.beginPath()
+  ctx.moveTo(x + w, y)
+  ctx.lineTo(x + w + depth, y - depth * 0.45)
+  ctx.lineTo(x + w + depth, y + h - depth * 0.45)
+  ctx.lineTo(x + w, y + h)
+  ctx.closePath()
+  ctx.fillStyle = colorDeep
+  ctx.fill()
+
+  // Glowing underside face of cube (bright frosted diffuser!)
+  ctx.beginPath()
+  ctx.moveTo(x, y + h)
+  ctx.lineTo(x + w, y + h)
+  ctx.lineTo(x + w + depth, y + h - depth * 0.45)
+  ctx.lineTo(x + depth, y + h - depth * 0.45)
+  ctx.closePath()
+  ctx.fillStyle = colorLight
+  ctx.fill()
+
+  // Translucent front frosted-glass light panel
+  const faceGrad = ctx.createLinearGradient(x, y, x, y + h)
+  faceGrad.addColorStop(0, colorMid)
+  faceGrad.addColorStop(0.55, colorLight)
+  faceGrad.addColorStop(1, '#ffffff')
+  ctx.fillStyle = faceGrad
+  ctx.fillRect(x, y, w, h)
+
+  // Architectural inner glass grid mullions (inspired by real U4 HafenCity shipping-container cubes!)
+  ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)'
+  ctx.lineWidth = 2
+  ctx.strokeRect(x, y, w, h)
+  ctx.beginPath()
+  ctx.moveTo(x + w / 2, y)
+  ctx.lineTo(x + w / 2, y + h)
+  ctx.moveTo(x, y + h * 0.52)
+  ctx.lineTo(x + w, y + h * 0.52)
+  ctx.stroke()
+
+  // Crisp luminous white edge gleam
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)'
+  ctx.lineWidth = 1.6
+  ctx.strokeRect(x + 2, y + 2, w - 4, h - 4)
+  ctx.restore()
+}
+
+function drawHafenCityExhibitionPoster(
+  ctx: CanvasRenderingContext2D,
+  ax: number,
+  ay: number,
+  aw: number,
+  ah: number,
+  variant: 'bauhaus' | 'wireframe',
+): void {
+  ctx.save()
+  // Sleek anodized museum-grade frame
+  ctx.fillStyle = 'rgba(0,0,0,0.48)'
+  ctx.fillRect(ax + 5, ay + 7, aw, ah)
+  ctx.fillStyle = '#0f172a'
+  ctx.fillRect(ax, ay, aw, ah)
+  ctx.strokeStyle = '#64748b'
+  ctx.lineWidth = 1.6
+  ctx.strokeRect(ax + 1, ay + 1, aw - 2, ah - 2)
+
+  // Clean off-white gallery mat paper
+  ctx.fillStyle = '#f8fafc'
+  ctx.fillRect(ax + 7, ay + 7, aw - 14, ah - 14)
+
+  if (variant === 'bauhaus') {
+    // Minimalist Bauhaus architecture & art school geometric study
+    ctx.fillStyle = '#0f172a'
+    ctx.fillRect(ax + 12, ay + 12, aw - 24, 18)
+    ctx.fillStyle = '#f8fafc'
+    ctx.font = '800 9.5px "DIN Alternate", system-ui, sans-serif'
+    ctx.textAlign = 'left'
+    ctx.textBaseline = 'middle'
+    ctx.fillText('HCU · BAUKUNST & RAUM', ax + 17, ay + 21)
+
+    // Geometric composition: crimson square, amber circle, cyan triangle, drafting lines
+    ctx.fillStyle = '#0284c7'
+    ctx.fillRect(ax + 16, ay + 38, 34, 34)
+    ctx.fillStyle = '#f59e0b'
+    ctx.beginPath()
+    ctx.arc(ax + 64, ay + 55, 16, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = '#e11d48'
+    ctx.beginPath()
+    ctx.moveTo(ax + 90, ay + 72)
+    ctx.lineTo(ax + 114, ay + 38)
+    ctx.lineTo(ax + 130, ay + 72)
+    ctx.closePath()
+    ctx.fill()
+
+    // Fine architectural dimension hairline
+    ctx.strokeStyle = '#334155'
+    ctx.lineWidth = 1
+    ctx.beginPath()
+    ctx.moveTo(ax + 14, ay + 78)
+    ctx.lineTo(ax + aw - 14, ay + 78)
+    ctx.stroke()
+    ctx.fillStyle = '#334155'
+    ctx.font = '700 8px ui-monospace, monospace'
+    ctx.fillText('ATELIER · LICHT · STRUKTUR', ax + 16, ay + 86)
+  } else {
+    // Isometric architectural wireframe cube blueprint poster
+    ctx.fillStyle = '#0b1d33'
+    ctx.fillRect(ax + 10, ay + 10, aw - 20, ah - 20)
+    // Subtle blueprint grid
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)'
+    ctx.lineWidth = 0.8
+    for (let gx = ax + 18; gx < ax + aw - 12; gx += 12) {
+      ctx.beginPath()
+      ctx.moveTo(gx, ay + 12)
+      ctx.lineTo(gx, ay + ah - 12)
+      ctx.stroke()
+    }
+    for (let gy = ay + 18; gy < ay + ah - 12; gy += 12) {
+      ctx.beginPath()
+      ctx.moveTo(ax + 12, gy)
+      ctx.lineTo(ax + aw - 12, gy)
+      ctx.stroke()
+    }
+    // Isometric glowing cube wireframe
+    const icx = ax + 46
+    const icy = ay + 50
+    const r = 21
+    ctx.strokeStyle = '#38bdf8'
+    ctx.lineWidth = 1.8
+    ctx.beginPath()
+    ctx.moveTo(icx, icy - r)
+    ctx.lineTo(icx + r * 0.86, icy - r * 0.5)
+    ctx.lineTo(icx + r * 0.86, icy + r * 0.5)
+    ctx.lineTo(icx, icy + r)
+    ctx.lineTo(icx - r * 0.86, icy + r * 0.5)
+    ctx.lineTo(icx - r * 0.86, icy - r * 0.5)
+    ctx.closePath()
+    ctx.moveTo(icx, icy)
+    ctx.lineTo(icx, icy + r)
+    ctx.moveTo(icx, icy)
+    ctx.lineTo(icx + r * 0.86, icy - r * 0.5)
+    ctx.moveTo(icx, icy)
+    ctx.lineTo(icx - r * 0.86, icy - r * 0.5)
+    ctx.stroke()
+
+    ctx.fillStyle = '#e0f2fe'
+    ctx.font = '800 9.5px "DIN Alternate", system-ui, sans-serif'
+    ctx.textAlign = 'left'
+    ctx.textBaseline = 'middle'
+    ctx.fillText('KUNST &', ax + 76, ay + 36)
+    ctx.fillText('ARCHITEKTUR', ax + 76, ay + 48)
+    ctx.fillStyle = '#38bdf8'
+    ctx.font = '700 7.5px ui-monospace, monospace'
+    ctx.fillText('HCU · U4', ax + 76, ay + 64)
+    ctx.fillStyle = '#fde047'
+    ctx.fillText('FORM → SPRINT', ax + 76, ay + 75)
+  }
+
+  // Crisp gallery glass reflection
+  ctx.fillStyle = 'rgba(255,255,255,0.14)'
+  ctx.beginPath()
+  ctx.moveTo(ax + 7, ay + 7)
+  ctx.lineTo(ax + aw * 0.48, ay + 7)
+  ctx.lineTo(ax + 20, ay + ah - 7)
+  ctx.lineTo(ax + 7, ay + ah - 7)
+  ctx.closePath()
+  ctx.fill()
+  ctx.restore()
+}
+
 /** Pre-bakes a richly textured, heavily graffiti-covered Hamburg U-Bahn station platform once. */
 export function getBakedStation(station: HamburgStation): HTMLCanvasElement {
   const cached = stationCache.get(station.id)
@@ -459,209 +678,263 @@ export function getBakedStation(station: HamburgStation): HTMLCanvasElement {
   const H = BAKE_HEIGHT
   const [canvas, ctx] = makeCanvas(W, H)
   const rng = mulberry32(station.seed)
+  const isHafenCity = station.id === 'hafencity'
 
   const wallTop = Math.round(H * 0.12)
   const wallBot = Math.round(H * 0.66)
 
-  // 1. Dark arched station ceiling shadow above the tile wall
+  // 1. Dark arched station ceiling shadow above the wall
   const ceilGrad = ctx.createLinearGradient(0, 0, 0, wallTop + 30)
-  ceilGrad.addColorStop(0, '#05080d')
-  ceilGrad.addColorStop(1, '#111827')
+  ceilGrad.addColorStop(0, isHafenCity ? '#070b12' : '#05080d')
+  ceilGrad.addColorStop(1, isHafenCity ? '#111a29' : '#111827')
   ctx.fillStyle = ceilGrad
   ctx.fillRect(0, 0, W, wallTop + 30)
 
-  // Overhead station pipe conduits
-  for (let i = 0; i < 4; i++) {
-    const py = wallTop - 16 - i * 11
-    ctx.fillStyle = i % 2 === 0 ? '#1e293b' : '#0f172a'
-    ctx.fillRect(0, py, W, 6)
-    ctx.fillStyle = 'rgba(255,255,255,0.08)'
-    ctx.fillRect(0, py, W, 1.5)
-  }
-
-  // 2. Grout backing + glazed individual Hamburg rectangular ceramic subway tiles
-  ctx.fillStyle = station.grout
-  ctx.fillRect(0, wallTop, W, wallBot - wallTop)
-
-  const tileW = 38
-  const tileH = 19
-  const rows = Math.ceil((wallBot - wallTop) / tileH)
-  const cols = Math.ceil(W / tileW) + 1
-
-  for (let row = 0; row < rows; row++) {
-    const ty = wallTop + row * tileH
-    const offset = row % 2 === 0 ? 0 : -tileW * 0.5
-    // Classic Hamburg upper accent tile band & lower wainscot
-    const isBand = row === 4 || row === 5 || row === rows - 3
-    for (let col = 0; col < cols; col++) {
-      const tx = col * tileW + offset
-      const base = isBand ? station.tileAlt : rng() > 0.35 ? station.tileBase : station.tileAlt
-      ctx.fillStyle = jitterColor(base, rng, isBand ? 8 : 13)
-      ctx.fillRect(tx + 1.4, ty + 1.4, tileW - 2.4, tileH - 2.4)
-
-      // Top-left glossy glaze bevel highlight
-      ctx.fillStyle = `rgba(255, 255, 255, ${0.04 + rng() * 0.06})`
-      ctx.fillRect(tx + 1.6, ty + 1.6, tileW - 3, 2)
-      // Bottom-right tile depth shadow
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.24)'
-      ctx.fillRect(tx + 1.6, ty + tileH - 3, tileW - 3, 2)
-
-      // Occasional chipped/weathered tile
-      if (rng() < 0.024) {
-        ctx.fillStyle = 'rgba(9, 13, 20, 0.52)'
-        ctx.fillRect(tx + 4 + rng() * 14, ty + 3 + rng() * 6, 8 + rng() * 10, 5 + rng() * 6)
-      }
+  if (!isHafenCity) {
+    // Overhead station pipe conduits
+    for (let i = 0; i < 4; i++) {
+      const py = wallTop - 16 - i * 11
+      ctx.fillStyle = i % 2 === 0 ? '#1e293b' : '#0f172a'
+      ctx.fillRect(0, py, W, 6)
+      ctx.fillStyle = 'rgba(255,255,255,0.08)'
+      ctx.fillRect(0, py, W, 1.5)
     }
   }
 
-  // Vertical water seepage & underground grime streaks across ceramic tiles
-  for (let i = 0; i < 42; i++) {
-    const gx = rng() * W
-    const gw = 10 + rng() * 44
-    const gh = 80 + rng() * (wallBot - wallTop - 60)
-    const g = ctx.createLinearGradient(0, wallTop, 0, wallTop + gh)
-    g.addColorStop(0, `rgba(6, 10, 14, ${0.18 + rng() * 0.28})`)
-    g.addColorStop(1, 'rgba(6, 10, 14, 0)')
-    ctx.fillStyle = g
-    ctx.fillRect(gx, wallTop, gw, gh)
+  // 2. Wall backing: clean architectural steel-slate cassettes for HafenCity Univ., ceramic tiles elsewhere
+  if (isHafenCity) {
+    const panelWall = ctx.createLinearGradient(0, wallTop, 0, wallBot)
+    panelWall.addColorStop(0, '#172334')
+    panelWall.addColorStop(0.5, '#1d2b3f')
+    panelWall.addColorStop(1, '#121c2a')
+    ctx.fillStyle = panelWall
+    ctx.fillRect(0, wallTop, W, wallBot - wallTop)
+
+    // Large architectural brushed dark-metal wall cassettes with crisp recessed joints
+    const panW = 114
+    const panH = 60
+    for (let py = wallTop; py < wallBot; py += panH) {
+      for (let px = 0; px < W; px += panW) {
+        const shade = (rng() - 0.5) * 6
+        const r = Math.round(28 + shade)
+        const g = Math.round(42 + shade)
+        const b = Math.round(62 + shade)
+        ctx.fillStyle = `rgb(${r}, ${g}, ${b})`
+        ctx.fillRect(px + 2, py + 2, panW - 4, panH - 4)
+        // Subtle architectural top-edge highlight & lower seam shadow
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.06)'
+        ctx.fillRect(px + 2, py + 2, panW - 4, 2)
+        ctx.fillStyle = 'rgba(2, 6, 14, 0.38)'
+        ctx.fillRect(px + 2, py + panH - 3, panW - 4, 2)
+      }
+    }
+
+    // Minimalist architectural-art blueprint drafting arcs & subtle golden-ratio lines etched on the wall
+    ctx.save()
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)'
+    ctx.lineWidth = 1.4
+    for (const bx of [150, 420, 800, 1180, 1450]) {
+      ctx.beginPath()
+      ctx.arc(bx, 395, 76, 0, Math.PI * 2)
+      ctx.stroke()
+      ctx.beginPath()
+      ctx.moveTo(bx - 96, 395)
+      ctx.lineTo(bx + 96, 395)
+      ctx.moveTo(bx, 305)
+      ctx.lineTo(bx, 485)
+      ctx.stroke()
+    }
+    // Crisp horizontal U4 architectural accent band
+    ctx.fillStyle = station.lineColor
+    ctx.globalAlpha = 0.85
+    ctx.fillRect(0, wallTop + 82, W, 5)
+    ctx.restore()
+  } else {
+    ctx.fillStyle = station.grout
+    ctx.fillRect(0, wallTop, W, wallBot - wallTop)
+
+    const tileW = 38
+    const tileH = 19
+    const rows = Math.ceil((wallBot - wallTop) / tileH)
+    const cols = Math.ceil(W / tileW) + 1
+
+    for (let row = 0; row < rows; row++) {
+      const ty = wallTop + row * tileH
+      const offset = row % 2 === 0 ? 0 : -tileW * 0.5
+      // Classic Hamburg upper accent tile band & lower wainscot
+      const isBand = row === 4 || row === 5 || row === rows - 3
+      for (let col = 0; col < cols; col++) {
+        const tx = col * tileW + offset
+        const base = isBand ? station.tileAlt : rng() > 0.35 ? station.tileBase : station.tileAlt
+        ctx.fillStyle = jitterColor(base, rng, isBand ? 8 : 13)
+        ctx.fillRect(tx + 1.4, ty + 1.4, tileW - 2.4, tileH - 2.4)
+
+        // Top-left glossy glaze bevel highlight
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.04 + rng() * 0.06})`
+        ctx.fillRect(tx + 1.6, ty + 1.6, tileW - 3, 2)
+        // Bottom-right tile depth shadow
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.24)'
+        ctx.fillRect(tx + 1.6, ty + tileH - 3, tileW - 3, 2)
+
+        // Occasional chipped/weathered tile
+        if (rng() < 0.024) {
+          ctx.fillStyle = 'rgba(9, 13, 20, 0.52)'
+          ctx.fillRect(tx + 4 + rng() * 14, ty + 3 + rng() * 6, 8 + rng() * 10, 5 + rng() * 6)
+        }
+      }
+    }
+
+    // Vertical water seepage & underground grime streaks across ceramic tiles
+    for (let i = 0; i < 42; i++) {
+      const gx = rng() * W
+      const gw = 10 + rng() * 44
+      const gh = 80 + rng() * (wallBot - wallTop - 60)
+      const g = ctx.createLinearGradient(0, wallTop, 0, wallTop + gh)
+      g.addColorStop(0, `rgba(6, 10, 14, ${0.18 + rng() * 0.28})`)
+      g.addColorStop(1, 'rgba(6, 10, 14, 0)')
+      ctx.fillStyle = g
+      ctx.fillRect(gx, wallTop, gw, gh)
+    }
+
+    // Horizontal weathered dark tile trim strips
+    ctx.fillStyle = 'rgba(0,0,0,0.45)'
+    ctx.fillRect(0, wallTop + 76, W, 6)
+    ctx.fillStyle = station.lineColor
+    ctx.globalAlpha = 0.72
+    ctx.fillRect(0, wallTop + 81, W, 8)
+    ctx.globalAlpha = 1
+    ctx.fillStyle = 'rgba(0,0,0,0.45)'
+    ctx.fillRect(0, wallBot - 52, W, 8)
   }
 
-  // Horizontal weathered dark tile trim strips
-  ctx.fillStyle = 'rgba(0,0,0,0.45)'
-  ctx.fillRect(0, wallTop + 76, W, 6)
-  ctx.fillStyle = station.lineColor
-  ctx.globalAlpha = 0.72
-  ctx.fillRect(0, wallTop + 81, W, 8)
-  ctx.globalAlpha = 1
-  ctx.fillStyle = 'rgba(0,0,0,0.45)'
-  ctx.fillRect(0, wallBot - 52, W, 8)
+  // 3. HEAVY LAYERED HAMBURG WILDSTYLE GRAFFITI ON STATION WALL (skipped for clean HafenCity Univ.)
+  if (!isHafenCity) {
+    const p0 = GRAFFITI_PALETTES[station.seed % GRAFFITI_PALETTES.length]
+    const p1 = GRAFFITI_PALETTES[(station.seed + 1) % GRAFFITI_PALETTES.length]
+    const p2 = GRAFFITI_PALETTES[(station.seed + 2) % GRAFFITI_PALETTES.length]
+    const p3 = GRAFFITI_PALETTES[(station.seed + 3) % GRAFFITI_PALETTES.length]
+    const p4 = GRAFFITI_PALETTES[(station.seed + 4) % GRAFFITI_PALETTES.length]
 
-  // 3. UNEXPECTEDLY HEAVY LAYERED HAMBURG WILDSTYLE GRAFFITI ON STATION WALL!
-  const p0 = GRAFFITI_PALETTES[station.seed % GRAFFITI_PALETTES.length]
-  const p1 = GRAFFITI_PALETTES[(station.seed + 1) % GRAFFITI_PALETTES.length]
-  const p2 = GRAFFITI_PALETTES[(station.seed + 2) % GRAFFITI_PALETTES.length]
-  const p3 = GRAFFITI_PALETTES[(station.seed + 3) % GRAFFITI_PALETTES.length]
-  const p4 = GRAFFITI_PALETTES[(station.seed + 4) % GRAFFITI_PALETTES.length]
+    // Background spray-paint murals & chaotic overspray tags
+    for (let i = 0; i < 16; i++) {
+      const pal = GRAFFITI_PALETTES[Math.floor(rng() * GRAFFITI_PALETTES.length)]
+      sprayMist(
+        ctx,
+        60 + rng() * (W - 120),
+        wallTop + 90 + rng() * (wallBot - wallTop - 130),
+        45 + rng() * 75,
+        rng() > 0.5 ? pal.top : pal.halo,
+        0.34,
+        rng,
+        40,
+      )
+    }
 
-  // Background spray-paint murals & chaotic overspray tags
-  for (let i = 0; i < 16; i++) {
-    const pal = GRAFFITI_PALETTES[Math.floor(rng() * GRAFFITI_PALETTES.length)]
-    sprayMist(
+    // Big hero wildstyle pieces visible right through the left window, left door, center window, right door, right window!
+    drawWildstylePiece(
       ctx,
-      60 + rng() * (W - 120),
-      wallTop + 90 + rng() * (wallBot - wallTop - 130),
-      45 + rng() * 75,
-      rng() > 0.5 ? pal.top : pal.halo,
-      0.34,
+      {
+        x: 155,
+        y: 385,
+        text: station.graffitiWords[0],
+        size: 92,
+        angle: -0.07,
+        fillTop: p0.top,
+        fillMid: p0.mid,
+        fillBot: p0.bot,
+        extrude: p0.extrude,
+        halo: p0.halo,
+        alpha: 0.92,
+      },
       rng,
-      40,
     )
+    drawWildstylePiece(
+      ctx,
+      {
+        x: 410,
+        y: 412,
+        text: 'TARIF!',
+        size: 108,
+        angle: 0.04,
+        fillTop: p1.top,
+        fillMid: p1.mid,
+        fillBot: p1.bot,
+        extrude: p1.extrude,
+        halo: p1.halo,
+        alpha: 0.94,
+      },
+      rng,
+    )
+    drawWildstylePiece(
+      ctx,
+      {
+        x: 800,
+        y: 438,
+        text: station.graffitiWords[1],
+        size: 112,
+        angle: -0.03,
+        fillTop: p2.top,
+        fillMid: p2.mid,
+        fillBot: p2.bot,
+        extrude: p2.extrude,
+        halo: p2.halo,
+        alpha: 0.86,
+      },
+      rng,
+    )
+    drawWildstylePiece(
+      ctx,
+      {
+        x: 1185,
+        y: 405,
+        text: 'BIEP!',
+        size: 106,
+        angle: -0.06,
+        fillTop: p3.top,
+        fillMid: p3.mid,
+        fillBot: p3.bot,
+        extrude: p3.extrude,
+        halo: p3.halo,
+        alpha: 0.94,
+      },
+      rng,
+    )
+    drawWildstylePiece(
+      ctx,
+      {
+        x: 1470,
+        y: 385,
+        text: station.graffitiWords[2],
+        size: 96,
+        angle: 0.07,
+        fillTop: p4.top,
+        fillMid: p4.mid,
+        fillBot: p4.bot,
+        extrude: p4.extrude,
+        halo: p4.halo,
+        alpha: 0.9,
+      },
+      rng,
+    )
+
+    // Secondary overlapping cheekier Hamburg ÖPNV spray scrawls
+    drawTagScrawl(ctx, 325, 310, 'SCHWARZFAHREN = 60€', 19, -0.09, '#fde047', rng, 0.88)
+    drawTagScrawl(ctx, 485, 515, 'STORY POINTS ≠ MINUTEN', 18, 0.05, '#22d3ee', rng, 0.85)
+    drawTagScrawl(ctx, 700, 352, 'KEIN NETZ!', 22, -0.11, '#f472b6', rng, 0.82)
+    drawTagScrawl(ctx, 935, 355, 'HVV WARTET NICHT', 17, 0.08, '#bef264', rng, 0.8)
+    drawTagScrawl(ctx, 1110, 308, '9-UHR-KARTE 08:59!', 18, 0.07, '#fb923c', rng, 0.86)
+    drawTagScrawl(ctx, 1275, 510, 'FRANZBRÖTCHEN > 21 SP', 17, -0.04, '#fde047', rng, 0.84)
+    drawTagScrawl(ctx, 120, 468, 'SCANN MICH!', 18, 0.1, '#38bdf8', rng, 0.82)
+    drawTagScrawl(ctx, 1460, 470, 'NÄCHSTER HALT: PROD', 15, -0.07, '#f472b6', rng, 0.82)
+
+    // Stencils: iconic grumpy Hamburg seagull holding a ticket + St. Pauli anchors
+    drawStencilSeagull(ctx, 315, 488, 1.05, -0.08)
+    drawStencilSeagull(ctx, 1300, 326, 0.92, 0.09)
+    drawStencilAnchor(ctx, 515, 328, 0.85, '#f43f5e')
+    drawStencilAnchor(ctx, 1085, 470, 0.95, '#38bdf8')
   }
 
-  // Big hero wildstyle pieces visible right through the left window, left door, center window, right door, right window!
-  drawWildstylePiece(
-    ctx,
-    {
-      x: 155,
-      y: 385,
-      text: station.graffitiWords[0],
-      size: 92,
-      angle: -0.07,
-      fillTop: p0.top,
-      fillMid: p0.mid,
-      fillBot: p0.bot,
-      extrude: p0.extrude,
-      halo: p0.halo,
-      alpha: 0.92,
-    },
-    rng,
-  )
-  drawWildstylePiece(
-    ctx,
-    {
-      x: 410,
-      y: 412,
-      text: 'TARIF!',
-      size: 108,
-      angle: 0.04,
-      fillTop: p1.top,
-      fillMid: p1.mid,
-      fillBot: p1.bot,
-      extrude: p1.extrude,
-      halo: p1.halo,
-      alpha: 0.94,
-    },
-    rng,
-  )
-  drawWildstylePiece(
-    ctx,
-    {
-      x: 800,
-      y: 438,
-      text: station.graffitiWords[1],
-      size: 112,
-      angle: -0.03,
-      fillTop: p2.top,
-      fillMid: p2.mid,
-      fillBot: p2.bot,
-      extrude: p2.extrude,
-      halo: p2.halo,
-      alpha: 0.86,
-    },
-    rng,
-  )
-  drawWildstylePiece(
-    ctx,
-    {
-      x: 1185,
-      y: 405,
-      text: 'BIEP!',
-      size: 106,
-      angle: -0.06,
-      fillTop: p3.top,
-      fillMid: p3.mid,
-      fillBot: p3.bot,
-      extrude: p3.extrude,
-      halo: p3.halo,
-      alpha: 0.94,
-    },
-    rng,
-  )
-  drawWildstylePiece(
-    ctx,
-    {
-      x: 1470,
-      y: 385,
-      text: station.graffitiWords[2],
-      size: 96,
-      angle: 0.07,
-      fillTop: p4.top,
-      fillMid: p4.mid,
-      fillBot: p4.bot,
-      extrude: p4.extrude,
-      halo: p4.halo,
-      alpha: 0.9,
-    },
-    rng,
-  )
-
-  // Secondary overlapping cheekier Hamburg ÖPNV spray scrawls
-  drawTagScrawl(ctx, 325, 310, 'SCHWARZFAHREN = 60€', 19, -0.09, '#fde047', rng, 0.88)
-  drawTagScrawl(ctx, 485, 515, 'STORY POINTS ≠ MINUTEN', 18, 0.05, '#22d3ee', rng, 0.85)
-  drawTagScrawl(ctx, 700, 352, 'KEIN NETZ!', 22, -0.11, '#f472b6', rng, 0.82)
-  drawTagScrawl(ctx, 935, 355, 'HVV WARTET NICHT', 17, 0.08, '#bef264', rng, 0.8)
-  drawTagScrawl(ctx, 1110, 308, '9-UHR-KARTE 08:59!', 18, 0.07, '#fb923c', rng, 0.86)
-  drawTagScrawl(ctx, 1275, 510, 'FRANZBRÖTCHEN > 21 SP', 17, -0.04, '#fde047', rng, 0.84)
-  drawTagScrawl(ctx, 120, 468, 'SCANN MICH!', 18, 0.1, '#38bdf8', rng, 0.82)
-  drawTagScrawl(ctx, 1460, 470, 'NÄCHSTER HALT: PROD', 15, -0.07, '#f472b6', rng, 0.82)
-
-  // Stencils: iconic grumpy Hamburg seagull holding a ticket + St. Pauli anchors
-  drawStencilSeagull(ctx, 315, 488, 1.05, -0.08)
-  drawStencilSeagull(ctx, 1300, 326, 0.92, 0.09)
-  drawStencilAnchor(ctx, 515, 328, 0.85, '#f43f5e')
-  drawStencilAnchor(ctx, 1085, 470, 0.95, '#38bdf8')
-
-  // 4. Weathered glowing station advertisement lightbox (with funny domain joke & tagged corner!)
+  // 4. Station advertisement lightboxes (architecture exhibition frames at HafenCity Univ.)
   const drawAdBox = (ax: number, ay: number, aw: number, ah: number, title: string, copy: string) => {
     ctx.save()
     ctx.fillStyle = 'rgba(0,0,0,0.55)'
@@ -701,8 +974,13 @@ export function getBakedStation(station: HamburgStation): HTMLCanvasElement {
     ctx.fill()
     ctx.restore()
   }
-  drawAdBox(294, 286, 148, 96, station.adTitle, station.adCopy)
-  drawAdBox(1158, 286, 148, 96, 'ABONNIEREN?', 'Großbereich AB jetzt auch für Bugs.')
+  if (isHafenCity) {
+    drawHafenCityExhibitionPoster(ctx, 294, 298, 152, 100, 'bauhaus')
+    drawHafenCityExhibitionPoster(ctx, 1154, 298, 152, 100, 'wireframe')
+  } else {
+    drawAdBox(294, 286, 148, 96, station.adTitle, station.adCopy)
+    drawAdBox(1158, 286, 148, 96, 'ABONNIEREN?', 'Großbereich AB jetzt auch für Bugs.')
+  }
 
   // 5. Platform benches & battered trash bin sitting against the far wall
   const drawBench = (bx: number, by: number, bw: number) => {
@@ -720,13 +998,15 @@ export function getBakedStation(station: HamburgStation): HTMLCanvasElement {
       ctx.fillRect(bx, by + s * 6, bw, 5)
     }
     // Backrest slat
-    ctx.fillStyle = '#7c2d12'
+    ctx.fillStyle = isHafenCity ? '#334155' : '#7c2d12'
     ctx.fillRect(bx + 2, by - 16, bw - 4, 12)
     ctx.fillStyle = '#0f172a'
     ctx.fillRect(bx + 14, by - 16, 6, 32)
     ctx.fillRect(bx + bw - 20, by - 16, 6, 32)
-    drawSticker(ctx, bx + bw * 0.35, by - 10, 22, 10, -0.08, '#facc15', '#111827', 'U3')
-    drawSticker(ctx, bx + bw * 0.72, by - 9, 26, 10, 0.1, '#22d3ee', '#083344', 'MOIN')
+    if (!isHafenCity) {
+      drawSticker(ctx, bx + bw * 0.35, by - 10, 22, 10, -0.08, '#facc15', '#111827', 'U3')
+      drawSticker(ctx, bx + bw * 0.72, by - 9, 26, 10, 0.1, '#22d3ee', '#083344', 'MOIN')
+    }
     ctx.restore()
   }
   drawBench(336, wallBot - 36, 142)
@@ -736,13 +1016,15 @@ export function getBakedStation(station: HamburgStation): HTMLCanvasElement {
   const drawBin = (bx: number, by: number) => {
     ctx.fillStyle = 'rgba(0,0,0,0.55)'
     ctx.fillRect(bx + 5, by + 40, 34, 10)
-    ctx.fillStyle = '#334155'
+    ctx.fillStyle = isHafenCity ? '#475569' : '#334155'
     ctx.fillRect(bx, by, 34, 44)
-    ctx.fillStyle = '#dc2626'
+    ctx.fillStyle = isHafenCity ? '#0098a1' : '#dc2626'
     ctx.fillRect(bx - 2, by, 38, 9)
     ctx.fillStyle = '#0f172a'
     ctx.fillRect(bx + 5, by + 14, 24, 6)
-    drawSticker(ctx, bx + 17, by + 30, 24, 11, -0.12, '#f472b6', '#111827', 'MÜLL')
+    if (!isHafenCity) {
+      drawSticker(ctx, bx + 17, by + 30, 24, 11, -0.12, '#f472b6', '#111827', 'MÜLL')
+    }
   }
   drawBin(498, wallBot - 42)
   drawBin(1268, wallBot - 42)
@@ -753,49 +1035,55 @@ export function getBakedStation(station: HamburgStation): HTMLCanvasElement {
     const pw = 34
     // Cast shadow onto the tiled wall behind
     const sh = ctx.createLinearGradient(px + pw, 0, px + pw + 36, 0)
-    sh.addColorStop(0, 'rgba(0,0,0,0.62)')
+    sh.addColorStop(0, isHafenCity ? 'rgba(0,0,0,0.42)' : 'rgba(0,0,0,0.62)')
     sh.addColorStop(1, 'rgba(0,0,0,0)')
     ctx.fillStyle = sh
     ctx.fillRect(px + pw, wallTop, 36, wallBot - wallTop)
 
     // Pillar metallic gradient
     const pg = ctx.createLinearGradient(px, 0, px + pw, 0)
-    pg.addColorStop(0, '#3b4859')
+    pg.addColorStop(0, isHafenCity ? '#475569' : '#3b4859')
     pg.addColorStop(0.28, station.pillarColor)
     pg.addColorStop(0.75, '#0f151e')
     pg.addColorStop(1, '#263241')
     ctx.fillStyle = pg
     ctx.fillRect(px, wallTop - 16, pw, wallBot - wallTop + 26)
 
-    // Rivets
-    ctx.fillStyle = 'rgba(255,255,255,0.22)'
-    for (let ry = wallTop + 14; ry < wallBot; ry += 34) {
-      ctx.beginPath()
-      ctx.arc(px + 6, ry, 2, 0, Math.PI * 2)
-      ctx.arc(px + pw - 6, ry, 2, 0, Math.PI * 2)
-      ctx.fill()
-    }
+    if (isHafenCity) {
+      // Sleek vertical architectural edge light strip
+      ctx.fillStyle = 'rgba(226, 232, 240, 0.18)'
+      ctx.fillRect(px + 3, wallTop - 12, 2, wallBot - wallTop + 18)
+    } else {
+      // Rivets
+      ctx.fillStyle = 'rgba(255,255,255,0.22)'
+      for (let ry = wallTop + 14; ry < wallBot; ry += 34) {
+        ctx.beginPath()
+        ctx.arc(px + 6, ry, 2, 0, Math.PI * 2)
+        ctx.arc(px + pw - 6, ry, 2, 0, Math.PI * 2)
+        ctx.fill()
+      }
 
-    // Yellow-black hazard stripes near pillar foot
-    ctx.save()
-    ctx.beginPath()
-    ctx.rect(px, wallBot - 44, pw, 44)
-    ctx.clip()
-    ctx.fillStyle = '#eab308'
-    ctx.fillRect(px, wallBot - 44, pw, 44)
-    ctx.strokeStyle = '#111827'
-    ctx.lineWidth = 7
-    for (let sy = -30; sy < 70; sy += 16) {
+      // Yellow-black hazard stripes near pillar foot
+      ctx.save()
       ctx.beginPath()
-      ctx.moveTo(px - 6, wallBot - 44 + sy)
-      ctx.lineTo(px + pw + 6, wallBot - 24 + sy)
-      ctx.stroke()
-    }
-    ctx.restore()
+      ctx.rect(px, wallBot - 44, pw, 44)
+      ctx.clip()
+      ctx.fillStyle = '#eab308'
+      ctx.fillRect(px, wallBot - 44, pw, 44)
+      ctx.strokeStyle = '#111827'
+      ctx.lineWidth = 7
+      for (let sy = -30; sy < 70; sy += 16) {
+        ctx.beginPath()
+        ctx.moveTo(px - 6, wallBot - 44 + sy)
+        ctx.lineTo(px + pw + 6, wallBot - 24 + sy)
+        ctx.stroke()
+      }
+      ctx.restore()
 
-    // Stickers slapped onto every pillar
-    drawSticker(ctx, px + pw / 2, wallTop + 165 + (rng() - 0.5) * 45, 28, 16, (rng() - 0.5) * 0.4, '#facc15', '#111827', 'HH')
-    drawSticker(ctx, px + pw / 2, wallTop + 265 + (rng() - 0.5) * 45, 28, 15, (rng() - 0.5) * 0.4, '#ef4444', '#ffffff', '60€')
+      // Stickers slapped onto every pillar
+      drawSticker(ctx, px + pw / 2, wallTop + 165 + (rng() - 0.5) * 45, 28, 16, (rng() - 0.5) * 0.4, '#facc15', '#111827', 'HH')
+      drawSticker(ctx, px + pw / 2, wallTop + 265 + (rng() - 0.5) * 45, 28, 15, (rng() - 0.5) * 0.4, '#ef4444', '#ffffff', '60€')
+    }
   }
 
   // 7. Iconic hanging enameled Hamburg U-Bahn station signs (placed neatly inside door & center bays)
@@ -848,9 +1136,11 @@ export function getBakedStation(station: HamburgStation): HTMLCanvasElement {
     ctx.fillRect(sx - sw / 2 + 4, sy - sh / 2 + 3, sw - 8, sh * 0.32)
     ctx.restore()
   }
-  drawStationSign(404, 210, 212, 42, false)
-  drawStationSign(1196, 210, 212, 42, false)
-  drawStationSign(800, 206, 300, 50, true)
+  const signSideY = isHafenCity ? 248 : 210
+  const signCenterY = isHafenCity ? 244 : 206
+  drawStationSign(404, signSideY, 212, 42, false)
+  drawStationSign(1196, signSideY, 212, 42, false)
+  drawStationSign(800, signCenterY, 300, 50, true)
 
   // 8. Damp speckled concrete platform floor with reflected graffiti/lamp light pools + tactile yellow line
   const floorGrad = ctx.createLinearGradient(0, wallBot, 0, H * 0.78)
@@ -860,34 +1150,49 @@ export function getBakedStation(station: HamburgStation): HTMLCanvasElement {
   ctx.fillStyle = floorGrad
   ctx.fillRect(0, wallBot, W, H - wallBot)
 
-  // Wet lamp reflections shimmering on platform floor
-  const lampXs = [140, 410, 680, 920, 1190, 1460]
-  for (const lx of lampXs) {
-    // Overhead fluorescent lamp housing & bright warm/colored wall-wash pool
-    const wash = ctx.createRadialGradient(lx, wallTop + 20, 10, lx, wallTop + 170, 290)
-    wash.addColorStop(0, station.lampWarm)
-    wash.addColorStop(0.28, station.ambientTint)
-    wash.addColorStop(1, 'rgba(0,0,0,0)')
-    ctx.save()
-    ctx.globalCompositeOperation = 'lighter'
-    ctx.globalAlpha = 0.5
-    ctx.fillStyle = wash
-    ctx.fillRect(lx - 300, wallTop - 10, 600, wallBot - wallTop + 80)
+  // Overhead lamps: iconic giant colorful suspended light cubes for HafenCity Univ., classic tubes elsewhere
+  if (isHafenCity) {
+    const hcuCubes: readonly [number, number, string, string, string][] = [
+      [130, 178, '#7dd3fc', '#0ea5e9', '#0369a1'], // Cyan
+      [402, 134, '#f9a8d4', '#ec4899', '#9d174d'], // Magenta
+      [668, 146, '#fde68a', '#f59e0b', '#b45309'], // Warm Gold
+      [932, 146, '#6ee7b7', '#10b981', '#047857'], // Emerald
+      [1198, 134, '#d8b4fe', '#a855f7', '#6b21a8'], // Violet
+      [1470, 178, '#fda4af', '#f43f5e', '#9f1239'], // Coral
+    ]
+    for (const [cx, topY, cLight, cMid, cDeep] of hcuCubes) {
+      drawHafenCityLightCube(ctx, cx, topY, 114, 72, cLight, cMid, cDeep, wallBot)
+    }
+  } else {
+    // Wet lamp reflections shimmering on platform floor
+    const lampXs = [140, 410, 680, 920, 1190, 1460]
+    for (const lx of lampXs) {
+      // Overhead fluorescent lamp housing & bright warm/colored wall-wash pool
+      const wash = ctx.createRadialGradient(lx, wallTop + 20, 10, lx, wallTop + 170, 290)
+      wash.addColorStop(0, station.lampWarm)
+      wash.addColorStop(0.28, station.ambientTint)
+      wash.addColorStop(1, 'rgba(0,0,0,0)')
+      ctx.save()
+      ctx.globalCompositeOperation = 'lighter'
+      ctx.globalAlpha = 0.5
+      ctx.fillStyle = wash
+      ctx.fillRect(lx - 300, wallTop - 10, 600, wallBot - wallTop + 80)
 
-    // Wet floor specular puddle reflection
-    const refl = ctx.createRadialGradient(lx, wallBot + 36, 6, lx, wallBot + 36, 130)
-    refl.addColorStop(0, station.lampWarm)
-    refl.addColorStop(1, 'rgba(0,0,0,0)')
-    ctx.globalAlpha = 0.28
-    ctx.fillStyle = refl
-    ctx.fillRect(lx - 140, wallBot, 280, 90)
-    ctx.restore()
+      // Wet floor specular puddle reflection
+      const refl = ctx.createRadialGradient(lx, wallBot + 36, 6, lx, wallBot + 36, 130)
+      refl.addColorStop(0, station.lampWarm)
+      refl.addColorStop(1, 'rgba(0,0,0,0)')
+      ctx.globalAlpha = 0.28
+      ctx.fillStyle = refl
+      ctx.fillRect(lx - 140, wallBot, 280, 90)
+      ctx.restore()
 
-    // Glowing overhead fixture tube
-    ctx.fillStyle = '#0f172a'
-    ctx.fillRect(lx - 58, wallTop - 6, 116, 14)
-    ctx.fillStyle = '#fffbeb'
-    ctx.fillRect(lx - 50, wallTop + 1, 100, 6)
+      // Glowing overhead fixture tube
+      ctx.fillStyle = '#0f172a'
+      ctx.fillRect(lx - 58, wallTop - 6, 116, 14)
+      ctx.fillStyle = '#fffbeb'
+      ctx.fillRect(lx - 50, wallTop + 1, 100, 6)
+    }
   }
 
   // Yellow tactile safety warning strip near edge of platform
@@ -912,7 +1217,7 @@ export function getBakedStation(station: HamburgStation): HTMLCanvasElement {
   ctx.fillStyle = botAO
   ctx.fillRect(0, wallBot - 65, W, 79)
 
-  addSurfaceNoise(ctx, 0, wallTop, W, H * 0.68, rng, 3400, 0.055)
+  addSurfaceNoise(ctx, 0, wallTop, W, H * 0.68, rng, isHafenCity ? 1100 : 3400, isHafenCity ? 0.025 : 0.055)
 
   stationCache.set(station.id, canvas)
   return canvas
