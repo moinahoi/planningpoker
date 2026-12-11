@@ -36,8 +36,159 @@ interface DustMote {
   warm: boolean
 }
 
+interface FlyingSeagull {
+  active: boolean
+  x: number
+  baseY: number
+  vx: number
+  scale: number
+  flapPhase: number
+  flapSpeed: number
+  hasTicket: boolean
+  nextDelay: number
+}
+
 const MAX_SPEED = 1200 // bake-space px/s inside the tunnel
 const DUST_COUNT = 46
+
+function createSeagull(): FlyingSeagull {
+  return {
+    active: false,
+    x: -100,
+    baseY: 280,
+    vx: 260,
+    scale: 0.9,
+    flapPhase: 0,
+    flapSpeed: 12,
+    hasTicket: false,
+    nextDelay: 2.5 + Math.random() * 3.0,
+  }
+}
+
+function drawFlyingSeagull(ctx: CanvasRenderingContext2D, gull: FlyingSeagull, elapsed: number): void {
+  const dir = gull.vx >= 0 ? 1 : -1
+  // Alternate natural flapping beats with brief graceful glides
+  const glideGate = Math.sin(elapsed * 1.45 + gull.baseY * 0.02)
+  const flap = glideGate > -0.3 ? Math.sin(gull.flapPhase) : -0.22
+  const bobY = -flap * 6 + Math.sin(elapsed * 2.1) * 5
+  const y = gull.baseY + bobY
+
+  ctx.save()
+  ctx.translate(gull.x, y)
+  ctx.scale(dir * gull.scale, gull.scale)
+
+  // Soft dark drop shadow for crisp visibility against the station platform
+  ctx.save()
+  ctx.translate(4, 14)
+  ctx.fillStyle = 'rgba(2, 6, 14, 0.28)'
+  ctx.beginPath()
+  ctx.ellipse(0, 0, 26, 7, 0, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.restore()
+
+  // Far/back wing rising behind body
+  const backWingTipY = -28 * flap - 8
+  ctx.fillStyle = '#94a3b8'
+  ctx.strokeStyle = '#1e293b'
+  ctx.lineWidth = 1.6
+  ctx.beginPath()
+  ctx.moveTo(-4, -3)
+  ctx.quadraticCurveTo(-18, backWingTipY * 0.7 - 8, -32, backWingTipY)
+  ctx.quadraticCurveTo(-14, backWingTipY * 0.35 + 3, 6, -1)
+  ctx.closePath()
+  ctx.fill()
+  ctx.stroke()
+
+  // Fan tail feathers
+  ctx.fillStyle = '#e2e8f0'
+  ctx.beginPath()
+  ctx.moveTo(-18, 0)
+  ctx.lineTo(-34, -5)
+  ctx.lineTo(-35, 5)
+  ctx.lineTo(-18, 5)
+  ctx.closePath()
+  ctx.fill()
+  ctx.stroke()
+
+  // Sleek white Hamburg seagull torso
+  ctx.fillStyle = '#f8fafc'
+  ctx.beginPath()
+  ctx.ellipse(0, 2, 22, 8.5, -0.05, 0, Math.PI * 2)
+  ctx.fill()
+  // Soft cool underside shadow
+  ctx.fillStyle = '#cbd5e1'
+  ctx.beginPath()
+  ctx.ellipse(-2, 5.5, 17, 4.2, -0.04, 0, Math.PI)
+  ctx.fill()
+  ctx.strokeStyle = '#1e293b'
+  ctx.lineWidth = 1.6
+  ctx.beginPath()
+  ctx.ellipse(0, 2, 22, 8.5, -0.05, 0, Math.PI * 2)
+  ctx.stroke()
+
+  // Head, alert eye & bright yellow beak
+  ctx.fillStyle = '#f8fafc'
+  ctx.beginPath()
+  ctx.arc(21, -3, 7.5, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.stroke()
+
+  ctx.fillStyle = '#f59e0b'
+  ctx.beginPath()
+  ctx.moveTo(27, -5)
+  ctx.lineTo(39, -1.5)
+  ctx.lineTo(27, 1)
+  ctx.closePath()
+  ctx.fill()
+  ctx.strokeStyle = '#92400e'
+  ctx.lineWidth = 1.2
+  ctx.stroke()
+
+  // Cheeky dark eye
+  ctx.fillStyle = '#0f172a'
+  ctx.beginPath()
+  ctx.arc(23, -4.5, 1.8, 0, Math.PI * 2)
+  ctx.fill()
+
+  // Occasional stolen Hamburg paper ticket fluttering in its beak!
+  if (gull.hasTicket) {
+    ctx.save()
+    ctx.translate(36, -1)
+    ctx.rotate(0.22 + Math.sin(elapsed * 18) * 0.14)
+    ctx.fillStyle = '#fef3c7'
+    ctx.strokeStyle = '#b91c1c'
+    ctx.lineWidth = 1.1
+    ctx.fillRect(0, -3, 13, 8)
+    ctx.strokeRect(0, -3, 13, 8)
+    ctx.fillStyle = '#dc2626'
+    ctx.fillRect(0, -3, 13, 2.5)
+    ctx.restore()
+  }
+
+  // Near/front wing sweeping dynamically with black coastal wingtip
+  const frontWingTipY = -36 * flap - 4
+  ctx.fillStyle = '#e2e8f0'
+  ctx.strokeStyle = '#1e293b'
+  ctx.lineWidth = 1.8
+  ctx.beginPath()
+  ctx.moveTo(-6, 1)
+  ctx.quadraticCurveTo(-16, frontWingTipY * 0.72 - 6, -34, frontWingTipY)
+  ctx.quadraticCurveTo(-10, frontWingTipY * 0.3 + 7, 10, 3)
+  ctx.closePath()
+  ctx.fill()
+  ctx.stroke()
+
+  // Crisp dark seagull wingtip accent
+  ctx.fillStyle = '#1e293b'
+  ctx.beginPath()
+  ctx.moveTo(-24, frontWingTipY * 0.78)
+  ctx.lineTo(-34, frontWingTipY)
+  ctx.lineTo(-22, frontWingTipY * 0.62 + 3)
+  ctx.closePath()
+  ctx.fill()
+
+  ctx.restore()
+}
 
 function createDustMotes(): DustMote[] {
   const motes: DustMote[] = []
@@ -141,6 +292,7 @@ const SubwayScene = ({
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     const motes = createDustMotes()
+    const seagull = createSeagull()
     let rafId: number | null = null
     let lastTime = performance.now()
     let elapsed = 0
@@ -399,6 +551,36 @@ const SubwayScene = ({
       // Draw Hamburg station platform whenever visible (stopped, departing, or arriving)
       if (stationOffset > -BAKE_WIDTH && stationOffset < BAKE_WIDTH * 1.15) {
         backCtx!.drawImage(stationCanvas, stationOffset, 0)
+
+        // Occasional flying coastal seagull gliding past open doors & windows at Landungsbrücken!
+        if (!reducedMotion && currentStation.id === 'landungsbruecken' && Math.abs(stationOffset) < BAKE_WIDTH * 0.45) {
+          if (seagull.active) {
+            seagull.x += seagull.vx * dt
+            seagull.flapPhase += seagull.flapSpeed * dt
+            drawFlyingSeagull(backCtx!, seagull, elapsed)
+            if ((seagull.vx > 0 && seagull.x > BAKE_WIDTH + 110) || (seagull.vx < 0 && seagull.x < -110)) {
+              seagull.active = false
+              seagull.nextDelay = 7 + Math.random() * 8
+            }
+          } else {
+            seagull.nextDelay -= dt
+            if (seagull.nextDelay <= 0) {
+              const flyRight = Math.random() > 0.5
+              seagull.active = true
+              seagull.x = flyRight ? -90 : BAKE_WIDTH + 90
+              seagull.baseY = 235 + Math.random() * 125
+              seagull.vx = (flyRight ? 1 : -1) * (225 + Math.random() * 95)
+              seagull.scale = 0.8 + Math.random() * 0.28
+              seagull.flapPhase = Math.random() * Math.PI * 2
+              seagull.flapSpeed = 11 + Math.random() * 3
+              seagull.hasTicket = Math.random() < 0.35
+            }
+          }
+        } else if (seagull.active && currentStation.id !== 'landungsbruecken') {
+          seagull.active = false
+          seagull.nextDelay = 2.5 + Math.random() * 3
+        }
+
         // Dark tunnel-portal seam pillar bridging station tile wall into pitch-black tunnel
         if (phase === 'departing') {
           const edgeX = stationOffset + BAKE_WIDTH
