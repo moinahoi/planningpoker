@@ -16,6 +16,7 @@ Fortlaufende Übersicht aller Features und Änderungen über Sessions hinweg.
 | Avatar „Schleich-Sören“ (Fahren ohne Fahrschein) | Avatare / `SubwayAvatar`, Server | Erledigt | Nervöser Schwarzfahrer mit hochgeschlagenem Kragen, leerer Tasche & 1 %-Handy (`schwarzfahrer`) |
 | Avatar „SAM Signiermaschine“ | Avatare / `SubwayAvatar`, Server | Erledigt | 19"-Rechenzentrum-HSM mit OLED-Visor, SAM-Chip, Schlüsselschalter & Krypto-Siegel (`sam`) |
 | Wählbare Schätz-Metrik (Fibonacci / T-Shirt S–M–L–XL) | Server / `HomePage`, `GameRoom` | Erledigt | Metrik-Auswahl beim Spielstart (`fibonacci` oder `tshirt`), Deck-Validierung & T-Shirt-Tendenz im Tunnel |
+| Lesbarkeit Start-Screen-Untertitel verbessern | UI / `HomePage` | Erledigt | Untertitel auf halbtransparenter dunkler U-Bahn-Kapsel mit hohem Kontrast platziert |
 
 ## 2026-12-07
 

@@ -116,10 +116,10 @@ const HomePage = () => {
               </span>
             </div>
 
-            <h1 className="text-4xl font-black tracking-tight text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.9)] sm:text-5xl">
+            <h1 className="text-4xl font-black tracking-tight text-white drop-shadow-[0_6px_24px_rgba(0,0,0,0.95)] sm:text-5xl">
               Fahrschein <span className="text-amber-400 led-text-amber">bitte!</span>
             </h1>
-            <p className="mt-1.5 text-sm font-medium text-slate-200/90 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] sm:text-base">
+            <p className="mt-2.5 inline-block rounded-xl border border-slate-300/20 bg-[#050a14]/82 px-4 py-1.5 text-sm font-semibold text-slate-100 shadow-[0_8px_24px_rgba(0,0,0,0.75)] backdrop-blur-xs sm:text-base">
               Hamburger U-Bahn Sprint-Schätzung — einsteigen, entwerten, ab durch den Tunnel.
             </p>
           </div>
