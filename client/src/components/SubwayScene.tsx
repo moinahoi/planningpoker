@@ -537,7 +537,7 @@ const SubwayScene = ({
       frontCtx!.clearRect(0, 0, vw, vh)
 
       // 1. Tunnel atmospheric darkening (revealed seats sit above z-20 so spotlights stay crisp)
-      const ambientShade = state.ambientOnly ? 0.24 : 0.06 + tunnelDark * 0.36 - sparkIntensity * 0.04
+      const ambientShade = state.ambientOnly ? 0.48 : 0.06 + tunnelDark * 0.36 - sparkIntensity * 0.04
       if (ambientShade > 0.01) {
         frontCtx!.fillStyle = `rgba(2, 6, 14, ${Math.max(0, ambientShade).toFixed(3)})`
         frontCtx!.fillRect(0, 0, vw, vh)
@@ -665,23 +665,26 @@ const SubwayScene = ({
     }
   }, [])
 
+  const canvasBackdropClass = ambientOnly ? 'blur-[6px] scale-[1.03] brightness-[0.72]' : ''
+
   return (
     <div
       ref={wrapperRef}
       data-testid="subway-scene"
       data-parallax={resolvedParallax ? 'on' : 'off'}
+      data-ambient={ambientOnly ? 'true' : undefined}
       className={`relative overflow-hidden bg-[#04060a] ${className}`}
     >
       <canvas
         ref={backCanvasRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 h-full w-full"
+        className={`pointer-events-none absolute inset-0 z-0 h-full w-full ${canvasBackdropClass}`}
       />
       <div className="relative h-full w-full">{children}</div>
       <canvas
         ref={frontCanvasRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-20 h-full w-full"
+        className={`pointer-events-none absolute inset-0 z-20 h-full w-full ${canvasBackdropClass}`}
       />
     </div>
   )
