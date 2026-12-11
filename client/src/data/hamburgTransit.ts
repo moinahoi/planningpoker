@@ -10,6 +10,7 @@ export type AvatarId =
   | 'taptoni'
   | 'schwarzfahrer'
   | 'sam'
+  | 'franzbroetchen'
 
 export interface AvatarDefinition {
   id: AvatarId
@@ -111,6 +112,14 @@ export const AVATARS: readonly AvatarDefinition[] = [
     tagline: '„2048-Bit-Signatur in 0,4 ms — ohne mein Siegel fährt hier nichts.“',
     accent: '#10b981',
     badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
+  },
+  {
+    id: 'franzbroetchen',
+    name: 'Franzi-Franzbrötchen',
+    role: 'Zimt-Legende',
+    tagline: '„Warm, klebrig, extra Zimt — ohne mich startet kein Sprint!“',
+    accent: '#d97706',
+    badgeClass: 'bg-amber-600/20 text-amber-200 border-amber-500/45',
   },
 ] as const
 

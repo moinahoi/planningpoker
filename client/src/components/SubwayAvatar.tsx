@@ -107,6 +107,7 @@ const SubwayAvatar = ({
       {id === 'taptoni' && <TapToniArt uid={uid} animated={animated && !isBadge} />}
       {id === 'schwarzfahrer' && <SchwarzfahrerArt uid={uid} animated={animated && !isBadge} />}
       {id === 'sam' && <SamArt uid={uid} animated={animated && !isBadge} />}
+      {id === 'franzbroetchen' && <FranzbroetchenArt uid={uid} animated={animated && !isBadge} />}
     </svg>
   )
 }
@@ -2255,6 +2256,195 @@ function SamArt({ uid, animated }: { uid: string; animated: boolean }) {
             SEAL ✓
           </text>
         </g>
+      </g>
+    </g>
+  )
+}
+
+/* -------------------------------------------------------------------------- */
+/* 12. FRANZI-FRANZBRÖTCHEN — Warme Hamburger Zimt-Blätterteig-Legende        */
+/* -------------------------------------------------------------------------- */
+function FranzbroetchenArt({ uid, animated }: { uid: string; animated: boolean }) {
+  return (
+    <g>
+      <defs>
+        <radialGradient id={`${uid}-fb-crust`} cx="0.38" cy="0.32" r="0.72">
+          <stop offset="0%" stopColor="#fde68a" />
+          <stop offset="32%" stopColor="#f59e0b" />
+          <stop offset="70%" stopColor="#b45309" />
+          <stop offset="100%" stopColor="#6b2b0a" />
+        </radialGradient>
+        <linearGradient id={`${uid}-fb-cinnamon`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#92400e" />
+          <stop offset="55%" stopColor="#5c2107" />
+          <stop offset="100%" stopColor="#351103" />
+        </linearGradient>
+        <linearGradient id={`${uid}-fb-bag`} x1="0" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stopColor="#fffbeb" />
+          <stop offset="100%" stopColor="#e7d3b0" />
+        </linearGradient>
+      </defs>
+
+      {/* Warm rising cinnamon-bakery aroma steam wisps */}
+      <g
+        fill="none"
+        stroke="#fef3c7"
+        strokeWidth="2.8"
+        strokeLinecap="round"
+        opacity="0.62"
+        className={animated ? 'avatar-led-pulse' : ''}
+      >
+        <path d="M84 44 Q77 32 85 22" />
+        <path d="M110 38 Q117 25 109 15" />
+        <path d="M136 44 Q143 32 135 22" />
+      </g>
+
+      {/* Stubby bouncy legs & caramel-cream sneakers */}
+      <g>
+        <path d="M78 192 L74 228 L98 228 L100 192 Z" fill="#78350f" stroke="#1c0d04" strokeWidth="2.6" />
+        <path d="M120 192 L122 228 L146 228 L142 192 Z" fill="#5c2107" stroke="#1c0d04" strokeWidth="2.6" />
+        {/* Left sneaker */}
+        <path d="M54 233 C54 225 68 222 98 225 L100 246 L50 246 Z" fill="#d97706" stroke="#1c0d04" strokeWidth="2.5" />
+        <path d="M50 241 L100 241 L99 248 L51 248 Z" fill="#fef3c7" stroke="#451a03" strokeWidth="1.4" />
+        {/* Right sneaker */}
+        <path d="M166 233 C166 225 152 222 122 225 L120 246 L170 246 Z" fill="#b45309" stroke="#1c0d04" strokeWidth="2.5" />
+        <path d="M120 241 L170 241 L169 248 L121 248 Z" fill="#fde68a" stroke="#451a03" strokeWidth="1.4" />
+      </g>
+
+      {/* Left arm holding classic striped Hamburg paper bakery bag ("ZIMT!") */}
+      <g>
+        <path d="M46 138 C24 142 20 162 34 172" fill="none" stroke="#1c0d04" strokeWidth="15" strokeLinecap="round" />
+        <path d="M46 138 C24 142 20 162 34 172" fill="none" stroke="#b45309" strokeWidth="9" strokeLinecap="round" />
+        <g transform="translate(8 148) rotate(-10)">
+          <path d="M2 8 L32 4 L36 38 L6 42 Z" fill={`url(#${uid}-fb-bag)`} stroke="#5c2107" strokeWidth="2" strokeLinejoin="round" />
+          <path d="M2 8 L8 2 L14 7 L20 1 L26 6 L32 4" fill="none" stroke="#5c2107" strokeWidth="1.8" strokeLinejoin="round" />
+          <rect x="7" y="17" width="23" height="10" rx="1.5" fill="#dc2626" opacity="0.88" />
+          <text x="18.5" y="24.5" textAnchor="middle" fontSize="6" fontWeight="900" fill="#fef3c7" fontFamily="monospace">
+            ZIMT!
+          </text>
+        </g>
+        <circle cx="34" cy="171" r="8.5" fill="#f59e0b" stroke="#1c0d04" strokeWidth="2.2" />
+      </g>
+
+      {/* Right arm giving a cheerful warm greeting wave */}
+      <g className={animated ? 'avatar-bill-wag' : ''} style={{ transformOrigin: '174px 134px' }}>
+        <path d="M174 134 C194 126 202 108 195 94" fill="none" stroke="#1c0d04" strokeWidth="15" strokeLinecap="round" />
+        <path d="M174 134 C194 126 202 108 195 94" fill="none" stroke="#d97706" strokeWidth="9" strokeLinecap="round" />
+        <circle cx="194" cy="90" r="9.5" fill="#fef3c7" stroke="#1c0d04" strokeWidth="2.3" />
+        <ellipse cx="186" cy="87" rx="3.8" ry="2.8" fill="#fde68a" stroke="#1c0d04" strokeWidth="1.5" />
+      </g>
+
+      {/* Iconic Squashed-Pinched Double-Spiral Hamburg Franzbrötchen Pastry Body */}
+      <g>
+        {/* Outer caramelized flaky pastry silhouette (distinctive pinched center + two swirled wings) */}
+        <path
+          d="M36 122 C28 84 48 54 78 52 C92 51 102 62 110 62 C118 62 128 51 142 52 C172 54 192 84 184 122 C192 158 176 192 146 196 C128 198 118 188 110 188 C102 188 92 198 74 196 C44 192 28 158 36 122 Z"
+          fill={`url(#${uid}-fb-crust)`}
+          stroke="#1c0d04"
+          strokeWidth="3.4"
+          strokeLinejoin="round"
+        />
+
+        {/* Deep caramelized cinnamon-sugar double spirals on left & right wings */}
+        <path
+          d="M72 72 C48 76 42 106 54 136 C64 162 88 176 92 152 C94 136 78 124 68 134 C60 142 66 154 76 150"
+          fill="none"
+          stroke={`url(#${uid}-fb-cinnamon)`}
+          strokeWidth="9"
+          strokeLinecap="round"
+        />
+        <path
+          d="M148 72 C172 76 178 106 166 136 C156 162 132 176 128 152 C126 136 142 124 152 134 C160 142 154 154 144 150"
+          fill="none"
+          stroke={`url(#${uid}-fb-cinnamon)`}
+          strokeWidth="9"
+          strokeLinecap="round"
+        />
+
+        {/* Lighter flaky laminated butter-pastry ridges tracing each swirl */}
+        <path
+          d="M71 67 C45 72 37 104 49 138 C58 164 82 181 95 162"
+          fill="none"
+          stroke="#fde68a"
+          strokeWidth="2.8"
+          opacity="0.72"
+          strokeLinecap="round"
+        />
+        <path
+          d="M149 67 C175 72 183 104 171 138 C162 164 138 181 125 162"
+          fill="none"
+          stroke="#fde68a"
+          strokeWidth="2.8"
+          opacity="0.65"
+          strokeLinecap="round"
+        />
+
+        {/* Classic wooden-spoon center pinch crease (defining hallmark of a real Hamburg Franzbrötchen!) */}
+        <path d="M110 64 L110 185" stroke="#451a03" strokeWidth="4" opacity="0.45" strokeLinecap="round" />
+        <path d="M104 176 Q110 186 116 176" fill="none" stroke="#451a03" strokeWidth="2.5" opacity="0.6" />
+
+        {/* Glossy caramelized sticky sugar glaze highlights */}
+        <path d="M56 64 Q72 56 88 64" fill="none" stroke="#fffbeb" strokeWidth="3.2" opacity="0.62" strokeLinecap="round" />
+        <path d="M132 64 Q148 56 164 64" fill="none" stroke="#fffbeb" strokeWidth="2.8" opacity="0.52" strokeLinecap="round" />
+        {/* Sparkling coarse sugar & cinnamon crystals */}
+        <g fill="#fffbeb" opacity="0.9">
+          <rect x="52" y="96" width="3.5" height="3.5" rx="0.8" transform="rotate(20 52 96)" />
+          <rect x="64" y="168" width="3.2" height="3.2" rx="0.8" transform="rotate(-15 64 168)" />
+          <rect x="160" y="98" width="3.5" height="3.5" rx="0.8" transform="rotate(32 160 98)" />
+          <rect x="150" y="166" width="3.2" height="3.2" rx="0.8" transform="rotate(14 150 166)" />
+          <rect x="108" y="160" width="3" height="3" rx="0.8" transform="rotate(45 108 160)" />
+        </g>
+
+        {/* Cool cyan subway rim light on right pastry edge */}
+        <path d="M179 84 C189 116 187 152 174 178" fill="none" stroke="#38bdf8" strokeWidth="3" opacity="0.45" strokeLinecap="round" />
+      </g>
+
+      {/* Adorable Expressive Pastry Face centered cleanly inside badge crop */}
+      <g>
+        {/* Warm golden face medallion */}
+        <ellipse cx="110" cy="112" rx="44" ry="34" fill="#f59e0b" opacity="0.92" />
+        <ellipse cx="110" cy="108" rx="38" ry="26" fill="#fbbf24" opacity="0.65" />
+
+        {/* Cute rosy cinnamon-blush cheeks */}
+        <ellipse cx="80" cy="118" rx="9" ry="5.5" fill="#f43f5e" opacity="0.52" />
+        <ellipse cx="140" cy="118" rx="9" ry="5.5" fill="#f43f5e" opacity="0.52" />
+        <circle cx="77" cy="116" r="2" fill="#ffe4e6" opacity="0.85" />
+        <circle cx="137" cy="116" r="2" fill="#ffe4e6" opacity="0.85" />
+
+        {/* Big twinkling joyful eyes with subtle lashes */}
+        <g className={animated ? 'avatar-blink' : ''} style={{ transformOrigin: '110px 104px' }}>
+          <ellipse cx="92" cy="104" rx="7.2" ry="7.8" fill="#1c0d04" />
+          <ellipse cx="128" cy="104" rx="7.2" ry="7.8" fill="#1c0d04" />
+          <circle cx="89.5" cy="101" r="2.8" fill="#ffffff" />
+          <circle cx="125.5" cy="101" r="2.8" fill="#ffffff" />
+          <circle cx="94.5" cy="106.5" r="1.3" fill="#fde68a" />
+          <circle cx="130.5" cy="106.5" r="1.3" fill="#fde68a" />
+          {/* Playful lashes */}
+          <path d="M84 98 L80 95 M136 98 L140 95" stroke="#1c0d04" strokeWidth="2" strokeLinecap="round" />
+        </g>
+
+        {/* Happy arched brows */}
+        <path d="M83 91 Q92 86 101 91" fill="none" stroke="#5c2107" strokeWidth="2.6" strokeLinecap="round" />
+        <path d="M119 91 Q128 86 137 91" fill="none" stroke="#5c2107" strokeWidth="2.6" strokeLinecap="round" />
+
+        {/* Joyful open grin with tiny cinnamon-glaze sparkle */}
+        <path
+          d="M93 118 Q110 139 127 118 Z"
+          fill="#7f1d1d"
+          stroke="#1c0d04"
+          strokeWidth="2.4"
+          strokeLinejoin="round"
+        />
+        <path d="M96 119 L124 119 L121 124 L99 124 Z" fill="#fffbeb" />
+        <path d="M102 128 Q110 124 118 128 Q110 134 102 128 Z" fill="#fb7185" />
+      </g>
+
+      {/* Cute tilted "MOIN!" bakery sticker on upper-left swirl */}
+      <g transform="translate(52 46) rotate(-14)">
+        <rect width="34" height="14" rx="3.5" fill="#fef3c7" stroke="#78350f" strokeWidth="1.6" />
+        <text x="17" y="10" textAnchor="middle" fontSize="7.4" fontWeight="900" fill="#78350f" fontFamily="monospace">
+          MOIN!
+        </text>
       </g>
     </g>
   )

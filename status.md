@@ -20,6 +20,7 @@ Fortlaufende Übersicht aller Features und Änderungen über Sessions hinweg.
 | Fahrgast-Limit still auf 20 erhöhen | Server / `hamburgTransit`, UI | Erledigt | `MAX_PLAYERS` auf 20 erhöht, 20 Waggon-Positionen ergänzt, alle schriftlichen Limit-Hinweise aus der UI entfernt |
 | Zahnrädchen-Einstellungsmenü im Spiel | UI / `GameRoom`, `parallax` | Erledigt | Ton und Parallax-Effekt über Zahnrad-Popover im Spiel umschaltbar und im `localStorage` gespeichert |
 | Eigene Schätz-Metrik (Name & Werte) | Server / `HomePage`, `GameRoom` | Erledigt | Freier Metrik-Name und eigene Kartenwerte (numerisch oder ordinal) beim Spielstart angebbar inkl. Live-Vorschau |
+| Avatar „Franzi-Franzbrötchen“ | Avatare / `SubwayAvatar`, Server | Erledigt | Hamburger Zimt-Blätterteig-Legende mit Doppel-Spirale, Bäckereitüte & Dampfwolke (`franzbroetchen`) |
 
 ## 2026-12-07
 

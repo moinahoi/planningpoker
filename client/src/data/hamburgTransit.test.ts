@@ -13,7 +13,7 @@ import {
 
 describe('hamburgTransit domain helpers', () => {
   test('provides distinct avatars and normalizes invalid ids to dealer', () => {
-    expect(AVATARS).toHaveLength(11)
+    expect(AVATARS).toHaveLength(12)
     expect(new Set(AVATARS.map((a) => a.id)).size).toBe(AVATARS.length)
     expect(normalizeAvatar('spinner')).toBe('spinner')
     expect(normalizeAvatar('parkandride')).toBe('parkandride')
@@ -22,6 +22,7 @@ describe('hamburgTransit domain helpers', () => {
     expect(normalizeAvatar('taptoni')).toBe('taptoni')
     expect(normalizeAvatar('schwarzfahrer')).toBe('schwarzfahrer')
     expect(normalizeAvatar('sam')).toBe('sam')
+    expect(normalizeAvatar('franzbroetchen')).toBe('franzbroetchen')
     expect(normalizeAvatar('nope')).toBe('dealer')
     expect(normalizeAvatar(undefined)).toBe('dealer')
   })
