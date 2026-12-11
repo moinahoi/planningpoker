@@ -669,6 +669,134 @@ function drawHafenCityExhibitionPoster(
   ctx.restore()
 }
 
+function drawNeonHeart(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  scale: number,
+  angle: number,
+  color: string,
+): void {
+  const traceHeart = () => {
+    ctx.beginPath()
+    ctx.moveTo(0, 14)
+    ctx.bezierCurveTo(-24, -2, -26, -24, -12, -26)
+    ctx.bezierCurveTo(-3, -27, 0, -18, 0, -14)
+    ctx.bezierCurveTo(0, -18, 3, -27, 12, -26)
+    ctx.bezierCurveTo(26, -24, 24, -2, 0, 14)
+    ctx.closePath()
+  }
+
+  ctx.save()
+  ctx.translate(cx, cy)
+  ctx.rotate(angle)
+  ctx.scale(scale, scale)
+
+  // Soft additive pink/crimson neon wall bloom
+  ctx.save()
+  ctx.globalCompositeOperation = 'lighter'
+  const bloom = ctx.createRadialGradient(0, -4, 4, 0, -4, 44)
+  bloom.addColorStop(0, color)
+  bloom.addColorStop(0.45, color)
+  bloom.addColorStop(1, 'rgba(0,0,0,0)')
+  ctx.globalAlpha = 0.42
+  ctx.fillStyle = bloom
+  ctx.beginPath()
+  ctx.arc(0, -4, 44, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.restore()
+
+  // Subtle dark mounting brackets & power lead
+  ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)'
+  ctx.lineWidth = 2.4
+  ctx.beginPath()
+  ctx.moveTo(0, 14)
+  ctx.lineTo(0, 26)
+  ctx.stroke()
+
+  // Outer glowing neon glass tube
+  ctx.lineJoin = 'round'
+  ctx.lineCap = 'round'
+  ctx.strokeStyle = color
+  ctx.lineWidth = 7.5
+  ctx.globalAlpha = 0.55
+  traceHeart()
+  ctx.stroke()
+
+  ctx.lineWidth = 4.2
+  ctx.globalAlpha = 0.95
+  traceHeart()
+  ctx.stroke()
+
+  // Hot luminous white-pink inner filament core
+  ctx.strokeStyle = '#fff1f7'
+  ctx.lineWidth = 1.7
+  ctx.globalAlpha = 1
+  traceHeart()
+  ctx.stroke()
+  ctx.restore()
+}
+
+function drawKiezWayfindingSign(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  topLabel: string,
+  bottomLabel: string,
+  arrowTop: string,
+  arrowBottom: string,
+): void {
+  ctx.save()
+  // Drop shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.62)'
+  traceRoundedRect(ctx, x + 4, y + 6, w, h, 5)
+  ctx.fill()
+
+  // Dark Hamburg HVV exit signboard frame
+  ctx.fillStyle = '#0c1b33'
+  traceRoundedRect(ctx, x, y, w, h, 5)
+  ctx.fill()
+  ctx.strokeStyle = '#f8fafc'
+  ctx.lineWidth = 2
+  ctx.stroke()
+
+  // Divider line
+  ctx.fillStyle = 'rgba(248, 250, 252, 0.22)'
+  ctx.fillRect(x + 8, y + h / 2, w - 16, 1.4)
+
+  // Top row: Reeperbahn exit direction (classic HVV yellow)
+  ctx.fillStyle = '#facc15'
+  ctx.font = '900 13px "DIN Alternate", system-ui, sans-serif'
+  ctx.textAlign = 'left'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(arrowTop, x + 10, y + h * 0.27)
+  ctx.fillStyle = '#fef08a'
+  ctx.fillText(topLabel, x + 28, y + h * 0.27, w - 38)
+
+  // Bottom row: Kiez-Penny direction with iconic red-yellow PENNY badge
+  ctx.fillStyle = '#facc15'
+  ctx.fillText(arrowBottom, x + 10, y + h * 0.74)
+  ctx.fillStyle = '#dc2626'
+  traceRoundedRect(ctx, x + 28, y + h * 0.74 - 9, 44, 18, 3)
+  ctx.fill()
+  ctx.fillStyle = '#facc15'
+  ctx.font = '900 9.5px system-ui, sans-serif'
+  ctx.textAlign = 'center'
+  ctx.fillText('PENNY', x + 50, y + h * 0.74 + 0.5)
+
+  ctx.fillStyle = '#f8fafc'
+  ctx.font = '800 11.5px "DIN Alternate", system-ui, sans-serif'
+  ctx.textAlign = 'left'
+  ctx.fillText(bottomLabel, x + 78, y + h * 0.74 + 0.5, w - 86)
+
+  // Subtle overhead glass gloss
+  ctx.fillStyle = 'rgba(255,255,255,0.12)'
+  ctx.fillRect(x + 3, y + 3, w - 6, h * 0.24)
+  ctx.restore()
+}
+
 /** Pre-bakes a richly textured, heavily graffiti-covered Hamburg U-Bahn station platform once. */
 export function getBakedStation(station: HamburgStation): HTMLCanvasElement {
   const cached = stationCache.get(station.id)
@@ -679,6 +807,7 @@ export function getBakedStation(station: HamburgStation): HTMLCanvasElement {
   const [canvas, ctx] = makeCanvas(W, H)
   const rng = mulberry32(station.seed)
   const isHafenCity = station.id === 'hafencity'
+  const isStPauli = station.id === 'st-pauli'
 
   const wallTop = Math.round(H * 0.12)
   const wallBot = Math.round(H * 0.66)
@@ -977,6 +1106,20 @@ export function getBakedStation(station: HamburgStation): HTMLCanvasElement {
   if (isHafenCity) {
     drawHafenCityExhibitionPoster(ctx, 294, 298, 152, 100, 'bauhaus')
     drawHafenCityExhibitionPoster(ctx, 1154, 298, 152, 100, 'wireframe')
+  } else if (isStPauli) {
+    // Authentic Kiez exit wayfinding signs to Reeperbahn & Kiez-Penny + shifted ad lightboxes
+    drawKiezWayfindingSign(ctx, 294, 250, 212, 58, 'Reeperbahn', 'Kiez-Penny (24/7)', '←', '→')
+    drawKiezWayfindingSign(ctx, 1094, 250, 212, 58, 'Reeperbahn · Kiez', 'Kiez-Penny', '↗', '←')
+    drawAdBox(294, 326, 148, 96, station.adTitle, station.adCopy)
+    drawAdBox(1158, 326, 148, 96, 'KIEZ-TIPP', 'Erst zum Penny, dann Sprint-Review!')
+
+    // Glowing Kiez neon hearts visible through all windows and open doors
+    drawNeonHeart(ctx, 130, 300, 1.05, -0.1, '#ff2e93')
+    drawNeonHeart(ctx, 488, 358, 0.92, 0.12, '#ff3b5c')
+    drawNeonHeart(ctx, 646, 308, 0.95, -0.08, '#ff2e93')
+    drawNeonHeart(ctx, 954, 308, 0.95, 0.08, '#e879f9')
+    drawNeonHeart(ctx, 1112, 358, 0.92, -0.12, '#ff3b5c')
+    drawNeonHeart(ctx, 1472, 300, 1.05, 0.1, '#ff2e93')
   } else {
     drawAdBox(294, 286, 148, 96, station.adTitle, station.adCopy)
     drawAdBox(1158, 286, 148, 96, 'ABONNIEREN?', 'Großbereich AB jetzt auch für Bugs.')

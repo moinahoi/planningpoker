@@ -25,6 +25,7 @@ Fortlaufende Übersicht aller Features und Änderungen über Sessions hinweg.
 | `README.md` aufräumen & aktualisieren | Doku / `README.md` | Erledigt | Verschlankt, Deployment/Coolify/Project-Structure/CI-Badge entfernt, Features (12 Avatare, Metriken, Settings) & `?parallax`-Query-Parameter dokumentiert |
 | Start-Screen Hintergrund verschwommen & dunkler | UI / `SubwayScene` | Erledigt | `ambientOnly`-Modus erhält weichen 6px-Blur (`scale-[1.03]`), geringere Helligkeit und stärkeres Abdunkeln |
 | Station HafenCity Univ. Architektur-Redesign | Grafik / `subwayTextures` | Erledigt | Cleanere Metall-Kassettenwände ohne Graffiti, HCU-Architektur-/Kunst-Ausstellungsposter und 6 große bunte Decken-Lampenkuben |
+| Station St. Pauli Kiez-Gimmicks | Grafik / `subwayTextures` | Erledigt | Leuchtende Neon-Herzen entlang der Wand sowie HVV-Weghinweise zu Reeperbahn & Kiez-Penny |
 
 ## 2026-12-07
 
