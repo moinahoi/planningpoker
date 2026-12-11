@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useLocation, useNavigate, useParams } from 'react-router'
 import SubwayAvatar from '../components/SubwayAvatar'
 import SubwayScene from '../components/SubwayScene'
+import { getParallaxSearch, isParallaxEnabled } from '../utils/parallax'
 import {
   AVATARS,
   AVATAR_MAP,
@@ -14,8 +15,16 @@ import {
 
 const HomePage = () => {
   const navigate = useNavigate()
+  const location = useLocation()
   // Set when opened via an invite link (/invite/:gameId)
   const { gameId: paramGameId } = useParams<{ gameId: string }>()
+  const parallaxSearch = getParallaxSearch(location.search)
+  const parallaxEnabled = isParallaxEnabled(
+    location.search,
+    typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
   const [isCreating, setIsCreating] = useState(false)
   const [playerName, setPlayerName] = useState(() => localStorage.getItem('playerName') ?? '')
   const [selectedAvatar, setSelectedAvatar] = useState<AvatarId>(
@@ -29,7 +38,7 @@ const HomePage = () => {
   const enterGame = (gameId: string) => {
     localStorage.setItem('playerName', playerName.trim())
     saveStoredAvatar(selectedAvatar)
-    navigate(`/game/${gameId}`)
+    navigate(`/game/${gameId}${parallaxSearch}`)
   }
 
   const nameMissing = () => {
@@ -66,9 +75,9 @@ const HomePage = () => {
   // Returning passengers with BOTH name and avatar saved skip the invite form automatically.
   useEffect(() => {
     if (paramGameId && localStorage.getItem('playerName')?.trim() && getStoredAvatar()) {
-      navigate(`/game/${paramGameId}`)
+      navigate(`/game/${paramGameId}${parallaxSearch}`)
     }
-  }, [paramGameId, navigate])
+  }, [paramGameId, parallaxSearch, navigate])
 
   const handleAvatarSelect = (id: AvatarId) => {
     setSelectedAvatar(id)
@@ -76,7 +85,13 @@ const HomePage = () => {
   }
 
   return (
-    <SubwayScene stationIndex={initialStationIndex} revealed={false} ambientOnly className="min-h-screen w-full">
+    <SubwayScene
+      stationIndex={initialStationIndex}
+      revealed={false}
+      ambientOnly
+      parallaxEnabled={parallaxEnabled}
+      className="min-h-screen w-full"
+    >
       <div className="relative z-30 flex min-h-screen flex-col items-center justify-center p-4 py-8">
         <div className="w-full max-w-3xl">
           {/* Iconic Hamburg U-Bahn Enamel Station Header */}

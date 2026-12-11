@@ -1,11 +1,12 @@
 import { useState, useEffect, useCallback, useRef, type CSSProperties } from 'react'
-import { useParams, useNavigate } from 'react-router'
+import { useLocation, useParams, useNavigate } from 'react-router'
 import { io, Socket } from 'socket.io-client'
 import EmojiLauncher from '../components/EmojiLauncher'
 import EmojiThrowOverlay, { type EmojiThrowOverlayHandle } from '../components/EmojiThrowOverlay'
 import SubwayAvatar from '../components/SubwayAvatar'
 import SubwayScene from '../components/SubwayScene'
 import { PRESET_EMOJIS } from '../data/emojiPalette'
+import { getParallaxSearch, isParallaxEnabled } from '../utils/parallax'
 import {
   AVATARS,
   DEFAULT_AVATAR,
@@ -51,7 +52,15 @@ interface HitFeedback {
 
 const GameRoom = () => {
   const { gameId } = useParams<{ gameId: string }>()
+  const location = useLocation()
   const navigate = useNavigate()
+  const parallaxSearch = getParallaxSearch(location.search)
+  const parallaxEnabled = isParallaxEnabled(
+    location.search,
+    typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
   const [socket, setSocket] = useState<Socket | null>(null)
   const [gameState, setGameState] = useState<GameState | null>(null)
   const [playerName] = useState(() => localStorage.getItem('playerName') ?? '')
@@ -204,11 +213,11 @@ const GameRoom = () => {
   // Check that the game exists, then connect and join with persisted name + avatar.
   useEffect(() => {
     if (!gameId) {
-      navigate('/', { replace: true })
+      navigate(`/${parallaxSearch}`, { replace: true })
       return
     }
     if (!playerName.trim()) {
-      navigate(`/invite/${encodeURIComponent(gameId)}`, { replace: true })
+      navigate(`/invite/${encodeURIComponent(gameId)}${parallaxSearch}`, { replace: true })
       return
     }
 
@@ -264,7 +273,7 @@ const GameRoom = () => {
       cancelled = true
       connection?.disconnect()
     }
-  }, [gameId, playerName, navigate, getPlayerCenter])
+  }, [gameId, playerName, parallaxSearch, navigate, getPlayerCenter])
 
   // Subtle Hamburg U-Bahn door chime & traction-motor cues
   useEffect(() => {
@@ -343,7 +352,7 @@ const GameRoom = () => {
           <h1 className="mb-2 text-2xl font-black text-red-300">Halt vor Signal</h1>
           <p className="mb-6 text-sm text-slate-300">{error}</p>
           <button
-            onClick={() => navigate('/')}
+            onClick={() => navigate(`/${parallaxSearch}`)}
             className="cursor-pointer rounded-xl bg-amber-400 px-5 py-2.5 text-sm font-black text-slate-950 transition hover:bg-amber-300"
           >
             Zurück zum Bahnsteig
@@ -480,7 +489,7 @@ const GameRoom = () => {
             <span aria-hidden="true" className="h-5 w-px bg-slate-500/35" />
 
             <button
-              onClick={() => navigate('/')}
+              onClick={() => navigate(`/${parallaxSearch}`)}
               className="cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-200 transition hover:bg-white/10 hover:text-white"
             >
               Neuer Zug
@@ -535,6 +544,7 @@ const GameRoom = () => {
           stationIndex={stationIdx}
           revealed={gameState.revealed}
           countdown={gameState.countdown}
+          parallaxEnabled={parallaxEnabled}
           className="h-full w-full flex-1"
         >
           {/* Diegetic Center Zugzielanzeiger & Tunnel Score Display (crisp z-30 above atmospheric shafts!) */}

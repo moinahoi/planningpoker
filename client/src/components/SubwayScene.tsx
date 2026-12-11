@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { getStation } from '../data/hamburgTransit'
+import { isParallaxEnabled } from '../utils/parallax'
 import {
   BAKE_HEIGHT,
   BAKE_WIDTH,
@@ -20,6 +21,7 @@ interface SubwaySceneProps {
   revealed: boolean
   countdown?: number | null
   ambientOnly?: boolean
+  parallaxEnabled?: boolean
   className?: string
   children?: ReactNode
 }
@@ -66,6 +68,7 @@ const SubwayScene = ({
   revealed,
   countdown = null,
   ambientOnly = false,
+  parallaxEnabled,
   className = '',
   children,
 }: SubwaySceneProps) => {
@@ -73,11 +76,31 @@ const SubwayScene = ({
   const backCanvasRef = useRef<HTMLCanvasElement | null>(null)
   const frontCanvasRef = useRef<HTMLCanvasElement | null>(null)
 
+  const reducedMotionDefault =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const resolvedParallax =
+    parallaxEnabled ??
+    isParallaxEnabled(typeof window !== 'undefined' ? window.location.search : '', reducedMotionDefault)
+
   // Live prop state read by the 60fps requestAnimationFrame loop without tearing down canvases.
-  const propsRef = useRef({ stationIndex, revealed, countdown, ambientOnly })
+  const propsRef = useRef({
+    stationIndex,
+    revealed,
+    countdown,
+    ambientOnly,
+    parallaxActive: resolvedParallax,
+  })
   useEffect(() => {
-    propsRef.current = { stationIndex, revealed, countdown, ambientOnly }
-  }, [stationIndex, revealed, countdown, ambientOnly])
+    propsRef.current = {
+      stationIndex,
+      revealed,
+      countdown,
+      ambientOnly,
+      parallaxActive: resolvedParallax,
+    }
+  }, [stationIndex, revealed, countdown, ambientOnly, resolvedParallax])
 
   useEffect(() => {
     const wrapper = wrapperRef.current
@@ -159,7 +182,11 @@ const SubwayScene = ({
     ro?.observe(wrapper)
 
     const onPointerMove = (event: PointerEvent) => {
-      if (reducedMotion) return
+      if (!propsRef.current.parallaxActive) {
+        targetPx = 0
+        targetPy = 0
+        return
+      }
       const rect = wrapper.getBoundingClientRect()
       if (rect.width <= 0 || rect.height <= 0) return
       targetPx = ((event.clientX - rect.left) / rect.width - 0.5) * 2
@@ -266,9 +293,16 @@ const SubwayScene = ({
       }
       sparkIntensity = Math.max(0, sparkIntensity - dt * 5.5)
 
-      // Smooth pointer parallax
-      px += (targetPx - px) * Math.min(1, dt * 5.5)
-      py += (targetPy - py) * Math.min(1, dt * 5.5)
+      // Smooth pointer parallax (disabled cleanly when parallax is turned off)
+      if (state.parallaxActive) {
+        px += (targetPx - px) * Math.min(1, dt * 5.5)
+        py += (targetPy - py) * Math.min(1, dt * 5.5)
+      } else {
+        targetPx = 0
+        targetPy = 0
+        px = 0
+        py = 0
+      }
       wrapper.style.setProperty('--px', px.toFixed(3))
       wrapper.style.setProperty('--py', py.toFixed(3))
       wrapper.dataset.phase = phase
@@ -302,8 +336,8 @@ const SubwayScene = ({
       backCtx!.fillRect(0, 0, vw, vh)
 
       backCtx!.save()
-      // Overscale slightly (1.035) so mouse parallax & train shake never reveal bare edges
-      const zoom = 1.038
+      // Overscale slightly so mouse parallax & train shake never reveal bare edges
+      const zoom = state.parallaxActive ? 1.038 : 1.015
       const baseOx = vw / 2 - (cov.dw * zoom) / 2 + shakeX
       const baseOy = vh / 2 - (cov.dh * zoom) / 2 + shakeY
       const s = cov.scale * zoom
@@ -635,6 +669,7 @@ const SubwayScene = ({
     <div
       ref={wrapperRef}
       data-testid="subway-scene"
+      data-parallax={resolvedParallax ? 'on' : 'off'}
       className={`relative overflow-hidden bg-[#04060a] ${className}`}
     >
       <canvas

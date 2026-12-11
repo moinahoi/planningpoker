@@ -46,9 +46,9 @@ function state(cards: Record<string, Card>, extra: object = {}) {
 
 const InviteStub = () => <p>invite {useParams().gameId}</p>
 
-function renderRoom() {
+function renderRoom(path = '/game/g1') {
   return render(
-    <MemoryRouter initialEntries={['/game/g1']}>
+    <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path="/" element={<p>home page</p>} />
         <Route path="/invite/:gameId" element={<InviteStub />} />
@@ -58,12 +58,13 @@ function renderRoom() {
   )
 }
 
-async function enterRoom(initial = state({ me: null, bob: null })) {
-  renderRoom()
+async function enterRoom(initial = state({ me: null, bob: null }), path = '/game/g1') {
+  const view = renderRoom(path)
   await screen.findByText('Verbinde mit Stellwerk…')
   await vi.waitFor(() => expect(fake.handlers.connect).toBeDefined())
   await server('connect')
   await server('game-updated', initial)
+  return view
 }
 
 beforeEach(() => {
@@ -216,6 +217,15 @@ describe('GameRoom: header actions & avatar switcher', () => {
     fireEvent.click(screen.getByTitle('Ton ausschalten'))
     expect(localStorage.getItem('soundEnabled')).toBe('false')
     expect(screen.getByTitle('Ton einschalten')).toBeTruthy()
+  })
+
+  test('toggles parallax effect via URL query parameter', async () => {
+    const first = await enterRoom(state({ me: null, bob: null }), '/game/g1?parallax=0')
+    expect(screen.getByTestId('subway-scene').getAttribute('data-parallax')).toBe('off')
+    first.unmount()
+
+    await enterRoom(state({ me: null, bob: null }), '/game/g1?parallax=1')
+    expect(screen.getByTestId('subway-scene').getAttribute('data-parallax')).toBe('on')
   })
 })
 

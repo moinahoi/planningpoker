@@ -8,6 +8,7 @@ Fortlaufende Übersicht aller Features und Änderungen über Sessions hinweg.
 | --- | --- | --- | --- |
 | `test-assets` in `.gitignore` aufnehmen | Repo / `.gitignore` | Erledigt | Lokale Referenz-Assets unter `/test-assets` werden von Git ignoriert |
 | Zufällige Starthaltestelle | Server / `HomePage` | Erledigt | Neue Spiele starten an einer zufälligen Hamburger Station (`crypto.randomInt`), auch die Startseite wählt zufällig |
+| Parallax per URL-Parameter steuern | UI / `SubwayScene`, `parallax` | Erledigt | `?parallax=0`/`off`/`false` schaltet Parallax aus, `?parallax=1`/`on`/`true` schaltet ein und bleibt bei interner Navigation erhalten |
 
 ## 2026-12-07
 
