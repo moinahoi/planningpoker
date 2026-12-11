@@ -230,11 +230,23 @@ describe('GameRoom: header actions & avatar switcher', () => {
     expect(fake.socket.disconnect).toHaveBeenCalled()
   })
 
-  test('sound toggle is remembered', async () => {
+  test('settings gear menu toggles sound and parallax and remembers both', async () => {
     await enterRoom()
-    fireEvent.click(screen.getByTitle('Ton ausschalten'))
+    fireEvent.click(screen.getByRole('button', { name: 'Einstellungen' }))
+
+    const soundSwitch = screen.getByRole('switch', { name: 'Ton' })
+    expect(soundSwitch.getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(soundSwitch)
     expect(localStorage.getItem('soundEnabled')).toBe('false')
-    expect(screen.getByTitle('Ton einschalten')).toBeTruthy()
+    expect(soundSwitch.getAttribute('aria-checked')).toBe('false')
+
+    const parallaxSwitch = screen.getByRole('switch', { name: 'Parallax-Effekt' })
+    expect(parallaxSwitch.getAttribute('aria-checked')).toBe('true')
+    expect(screen.getByTestId('subway-scene').getAttribute('data-parallax')).toBe('on')
+    fireEvent.click(parallaxSwitch)
+    expect(localStorage.getItem('parallaxEnabled')).toBe('false')
+    expect(parallaxSwitch.getAttribute('aria-checked')).toBe('false')
+    expect(screen.getByTestId('subway-scene').getAttribute('data-parallax')).toBe('off')
   })
 
   test('toggles parallax effect via URL query parameter', async () => {

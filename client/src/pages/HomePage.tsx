@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import SubwayAvatar from '../components/SubwayAvatar'
 import SubwayScene from '../components/SubwayScene'
-import { getParallaxSearch, isParallaxEnabled } from '../utils/parallax'
+import { getParallaxSearch, getStoredParallax, isParallaxEnabled } from '../utils/parallax'
 import {
   AVATARS,
   AVATAR_MAP,
@@ -27,6 +27,7 @@ const HomePage = () => {
     typeof window !== 'undefined' &&
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    getStoredParallax(),
   )
   const [isCreating, setIsCreating] = useState(false)
   const [playerName, setPlayerName] = useState(() => localStorage.getItem('playerName') ?? '')

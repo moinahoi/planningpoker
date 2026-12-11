@@ -6,7 +6,13 @@ import EmojiThrowOverlay, { type EmojiThrowOverlayHandle } from '../components/E
 import SubwayAvatar from '../components/SubwayAvatar'
 import SubwayScene from '../components/SubwayScene'
 import { PRESET_EMOJIS } from '../data/emojiPalette'
-import { getParallaxSearch, isParallaxEnabled } from '../utils/parallax'
+import {
+  getParallaxSearch,
+  getStoredParallax,
+  isParallaxEnabled,
+  parseParallaxParam,
+  saveStoredParallax,
+} from '../utils/parallax'
 import {
   AVATARS,
   DEFAULT_AVATAR,
@@ -56,12 +62,13 @@ const GameRoom = () => {
   const { gameId } = useParams<{ gameId: string }>()
   const location = useLocation()
   const navigate = useNavigate()
-  const parallaxSearch = getParallaxSearch(location.search)
-  const parallaxEnabled = isParallaxEnabled(
-    location.search,
+  const reducedMotion =
     typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const parallaxSearch = getParallaxSearch(location.search)
+  const [parallaxEnabled, setParallaxEnabled] = useState(() =>
+    isParallaxEnabled(location.search, reducedMotion, getStoredParallax()),
   )
   const [socket, setSocket] = useState<Socket | null>(null)
   const [gameState, setGameState] = useState<GameState | null>(null)
@@ -70,6 +77,7 @@ const GameRoom = () => {
     () => getStoredAvatar() ?? DEFAULT_AVATAR,
   )
   const [avatarMenuOpen, setAvatarMenuOpen] = useState(false)
+  const [settingsMenuOpen, setSettingsMenuOpen] = useState(false)
   const [selectedCard, setSelectedCard] = useState<CardValue | null>(null)
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
@@ -86,6 +94,7 @@ const GameRoom = () => {
   const [hitPlayers, setHitPlayers] = useState<Record<string, HitFeedback>>({})
   const playerRefs = useRef<Map<string, HTMLDivElement>>(new Map())
   const avatarMenuRef = useRef<HTMLDivElement | null>(null)
+  const settingsMenuRef = useRef<HTMLDivElement | null>(null)
   const overlayRef = useRef<EmojiThrowOverlayHandle | null>(null)
   const hitTimersRef = useRef<Map<string, number>>(new Map())
   const hoverCloseTimerRef = useRef<number | null>(null)
@@ -292,11 +301,41 @@ const GameRoom = () => {
     prevRevealedRef.current = gameState.revealed
   }, [gameState, isSoundEnabled])
 
+  // Close in-game settings popover on outside click / Escape
+  useEffect(() => {
+    if (!settingsMenuOpen) return
+    const handleDown = (event: MouseEvent) => {
+      if (settingsMenuRef.current && !settingsMenuRef.current.contains(event.target as Node)) {
+        setSettingsMenuOpen(false)
+      }
+    }
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSettingsMenuOpen(false)
+    }
+    document.addEventListener('mousedown', handleDown)
+    document.addEventListener('keydown', handleKey)
+    return () => {
+      document.removeEventListener('mousedown', handleDown)
+      document.removeEventListener('keydown', handleKey)
+    }
+  }, [settingsMenuOpen])
+
   const toggleSound = () =>
     setIsSoundEnabled((prev: boolean) => {
       localStorage.setItem('soundEnabled', JSON.stringify(!prev))
       return !prev
     })
+
+  const toggleParallax = () => {
+    const next = !parallaxEnabled
+    setParallaxEnabled(next)
+    saveStoredParallax(next)
+    if (parseParallaxParam(location.search) !== null) {
+      const params = new URLSearchParams(location.search)
+      params.set('parallax', next ? '1' : '0')
+      navigate({ pathname: location.pathname, search: `?${params.toString()}` }, { replace: true })
+    }
+  }
 
   const handleCardSelect = (card: CardValue) => {
     setSelectedCard(card)
@@ -397,7 +436,7 @@ const GameRoom = () => {
       {/* Floating diegetic U-Bahn ceiling HUD integrated directly over the playing field */}
       <header
         className={`pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-[#04060a]/80 via-[#04060a]/30 to-transparent px-3 pb-6 pt-2.5 sm:px-4 sm:pt-3 ${
-          avatarMenuOpen ? 'z-50' : 'z-[35]'
+          avatarMenuOpen || settingsMenuOpen ? 'z-50' : 'z-[35]'
         }`}
       >
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-start justify-between gap-2">
@@ -438,7 +477,10 @@ const GameRoom = () => {
             <div ref={avatarMenuRef} className="relative">
               <button
                 type="button"
-                onClick={() => setAvatarMenuOpen((o) => !o)}
+                onClick={() => {
+                  setSettingsMenuOpen(false)
+                  setAvatarMenuOpen((o) => !o)
+                }}
                 aria-expanded={avatarMenuOpen}
                 aria-label="Avatar wechseln"
                 title="Avatar wechseln"
@@ -502,38 +544,104 @@ const GameRoom = () => {
               Neuer Zug
             </button>
 
-            <button
-              onClick={toggleSound}
-              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-300 transition hover:bg-white/10 hover:text-white"
-              title={isSoundEnabled ? 'Ton ausschalten' : 'Ton einschalten'}
-              aria-label={isSoundEnabled ? 'Ton ausschalten' : 'Ton einschalten'}
-            >
-              {isSoundEnabled ? (
+            {/* Settings Gear Popover (Sound & Parallax) */}
+            <div ref={settingsMenuRef} className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  setAvatarMenuOpen(false)
+                  setSettingsMenuOpen((o) => !o)
+                }}
+                aria-expanded={settingsMenuOpen}
+                aria-label="Einstellungen"
+                title="Einstellungen"
+                className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition ${
+                  settingsMenuOpen
+                    ? 'bg-amber-400/20 text-amber-300'
+                    : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                }`}
+              >
                 <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     strokeWidth={2}
-                    d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"
-                  />
-                </svg>
-              ) : (
-                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"
+                    d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
                   />
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     strokeWidth={2}
-                    d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"
+                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
                   />
                 </svg>
+              </button>
+
+              {settingsMenuOpen && (
+                <div
+                  role="dialog"
+                  aria-label="Einstellungen"
+                  className="subway-panel absolute right-0 top-full z-50 mt-2 w-64 rounded-xl border border-slate-600 p-3 shadow-2xl"
+                >
+                  <p className="mb-2.5 px-0.5 font-mono text-[10px] font-bold tracking-wider text-amber-300 uppercase">
+                    Einstellungen
+                  </p>
+                  <div className="space-y-2">
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={isSoundEnabled}
+                      aria-label="Ton"
+                      onClick={toggleSound}
+                      className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-700/80 bg-slate-900/75 px-2.5 py-2 text-left transition hover:border-slate-500 hover:bg-slate-800/80"
+                    >
+                      <div>
+                        <div className="text-xs font-extrabold text-slate-100">Ton</div>
+                        <div className="text-[10px] text-slate-400">U-Bahn-Sounds &amp; Entwerter</div>
+                      </div>
+                      <span
+                        aria-hidden="true"
+                        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+                          isSoundEnabled ? 'bg-amber-400' : 'bg-slate-600'
+                        }`}
+                      >
+                        <span
+                          className={`inline-block h-3.5 w-3.5 rounded-full bg-slate-950 transition-transform ${
+                            isSoundEnabled ? 'translate-x-4.5' : 'translate-x-1'
+                          }`}
+                        />
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={parallaxEnabled}
+                      aria-label="Parallax-Effekt"
+                      onClick={toggleParallax}
+                      className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-700/80 bg-slate-900/75 px-2.5 py-2 text-left transition hover:border-slate-500 hover:bg-slate-800/80"
+                    >
+                      <div>
+                        <div className="text-xs font-extrabold text-slate-100">Parallax-Effekt</div>
+                        <div className="text-[10px] text-slate-400">2.5D-Mausbewegung im Waggon</div>
+                      </div>
+                      <span
+                        aria-hidden="true"
+                        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+                          parallaxEnabled ? 'bg-amber-400' : 'bg-slate-600'
+                        }`}
+                      >
+                        <span
+                          className={`inline-block h-3.5 w-3.5 rounded-full bg-slate-950 transition-transform ${
+                            parallaxEnabled ? 'translate-x-4.5' : 'translate-x-1'
+                          }`}
+                        />
+                      </span>
+                    </button>
+                  </div>
+                </div>
               )}
-            </button>
+            </div>
 
             <button
               onClick={copyGameLink}
