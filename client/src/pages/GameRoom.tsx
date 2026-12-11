@@ -25,6 +25,7 @@ import {
   saveStoredAvatar,
   type AvatarId,
   type CardValue,
+  type CustomDeckConfig,
   type EstimationDeck,
 } from '../data/hamburgTransit'
 import { playDoorChime, playTicketPunch, playTrainTransition } from '../utils/subwayAudio'
@@ -39,6 +40,7 @@ interface Player {
 interface GameState {
   id: string
   deck?: EstimationDeck
+  customDeck?: CustomDeckConfig
   players: Record<string, Player>
   revealed: boolean
   average: string | null
@@ -416,7 +418,7 @@ const GameRoom = () => {
 
   const players = Object.values(gameState.players)
   const currentPlayer = socket && socket.id ? gameState.players[socket.id] : null
-  const deckDef = getDeckDefinition(gameState.deck)
+  const deckDef = getDeckDefinition(gameState.deck, gameState.customDeck)
   const stationIdx = gameState.stationIndex ?? 0
   const station = getStation(stationIdx)
   const nextStation = getStation(stationIdx + 1)
@@ -428,6 +430,7 @@ const GameRoom = () => {
         gameState.average,
         players.map((p) => p.card),
         deckDef.id,
+        gameState.customDeck,
       )
     : ''
 
@@ -704,12 +707,14 @@ const GameRoom = () => {
                     <div className="mb-1.5 flex items-baseline justify-center gap-2.5">
                       <span
                         data-testid="tunnel-average"
-                        className="font-mono text-5xl font-black leading-none text-amber-300 led-text-amber"
+                        className={`font-mono font-black leading-none text-amber-300 led-text-amber ${
+                          String(gameState.average).length > 4 ? 'text-3xl' : 'text-5xl'
+                        }`}
                       >
                         {gameState.average}
                       </span>
                       <span className="font-mono text-xs font-bold tracking-wider text-cyan-200 uppercase">
-                        {deckDef.id === 'tshirt' ? 'Tendenz' : 'Durchschnitt'}
+                        {deckDef.isNumeric ? 'Durchschnitt' : 'Tendenz'}
                       </span>
                     </div>
                   ) : (
@@ -837,9 +842,13 @@ const GameRoom = () => {
                             className="score-spotlight-halo pointer-events-none absolute left-1/2 top-1/2 h-32 w-32 -translate-x-1/2 -translate-y-1/2 rounded-full"
                           />
                           <div className="score-spotlight-card relative">
-                            <div className="ticket-stub relative flex h-14 w-14 flex-col items-center justify-center rounded-md border-2 border-amber-100 bg-gradient-to-b from-white via-[#fffbeb] to-[#fde68a] text-slate-950">
+                            <div className="ticket-stub relative flex h-14 min-w-14 max-w-24 flex-col items-center justify-center rounded-md border-2 border-amber-100 bg-gradient-to-b from-white via-[#fffbeb] to-[#fde68a] px-1 text-slate-950">
                               <span className="h-1.5 w-full bg-rose-600" aria-hidden="true" />
-                              <span className="flex flex-1 items-center text-2xl font-black leading-none tracking-tight tabular-nums">
+                              <span
+                                className={`flex flex-1 items-center truncate font-black leading-none tracking-tight tabular-nums ${
+                                  String(player.card).length > 3 ? 'text-sm' : 'text-2xl'
+                                }`}
+                              >
                                 {player.card}
                               </span>
                             </div>
@@ -946,9 +955,17 @@ const GameRoom = () => {
                       <span className="truncate">{ticket.zone}</span>
                     </div>
 
-                    {/* Main Fibonacci value */}
+                    {/* Main card value */}
                     <div className="flex flex-1 flex-col items-center justify-center border-y border-dashed border-current/20 px-1">
-                      <span className="text-xl font-black leading-none sm:text-2xl">
+                      <span
+                        className={`max-w-full truncate font-black leading-none ${
+                          String(ticket.value).length > 4
+                            ? 'text-xs sm:text-sm'
+                            : String(ticket.value).length > 2
+                              ? 'text-base sm:text-lg'
+                              : 'text-xl sm:text-2xl'
+                        }`}
+                      >
                         {ticket.value}
                       </span>
                     </div>

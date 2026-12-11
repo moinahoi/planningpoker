@@ -334,7 +334,12 @@ export function getStation(index: number | undefined): HamburgStation {
 }
 
 export type CardValue = number | string
-export type EstimationDeck = 'fibonacci' | 'tshirt'
+export type EstimationDeck = 'fibonacci' | 'tshirt' | 'custom'
+
+export interface CustomDeckConfig {
+  name: string
+  values: readonly CardValue[]
+}
 
 export interface TicketCardDefinition {
   value: CardValue
@@ -349,10 +354,29 @@ export interface DeckDefinition {
   name: string
   shortLabel: string
   preview: string
+  isNumeric: boolean
   cards: readonly TicketCardDefinition[]
 }
 
 export const DEFAULT_DECK: EstimationDeck = 'fibonacci'
+export const CUSTOM_DECK_MIN_VALUES = 2
+export const CUSTOM_DECK_MAX_VALUES = 15
+export const CUSTOM_DECK_MAX_NAME_LEN = 32
+export const CUSTOM_DECK_MAX_VALUE_LEN = 12
+
+const NUMERIC_TOKEN_RE = /^-?\d+(?:\.\d+)?$/
+
+const CUSTOM_CARD_PALETTE: readonly { stripe: string; accent: string }[] = [
+  { stripe: '#0ea5e9', accent: '#7dd3fc' },
+  { stripe: '#06b6d4', accent: '#67e8f9' },
+  { stripe: '#10b981', accent: '#6ee7b7' },
+  { stripe: '#84cc16', accent: '#bef264' },
+  { stripe: '#f59e0b', accent: '#fcd34d' },
+  { stripe: '#f97316', accent: '#fdba74' },
+  { stripe: '#e11d48', accent: '#fda4af' },
+  { stripe: '#ec4899', accent: '#f9a8d4' },
+  { stripe: '#6366f1', accent: '#a5b4fc' },
+]
 
 export const TICKET_CARDS: readonly TicketCardDefinition[] = [
   { value: 0, label: 'Schwarz', zone: '0 €*', stripe: '#64748b', accent: '#cbd5e1' },
@@ -382,6 +406,7 @@ export const DECKS: readonly DeckDefinition[] = [
     name: 'Fibonacci',
     shortLabel: 'Fibonacci',
     preview: '0 · 1 · 2 · 3 · 5 · 8 · 13 · 21',
+    isNumeric: true,
     cards: TICKET_CARDS,
   },
   {
@@ -389,24 +414,79 @@ export const DECKS: readonly DeckDefinition[] = [
     name: 'T-Shirt-Größen',
     shortLabel: 'T-Shirt',
     preview: 'S · M · L · XL',
+    isNumeric: false,
     cards: TSHIRT_TICKET_CARDS,
   },
 ] as const
 
-export const DECK_MAP: Record<EstimationDeck, DeckDefinition> = Object.fromEntries(
+export const DECK_MAP: Record<'fibonacci' | 'tshirt', DeckDefinition> = Object.fromEntries(
   DECKS.map((deck) => [deck.id, deck]),
-) as Record<EstimationDeck, DeckDefinition>
+) as Record<'fibonacci' | 'tshirt', DeckDefinition>
+
+export function parseCustomMetricValues(raw: string): CardValue[] {
+  const hasDelimiter = /[,;\n]/.test(raw)
+  const parts = raw.split(hasDelimiter ? /[,;\n]+/ : /\s+/)
+  const seen = new Set<string>()
+  const result: CardValue[] = []
+  for (const part of parts) {
+    const trimmed = part.trim().slice(0, CUSTOM_DECK_MAX_VALUE_LEN)
+    if (!trimmed || trimmed === '?' || trimmed === '☕') continue
+    const value: CardValue =
+      NUMERIC_TOKEN_RE.test(trimmed) && Number.isFinite(Number(trimmed)) ? Number(trimmed) : trimmed
+    const key = String(value)
+    if (seen.has(key)) continue
+    seen.add(key)
+    result.push(value)
+    if (result.length >= CUSTOM_DECK_MAX_VALUES) break
+  }
+  return result
+}
 
 export function isValidDeck(value: unknown): value is EstimationDeck {
-  return typeof value === 'string' && value in DECK_MAP
+  return value === 'fibonacci' || value === 'tshirt' || value === 'custom'
 }
 
 export function normalizeDeck(value: unknown): EstimationDeck {
   return isValidDeck(value) ? value : DEFAULT_DECK
 }
 
-export function getDeckDefinition(value: unknown): DeckDefinition {
-  return DECK_MAP[normalizeDeck(value)]
+export function buildCustomDeckDefinition(customDeck: CustomDeckConfig): DeckDefinition {
+  const name = customDeck.name.trim().slice(0, CUSTOM_DECK_MAX_NAME_LEN) || 'Eigene Metrik'
+  const coreValues = customDeck.values.filter((v) => v !== '?' && v !== '☕')
+  const isNumeric = coreValues.length > 0 && coreValues.every((v) => typeof v === 'number')
+  const cards: TicketCardDefinition[] = customDeck.values.map((value, idx) => {
+    if (value === '?') {
+      return { value: '?', label: 'Tarifdschungel', zone: 'HÄ?!', stripe: '#8b5cf6', accent: '#c4b5fd' }
+    }
+    if (value === '☕') {
+      return { value: '☕', label: 'Franzbrötchen', zone: 'PAUSE', stripe: '#d97706', accent: '#fde68a' }
+    }
+    const colors = CUSTOM_CARD_PALETTE[idx % CUSTOM_CARD_PALETTE.length]
+    return {
+      value,
+      label: name,
+      zone: `#${idx + 1}`,
+      stripe: colors.stripe,
+      accent: colors.accent,
+    }
+  })
+
+  return {
+    id: 'custom',
+    name,
+    shortLabel: name,
+    preview: coreValues.map(String).join(' · '),
+    isNumeric,
+    cards,
+  }
+}
+
+export function getDeckDefinition(value: unknown, customDeck?: CustomDeckConfig | null): DeckDefinition {
+  const deck = normalizeDeck(value)
+  if (deck === 'custom' && customDeck && customDeck.values.length > 0) {
+    return buildCustomDeckDefinition(customDeck)
+  }
+  return deck === 'tshirt' ? DECK_MAP.tshirt : DECK_MAP.fibonacci
 }
 
 export interface PlayerSlot {
@@ -479,7 +559,31 @@ export function getScoreVerdict(
   average: string | null,
   cards: readonly (number | string | null | true)[],
   deck: EstimationDeck = DEFAULT_DECK,
+  customDeck?: CustomDeckConfig | null,
 ): string {
+  if (deck === 'custom') {
+    const core = (customDeck?.values ?? []).filter((v) => v !== '?' && v !== '☕')
+    const played = cards.filter(
+      (c): c is number | string => c !== null && c !== true && c !== '?' && c !== '☕',
+    )
+    if (average === null || played.length === 0) {
+      return 'Anschlusszug verpasst — erst mal ein Franzbrötchen!'
+    }
+    const uniquePlayed = new Set(played.map(String))
+    if (played.length >= 2 && uniquePlayed.size === 1) {
+      return 'Pünktlicher als die U3 — alle exakt einig!'
+    }
+    if (core.length >= 3) {
+      const coreStrings = core.map(String)
+      const ranks = played.map((v) => coreStrings.indexOf(String(v))).filter((r) => r >= 0)
+      if (ranks.length >= 2 && Math.max(...ranks) - Math.min(...ranks) >= Math.max(2, Math.floor(core.length * 0.6))) {
+        return 'Schienenersatzverkehr nötig — wilde Tarif-Streuung!'
+      }
+    }
+    const label = customDeck?.name?.trim() || 'Eigene Metrik'
+    return `${label}: Kurs steht auf ${average} — nächster Halt Sprint!`
+  }
+
   if (deck === 'tshirt') {
     const sizes = cards.filter(
       (c): c is (typeof TSHIRT_ORDER)[number] =>

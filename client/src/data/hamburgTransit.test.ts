@@ -8,6 +8,7 @@ import {
   getStation,
   normalizeAvatar,
   normalizeDeck,
+  parseCustomMetricValues,
 } from './hamburgTransit'
 
 describe('hamburgTransit domain helpers', () => {
@@ -58,5 +59,27 @@ describe('hamburgTransit domain helpers', () => {
     expect(getScoreVerdict('M', ['S', 'XL'], 'tshirt')).toMatch(/Streuung/)
     expect(getScoreVerdict('L', ['M', 'L'], 'tshirt')).toMatch(/Großbereich \(L\)/)
     expect(getScoreVerdict(null, ['?', '☕'], 'tshirt')).toMatch(/Franzbrötchen/)
+  })
+
+  test('parses custom metric values and builds custom deck definitions', () => {
+    expect(parseCustomMetricValues('1, 2, 4, 4, 8, ?')).toEqual([1, 2, 4, 8])
+    expect(parseCustomMetricValues('Klein Mittel Groß')).toEqual(['Klein', 'Mittel', 'Groß'])
+
+    const numDef = getDeckDefinition('custom', { name: 'Tage', values: [1, 2, 4, '?', '☕'] })
+    expect(numDef.name).toBe('Tage')
+    expect(numDef.isNumeric).toBe(true)
+    expect(numDef.cards.map((c) => c.value)).toEqual([1, 2, 4, '?', '☕'])
+
+    const textDef = getDeckDefinition('custom', {
+      name: 'Aufwand',
+      values: ['Klein', 'Mittel', 'Groß', '?', '☕'],
+    })
+    expect(textDef.isNumeric).toBe(false)
+    expect(
+      getScoreVerdict('Mittel', ['Mittel', 'Mittel'], 'custom', {
+        name: 'Aufwand',
+        values: ['Klein', 'Mittel', 'Groß', '?', '☕'],
+      }),
+    ).toMatch(/einig/)
   })
 })

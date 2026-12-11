@@ -21,10 +21,11 @@ after(async () => {
 
 // --- helpers ---------------------------------------------------------------
 
-async function createGame(deck) {
+async function createGame(deck, customDeck) {
+  const payload = deck ? (customDeck ? { deck, customDeck } : { deck }) : null;
   const res = await fetch(`${baseUrl}/games`, {
     method: "POST",
-    ...(deck ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deck }) } : {}),
+    ...(payload ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) } : {}),
   });
   assert.equal(res.status, 200);
   return (await res.json()).gameId;
@@ -113,6 +114,24 @@ describe("calculateAverage", () => {
     assert.equal(calculateAverage(tshirtGame("S", "?", "☕", null)), "S");
     assert.equal(calculateAverage(tshirtGame("?", "☕", null)), null);
   });
+
+  test("averages custom numeric and ordinal decks", () => {
+    const customNumeric = (...cards) => ({
+      deck: "custom",
+      customDeck: { name: "Tage", coreValues: [1, 2, 4, 8], values: [1, 2, 4, 8, "?", "☕"] },
+      players: Object.fromEntries(cards.map((card, i) => [i, { card }])),
+    });
+    assert.equal(calculateAverage(customNumeric(2, 8)), "5.0");
+    assert.equal(calculateAverage(customNumeric("?", null)), null);
+
+    const customOrdinal = (...cards) => ({
+      deck: "custom",
+      customDeck: { name: "Aufwand", coreValues: ["Klein", "Mittel", "Groß"], values: ["Klein", "Mittel", "Groß", "?", "☕"] },
+      players: Object.fromEntries(cards.map((card, i) => [i, { card }])),
+    });
+    assert.equal(calculateAverage(customOrdinal("Klein", "Groß")), "Mittel");
+    assert.equal(calculateAverage(customOrdinal("Mittel", "?", "☕")), "Mittel");
+  });
 });
 
 describe("getGameState", () => {
@@ -185,6 +204,20 @@ describe("REST API", () => {
     const fallbackId = await createGame("unknown-deck");
     const fallbackState = await (await fetch(`${baseUrl}/games/${fallbackId}`)).json();
     assert.equal(fallbackState.deck, "fibonacci");
+  });
+
+  test("POST /games creates custom deck and rejects invalid custom deck with 400", async () => {
+    const badRes = await fetch(`${baseUrl}/games`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ deck: "custom", customDeck: { name: "Kurz", values: ["1"] } }),
+    });
+    assert.equal(badRes.status, 400);
+
+    const customId = await createGame("custom", { name: "Tage", values: ["1", "2", "4", "8"] });
+    const state = await (await fetch(`${baseUrl}/games/${customId}`)).json();
+    assert.equal(state.deck, "custom");
+    assert.deepEqual(state.customDeck, { name: "Tage", values: [1, 2, 4, 8, "?", "☕"] });
   });
 
   test("POST /games picks random starting stations across new games", async () => {
@@ -430,5 +463,29 @@ describe("socket errors", () => {
     const revealed = getGameState(gameId);
     assert.equal(revealed.deck, "tshirt");
     assert.equal(revealed.average, "M");
+  });
+
+  test("custom deck validates cards against its own values and computes average", async () => {
+    const gameId = await createGame("custom", { name: "Aufwand", values: ["Klein", "Mittel", "Groß"] });
+    const alice = client();
+    const bob = client();
+    await join(alice, gameId, "Alice", 1);
+    const aliceSeesBob = waitFor(alice, "game-updated", playerCount(2));
+    await join(bob, gameId, "Bob", 2);
+    await aliceSeesBob;
+
+    const err = waitFor(alice, "error");
+    alice.emit("select-card", { card: 5 });
+    assert.deepEqual(await err, { message: "Invalid card value" });
+
+    alice.emit("select-card", { card: "Klein" });
+    await waitFor(alice, "game-updated", (s) => s.players[alice.id].card === "Klein");
+    bob.emit("select-card", { card: "Groß" });
+    await waitFor(bob, "game-updated", (s) => s.players[bob.id].card === "Groß");
+
+    games[gameId].revealed = true;
+    const revealed = getGameState(gameId);
+    assert.equal(revealed.deck, "custom");
+    assert.equal(revealed.average, "Mittel");
   });
 });

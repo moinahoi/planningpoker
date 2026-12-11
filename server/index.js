@@ -24,20 +24,70 @@ const DECKS = {
 };
 const TSHIRT_SIZES = ["S", "M", "L", "XL"];
 const DEFAULT_DECK = "fibonacci";
+const CUSTOM_DECK_MIN_VALUES = 2;
+const CUSTOM_DECK_MAX_VALUES = 15;
+const CUSTOM_DECK_MAX_NAME_LEN = 32;
+const CUSTOM_DECK_MAX_VALUE_LEN = 12;
+const NUMERIC_TOKEN_RE = /^-?\d+(?:\.\d+)?$/;
 const VALID_AVATARS = ["dealer", "aztec", "spinner", "kontrolleur", "automat", "parkandride", "frozen", "escooter", "taptoni", "schwarzfahrer", "sam"];
 const DEFAULT_AVATAR = VALID_AVATARS[0];
 const STATION_COUNT = 8;
 const MAX_PLAYERS = 20;
 
 const normalizeAvatar = (avatar) => (VALID_AVATARS.includes(avatar) ? avatar : DEFAULT_AVATAR);
-const normalizeDeck = (deck) => (typeof deck === "string" && Object.hasOwn(DECKS, deck) ? deck : DEFAULT_DECK);
+const normalizeDeck = (deck) => (typeof deck === "string" && (Object.hasOwn(DECKS, deck) || deck === "custom") ? deck : DEFAULT_DECK);
 
-// In-memory store: gameId -> { id, deck, players: { socketId: { id, name, avatar, card } }, revealed, countdown, stationIndex, createdAt }
+function parseCustomDeck(raw) {
+  if (!raw || typeof raw !== "object" || !Array.isArray(raw.values)) return null;
+  const name =
+    typeof raw.name === "string" && raw.name.trim().length > 0
+      ? raw.name.trim().slice(0, CUSTOM_DECK_MAX_NAME_LEN)
+      : "Eigene Metrik";
+
+  const seen = new Set();
+  const coreValues = [];
+  for (const item of raw.values) {
+    if (typeof item !== "string" && typeof item !== "number") continue;
+    const text = String(item).trim().slice(0, CUSTOM_DECK_MAX_VALUE_LEN);
+    if (!text || text === "?" || text === "☕") continue;
+    const parsed = NUMERIC_TOKEN_RE.test(text) && Number.isFinite(Number(text)) ? Number(text) : text;
+    const key = String(parsed);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    coreValues.push(parsed);
+    if (coreValues.length >= CUSTOM_DECK_MAX_VALUES) break;
+  }
+
+  if (coreValues.length < CUSTOM_DECK_MIN_VALUES) return null;
+  return { name, coreValues, values: [...coreValues, "?", "☕"] };
+}
+
+// In-memory store: gameId -> { id, deck, customDeck?, players: { socketId: { id, name, avatar, card } }, revealed, countdown, stationIndex, createdAt }
 const games = {};
 
 app.post("/games", (req, res) => {
   const gameId = crypto.randomBytes(6).toString("base64url").slice(0, 6);
-  const deck = normalizeDeck(req.body?.deck);
+  const requestedDeck = req.body?.deck;
+
+  if (requestedDeck === "custom") {
+    const parsed = parseCustomDeck(req.body?.customDeck);
+    if (!parsed) {
+      return res.status(400).json({ error: "Eigene Metrik benötigt mindestens 2 Werte." });
+    }
+    games[gameId] = {
+      id: gameId,
+      deck: "custom",
+      customDeck: parsed,
+      players: {},
+      revealed: false,
+      createdAt: Date.now(),
+      countdown: null,
+      stationIndex: crypto.randomInt(STATION_COUNT),
+    };
+    return res.json({ gameId, deck: "custom", customDeck: { name: parsed.name, values: parsed.values } });
+  }
+
+  const deck = Object.hasOwn(DECKS, requestedDeck) ? requestedDeck : DEFAULT_DECK;
   games[gameId] = {
     id: gameId,
     deck,
@@ -132,7 +182,11 @@ io.on("connection", (socket) => {
 
   socket.on("select-card", ({ card }) => {
     if (!requireGame()) return;
-    const validCards = DECKS[normalizeDeck(game().deck)];
+    const current = game();
+    const validCards =
+      current.deck === "custom" && current.customDeck
+        ? current.customDeck.values
+        : DECKS[Object.hasOwn(DECKS, current.deck) ? current.deck : DEFAULT_DECK];
     if (!validCards.includes(card)) {
       socket.emit("error", { message: "Invalid card value" });
       return;
@@ -225,18 +279,26 @@ function getGameState(gameId, forPlayerId = null) {
     players[id] = { ...player, card: visible || player.card === null ? player.card : true };
   }
 
-  return {
+  const deck = normalizeDeck(game.deck);
+  const state = {
     id: game.id,
-    deck: normalizeDeck(game.deck),
+    deck,
     players,
     revealed: game.revealed,
     average: game.revealed ? calculateAverage(game) : null,
     countdown: game.countdown,
     stationIndex: game.stationIndex ?? 0,
   };
+  if (deck === "custom" && game.customDeck) {
+    state.customDeck = {
+      name: game.customDeck.name,
+      values: game.customDeck.values,
+    };
+  }
+  return state;
 }
 
-// Average of numeric cards (one decimal) or nearest T-shirt size; "?" and "☕" don't count.
+// Average of numeric cards (one decimal) or nearest ordinal size/value; "?" and "☕" don't count.
 function calculateAverage(game) {
   const deck = normalizeDeck(game.deck);
   if (deck === "tshirt") {
@@ -246,6 +308,25 @@ function calculateAverage(game) {
     if (ranks.length === 0) return null;
     const avgRank = ranks.reduce((sum, rank) => sum + rank, 0) / ranks.length;
     return TSHIRT_SIZES[Math.round(avgRank)];
+  }
+  if (deck === "custom" && game.customDeck) {
+    const core = game.customDeck.coreValues ?? game.customDeck.values.filter((v) => v !== "?" && v !== "☕");
+    if (core.length === 0) return null;
+    const allNumeric = core.every((v) => typeof v === "number");
+    if (allNumeric) {
+      const nums = Object.values(game.players)
+        .map((player) => player.card)
+        .filter((card) => typeof card === "number");
+      if (nums.length === 0) return null;
+      return (nums.reduce((sum, card) => sum + card, 0) / nums.length).toFixed(1);
+    }
+    const coreStrings = core.map((v) => String(v));
+    const ranks = Object.values(game.players)
+      .map((player) => (player.card === null || player.card === true ? -1 : coreStrings.indexOf(String(player.card))))
+      .filter((rank) => rank >= 0);
+    if (ranks.length === 0) return null;
+    const avgRank = ranks.reduce((sum, rank) => sum + rank, 0) / ranks.length;
+    return coreStrings[Math.round(avgRank)];
   }
   const cards = Object.values(game.players)
     .map((player) => player.card)
@@ -278,6 +359,7 @@ module.exports = {
   DECKS,
   DEFAULT_DECK,
   normalizeDeck,
+  parseCustomDeck,
   VALID_AVATARS,
   MAX_PLAYERS,
   STATION_COUNT,

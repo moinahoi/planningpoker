@@ -203,6 +203,28 @@ describe('GameRoom: voting round & tunnel transition', () => {
     expect(screen.getByTestId('tunnel-average').textContent).toBe('M')
     expect(screen.getByText('Tendenz')).toBeTruthy()
   })
+
+  test('renders custom metric cards, emits selected value, and shows name & result', async () => {
+    const customDeck = { name: 'Aufwand', values: ['Klein', 'Mittel', 'Groß', '?', '☕'] }
+    await enterRoom(state({ me: null, bob: null }, { deck: 'custom', customDeck }))
+    for (const card of ['Klein', 'Mittel', 'Groß', '?', '☕']) {
+      expect(screen.getByRole('button', { name: card })).toBeTruthy()
+    }
+    expect(screen.getByText(/Zieh deine Fahrkarte \(Aufwand\)/)).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mittel' }))
+    expect(fake.socket.emit).toHaveBeenCalledWith('select-card', { card: 'Mittel' })
+
+    await server(
+      'game-updated',
+      state(
+        { me: 'Klein', bob: 'Groß' },
+        { deck: 'custom', customDeck, revealed: true, average: 'Mittel' },
+      ),
+    )
+    expect(screen.getByTestId('tunnel-average').textContent).toBe('Mittel')
+    expect(screen.getByText('Tendenz')).toBeTruthy()
+  })
 })
 
 describe('GameRoom: header actions & avatar switcher', () => {

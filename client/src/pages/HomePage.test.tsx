@@ -38,7 +38,7 @@ describe('HomePage: create game', () => {
     const avatarGroup = screen.getByRole('radiogroup', { name: 'Avatar auswählen' })
     expect(within(avatarGroup).getAllByRole('radio')).toHaveLength(AVATARS.length)
     const metricGroup = screen.getByRole('radiogroup', { name: 'Schätz-Metrik auswählen' })
-    expect(within(metricGroup).getAllByRole('radio')).toHaveLength(2)
+    expect(within(metricGroup).getAllByRole('radio')).toHaveLength(3)
     expect(screen.queryByLabelText('Zug-Nummer')).toBeNull()
     expect(screen.getByRole('button', { name: 'Neuen Zug starten' })).toBeTruthy()
   })
@@ -79,6 +79,34 @@ describe('HomePage: create game', () => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ deck: 'tshirt' }),
+    })
+  })
+
+  test('validates and creates a game with a custom metric (name and values)', async () => {
+    respond({ gameId: 'cu1234', deck: 'custom' })
+    renderAt('/')
+    fireEvent.click(screen.getByRole('radio', { name: /Eigene Metrik/ }))
+    typeName('Alice')
+    fireEvent.change(screen.getByLabelText('Metrik-Name'), { target: { value: 'Aufwand' } })
+    fireEvent.change(screen.getByLabelText('Werte (kommagetrennt)'), { target: { value: 'Klein' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Neuen Zug starten' }))
+
+    expect(screen.getByText(/mindestens 2 Werte/)).toBeTruthy()
+    expect(fetchMock).not.toHaveBeenCalled()
+
+    fireEvent.change(screen.getByLabelText('Werte (kommagetrennt)'), {
+      target: { value: 'Klein, Mittel, Groß' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Neuen Zug starten' }))
+
+    expect(await screen.findByText('game room cu1234')).toBeTruthy()
+    expect(fetchMock).toHaveBeenCalledWith('/api/games', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        deck: 'custom',
+        customDeck: { name: 'Aufwand', values: ['Klein', 'Mittel', 'Groß'] },
+      }),
     })
   })
 

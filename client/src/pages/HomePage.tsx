@@ -6,11 +6,14 @@ import { getParallaxSearch, getStoredParallax, isParallaxEnabled } from '../util
 import {
   AVATARS,
   AVATAR_MAP,
+  CUSTOM_DECK_MAX_NAME_LEN,
+  CUSTOM_DECK_MIN_VALUES,
   DECKS,
   DEFAULT_AVATAR,
   DEFAULT_DECK,
   HAMBURG_STATIONS,
   getStoredAvatar,
+  parseCustomMetricValues,
   saveStoredAvatar,
   type AvatarId,
   type EstimationDeck,
@@ -35,10 +38,13 @@ const HomePage = () => {
     () => getStoredAvatar() ?? DEFAULT_AVATAR,
   )
   const [selectedDeck, setSelectedDeck] = useState<EstimationDeck>(DEFAULT_DECK)
+  const [customDeckName, setCustomDeckName] = useState('')
+  const [customDeckValuesInput, setCustomDeckValuesInput] = useState('')
   const [initialStationIndex] = useState(() => Math.floor(Math.random() * HAMBURG_STATIONS.length))
   const [error, setError] = useState('')
 
   const activeAvatar = AVATAR_MAP[selectedAvatar]
+  const parsedCustomValues = parseCustomMetricValues(customDeckValuesInput)
 
   const enterGame = (gameId: string) => {
     localStorage.setItem('playerName', playerName.trim())
@@ -57,12 +63,28 @@ const HomePage = () => {
     setError('')
     if (nameMissing()) return
 
+    if (selectedDeck === 'custom' && parsedCustomValues.length < CUSTOM_DECK_MIN_VALUES) {
+      setError(`Bitte gib mindestens ${CUSTOM_DECK_MIN_VALUES} Werte für deine eigene Metrik ein.`)
+      return
+    }
+
+    const payload =
+      selectedDeck === 'custom'
+        ? {
+            deck: 'custom' as const,
+            customDeck: {
+              name: customDeckName.trim() || 'Eigene Metrik',
+              values: parsedCustomValues,
+            },
+          }
+        : { deck: selectedDeck }
+
     try {
       setIsCreating(true)
       const res = await fetch('/api/games', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ deck: selectedDeck }),
+        body: JSON.stringify(payload),
       })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const { gameId } = await res.json()
@@ -269,7 +291,7 @@ const HomePage = () => {
                   <div
                     role="radiogroup"
                     aria-label="Schätz-Metrik auswählen"
-                    className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+                    className="grid grid-cols-1 gap-2 sm:grid-cols-3"
                   >
                     {DECKS.map((deck) => {
                       const isSelected = selectedDeck === deck.id
@@ -287,9 +309,9 @@ const HomePage = () => {
                               : 'border-slate-700/80 bg-slate-900/75 text-slate-300 hover:border-slate-500 hover:bg-slate-800/80'
                           }`}
                         >
-                          <div>
+                          <div className="min-w-0">
                             <div className="text-xs font-extrabold">{deck.name}</div>
-                            <div className="mt-0.5 font-mono text-[11px] text-slate-400">
+                            <div className="mt-0.5 truncate font-mono text-[11px] text-slate-400">
                               {deck.preview}
                             </div>
                           </div>
@@ -301,7 +323,95 @@ const HomePage = () => {
                         </button>
                       )
                     })}
+
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={selectedDeck === 'custom'}
+                      aria-label="Eigene Metrik (Name & Werte)"
+                      onClick={() => setSelectedDeck('custom')}
+                      className={`flex cursor-pointer items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left transition-all focus:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                        selectedDeck === 'custom'
+                          ? 'border-amber-400 bg-amber-400/15 text-white shadow-[0_0_20px_rgba(251,191,36,0.2)]'
+                          : 'border-slate-700/80 bg-slate-900/75 text-slate-300 hover:border-slate-500 hover:bg-slate-800/80'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="text-xs font-extrabold">Eigene Metrik</div>
+                        <div className="mt-0.5 truncate font-mono text-[11px] text-slate-400">
+                          Name &amp; eigene Werte
+                        </div>
+                      </div>
+                      {selectedDeck === 'custom' && (
+                        <span className="shrink-0 rounded bg-amber-400 px-1.5 py-0.5 font-mono text-[9px] font-black text-slate-950">
+                          AKTIV
+                        </span>
+                      )}
+                    </button>
                   </div>
+
+                  {selectedDeck === 'custom' && (
+                    <div className="mt-2.5 rounded-xl border border-amber-400/35 bg-slate-950/75 p-3">
+                      <div className="grid gap-3 sm:grid-cols-3">
+                        <div>
+                          <label
+                            htmlFor="customDeckName"
+                            className="mb-1 block text-[11px] font-bold tracking-wider text-slate-300 uppercase"
+                          >
+                            Metrik-Name
+                          </label>
+                          <input
+                            type="text"
+                            id="customDeckName"
+                            maxLength={CUSTOM_DECK_MAX_NAME_LEN}
+                            className="w-full rounded-lg border border-slate-600 bg-slate-900/90 px-3 py-2 text-xs font-medium text-white placeholder-slate-500 focus:border-amber-400 focus:outline-hidden focus:ring-2 focus:ring-amber-400/35"
+                            placeholder="z. B. Tage oder Aufwand"
+                            value={customDeckName}
+                            onChange={(e) => setCustomDeckName(e.target.value)}
+                          />
+                        </div>
+                        <div className="sm:col-span-2">
+                          <label
+                            htmlFor="customDeckValues"
+                            className="mb-1 block text-[11px] font-bold tracking-wider text-slate-300 uppercase"
+                          >
+                            Werte (kommagetrennt)
+                          </label>
+                          <input
+                            type="text"
+                            id="customDeckValues"
+                            className="w-full rounded-lg border border-slate-600 bg-slate-900/90 px-3 py-2 font-mono text-xs font-medium text-white placeholder-slate-500 focus:border-amber-400 focus:outline-hidden focus:ring-2 focus:ring-amber-400/35"
+                            placeholder="z. B. 1, 2, 4, 8 oder Klein, Mittel, Groß"
+                            value={customDeckValuesInput}
+                            onChange={(e) => setCustomDeckValuesInput(e.target.value)}
+                          />
+                        </div>
+                      </div>
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400">
+                        <span className="font-mono text-[10px] uppercase text-slate-400">Vorschau:</span>
+                        {parsedCustomValues.length > 0 ? (
+                          <>
+                            {parsedCustomValues.map((val) => (
+                              <span
+                                key={String(val)}
+                                className="rounded border border-amber-400/40 bg-amber-400/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-200"
+                              >
+                                {val}
+                              </span>
+                            ))}
+                            <span className="rounded border border-slate-600 bg-slate-800/80 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+                              ?
+                            </span>
+                            <span className="rounded border border-slate-600 bg-slate-800/80 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+                              ☕
+                            </span>
+                          </>
+                        ) : (
+                          <span>Mindestens 2 Werte eingeben (? und ☕ werden ergänzt)</span>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
