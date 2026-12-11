@@ -1,4 +1,11 @@
-export type AvatarId = 'dealer' | 'aztec' | 'spinner' | 'kontrolleur' | 'automat' | 'parkandride'
+export type AvatarId =
+  | 'dealer'
+  | 'aztec'
+  | 'spinner'
+  | 'kontrolleur'
+  | 'automat'
+  | 'parkandride'
+  | 'frozen'
 
 export interface AvatarDefinition {
   id: AvatarId
@@ -60,6 +67,14 @@ export const AVATARS: readonly AvatarDefinition[] = [
     tagline: '„Auto in Ohlsdorf abgestellt, Schranke klemmt — jetzt Sprint!“',
     accent: '#3b82f6',
     badgeClass: 'bg-blue-500/20 text-blue-300 border-blue-400/40',
+  },
+  {
+    id: 'frozen',
+    name: 'Señor Frozen',
+    role: 'Eis-Rabatt-Magier',
+    tagline: '„¡Billete Rabato! Bei Eisregen friere ich sogar die Weichen ein.“',
+    accent: '#7dd3fc',
+    badgeClass: 'bg-sky-400/20 text-sky-200 border-sky-300/45',
   },
 ] as const
 

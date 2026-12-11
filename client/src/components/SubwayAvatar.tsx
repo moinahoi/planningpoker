@@ -102,6 +102,7 @@ const SubwayAvatar = ({
       {id === 'kontrolleur' && <KontrolleurArt uid={uid} animated={animated && !isBadge} />}
       {id === 'automat' && <AutomatArt uid={uid} animated={animated && !isBadge} />}
       {id === 'parkandride' && <ParkAndRideArt uid={uid} animated={animated && !isBadge} />}
+      {id === 'frozen' && <FrozenArt uid={uid} animated={animated && !isBadge} />}
     </svg>
   )
 }
@@ -1343,6 +1344,244 @@ function ParkAndRideArt({ uid, animated }: { uid: string; animated: boolean }) {
         <path d="M108 71 Q110 77 113 75" fill="none" stroke="#8c5c40" strokeWidth="2" strokeLinecap="round" />
         <path d="M97 84 Q110 95 123 84 Z" fill="#7f1d1d" stroke="#090d14" strokeWidth="2" strokeLinejoin="round" />
         <path d="M99 84.5 L121 84.5 L119 88 L101 88 Z" fill="#ffffff" />
+      </g>
+    </g>
+  )
+}
+
+/* -------------------------------------------------------------------------- */
+/* 7. SEÑOR FROZEN — Älterer Herr im glitzernden Eis-Kleid mit Billete Rabato */
+/* -------------------------------------------------------------------------- */
+function FrozenArt({ uid, animated }: { uid: string; animated: boolean }) {
+  return (
+    <g>
+      <defs>
+        <linearGradient id={`${uid}-fr-gown`} x1="0.1" y1="0" x2="0.9" y2="1">
+          <stop offset="0%" stopColor="#67e8f9" />
+          <stop offset="42%" stopColor="#0ea5e9" />
+          <stop offset="82%" stopColor="#0369a1" />
+          <stop offset="100%" stopColor="#0c4a6e" />
+        </linearGradient>
+        <linearGradient id={`${uid}-fr-cape`} x1="0.2" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stopColor="#e0f2fe" stopOpacity="0.82" />
+          <stop offset="50%" stopColor="#7dd3fc" stopOpacity="0.62" />
+          <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.28" />
+        </linearGradient>
+        <linearGradient id={`${uid}-fr-skin`} x1="0.2" y1="0" x2="0.85" y2="1">
+          <stop offset="0%" stopColor="#f0c29e" />
+          <stop offset="56%" stopColor="#ce926b" />
+          <stop offset="100%" stopColor="#8d583c" />
+        </linearGradient>
+        <linearGradient id={`${uid}-fr-hair`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="58%" stopColor="#e2e8f0" />
+          <stop offset="100%" stopColor="#94a3b8" />
+        </linearGradient>
+        <radialGradient id={`${uid}-fr-flake`} cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
+          <stop offset="45%" stopColor="#7dd3fc" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+
+      {/* Flowing translucent ice-crystal cape billowing behind gown */}
+      <path
+        d="M66 105 C40 124 22 174 18 238 C56 248 164 248 202 238 C198 174 180 124 154 105 Z"
+        fill={`url(#${uid}-fr-cape)`}
+        stroke="#bae6fd"
+        strokeWidth="2"
+      />
+      {/* Sparkling cape frost veins */}
+      <path
+        d="M52 152 L34 222 M168 152 L186 222 M44 190 L64 176 M176 190 L156 176"
+        stroke="#e0f2fe"
+        strokeWidth="1.4"
+        opacity="0.65"
+        strokeLinecap="round"
+      />
+
+      {/* Peeking polished shoes beneath flowing ice gown */}
+      <g>
+        <path d="M74 236 C68 238 66 244 68 248 L101 248 L99 236 Z" fill="#1e293b" stroke="#05070b" strokeWidth="2.2" />
+        <path d="M146 236 C152 238 154 244 152 248 L119 248 L121 236 Z" fill="#0f172a" stroke="#05070b" strokeWidth="2.2" />
+      </g>
+
+      {/* Full sparkling ice-blue Frozen gown skirt & sweetheart crystalline bodice */}
+      <g>
+        <path
+          d="M78 118 L142 118 L156 238 C134 247 86 247 64 238 Z"
+          fill={`url(#${uid}-fr-gown)`}
+          stroke="#062238"
+          strokeWidth="3"
+          strokeLinejoin="round"
+        />
+        {/* Sheer icy mesh shoulders & upper neckline */}
+        <path
+          d="M68 104 C82 95 138 95 152 104 L144 126 C128 115 117 115 110 127 C103 115 92 115 76 126 Z"
+          fill="#bae6fd"
+          fillOpacity="0.62"
+          stroke="#e0f2fe"
+          strokeWidth="1.8"
+        />
+        {/* Sweetheart crystalline bodice top contour */}
+        <path
+          d="M76 124 C86 112 101 113 110 127 C119 113 134 112 144 124 L138 164 C122 170 98 170 82 164 Z"
+          fill="#0284c7"
+          stroke="#7dd3fc"
+          strokeWidth="2.2"
+        />
+        {/* Faceted ice crystal shimmer lines on bodice & skirt */}
+        <path d="M84 128 L110 154 L136 128" fill="none" stroke="#bae6fd" strokeWidth="1.6" opacity="0.8" />
+        <path d="M90 144 L110 165 L130 144" fill="none" stroke="#e0f2fe" strokeWidth="1.2" opacity="0.6" />
+        <path d="M95 170 L84 236 M110 169 L110 241 M125 170 L136 236" stroke="#7dd3fc" strokeWidth="1.4" opacity="0.48" />
+        {/* Tiny snowflake ornaments on gown */}
+        <g stroke="#e0f2fe" strokeWidth="1.3" strokeLinecap="round" opacity="0.85">
+          <path d="M110 137 L110 147 M105 142 L115 142 M106.5 138.5 L113.5 145.5 M113.5 138.5 L106.5 145.5" />
+          <path d="M92 204 L92 212 M88 208 L96 208" />
+          <path d="M128 194 L128 202 M124 198 L132 198" />
+        </g>
+        {/* Cool icy rim light */}
+        <path d="M144 128 L154 232" fill="none" stroke="#e0f2fe" strokeWidth="2.6" opacity="0.65" strokeLinecap="round" />
+      </g>
+
+      {/* Left arm (viewer's left) raised dramatically conjuring glowing ice-snowflake magic */}
+      <g>
+        <path d="M72 114 C50 120 38 118 32 98" fill="none" stroke="#062238" strokeWidth="16" strokeLinecap="round" />
+        <path d="M72 114 C50 120 38 118 32 98" fill="none" stroke="#7dd3fc" strokeWidth="11" strokeLinecap="round" opacity="0.85" />
+        {/* Splayed wizard hand */}
+        <g fill={`url(#${uid}-fr-skin)`} stroke="#090d14" strokeWidth="1.8" strokeLinejoin="round">
+          <path d="M24 98 C21 90 22 81 26 80 C28 80 29 86 29 90 C30 83 32 76 35 77 C37 78 36 86 35 90 C38 84 42 80 44 82 C46 84 42 92 39 98 C37 104 27 104 24 98 Z" />
+        </g>
+        {/* Glowing magical ice snowflake floating over his splayed fingers */}
+        <g transform="translate(36 62)">
+          <circle cx="0" cy="0" r="24" fill={`url(#${uid}-fr-flake)`} />
+          <g className={animated ? 'avatar-frost-pulse' : ''} filter={`url(#${uid}-glow)`}>
+            <g stroke="#e0f2fe" strokeWidth="2.2" strokeLinecap="round">
+              <line x1="0" y1="-19" x2="0" y2="19" />
+              <line x1="-16.5" y1="-9.5" x2="16.5" y2="9.5" />
+              <line x1="-16.5" y1="9.5" x2="16.5" y2="-9.5" />
+            </g>
+            <g stroke="#ffffff" strokeWidth="1.4" strokeLinecap="round">
+              <path d="M-4 -13 L0 -9 L4 -13 M-4 13 L0 9 L4 13" fill="none" />
+              <path d="M-12 -3 L-8 -5 L-10 -9 M12 3 L8 5 L10 9" fill="none" />
+              <path d="M-10 9 L-8 5 L-12 3 M10 -9 L8 -5 L12 -3" fill="none" />
+            </g>
+            <circle cx="0" cy="0" r="3.4" fill="#ffffff" />
+          </g>
+        </g>
+      </g>
+
+      {/* Right arm (viewer's right) proudly presenting the golden BILLETE RABATO ticket */}
+      <g>
+        <path d="M148 114 C168 126 178 134 185 118" fill="none" stroke="#062238" strokeWidth="16" strokeLinecap="round" />
+        <path d="M148 114 C168 126 178 134 185 118" fill="none" stroke="#38bdf8" strokeWidth="11" strokeLinecap="round" opacity="0.88" />
+        {/* Golden/cream "BILLETE RABATO" paper ticket directly honoring reference art */}
+        <g transform="translate(158 70) rotate(-6)">
+          <path
+            d="M0 2 C0 0.8 1 0 2.5 0 L38.5 0 C40 0 41 0.8 41 2 L41 53 L36 50 L31 53 L26 50 L21 53 L16 50 L11 53 L6 50 L0 53 Z"
+            fill="#f7d98b"
+            stroke="#5c3a14"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+          <rect x="2" y="2" width="37" height="10" fill="#eab308" opacity="0.32" />
+          <text x="20.5" y="10" textAnchor="middle" fontSize="6.4" fontWeight="900" fill="#451a03" fontFamily="monospace">
+            BILLETE
+          </text>
+          <text x="20.5" y="24" textAnchor="middle" fontSize="9.2" fontWeight="900" fill="#dc2626" fontFamily="sans-serif">
+            RABATO
+          </text>
+          <line x1="6" y1="30" x2="35" y2="30" stroke="#78350f" strokeWidth="1.6" strokeDasharray="4 2 2 2" />
+          {/* Tiny barcode */}
+          <g stroke="#1c1917" strokeWidth="1.2">
+            <line x1="7" y1="35" x2="7" y2="44" />
+            <line x1="10" y1="35" x2="10" y2="44" strokeWidth="2" />
+            <line x1="14" y1="35" x2="14" y2="44" />
+            <line x1="17" y1="35" x2="17" y2="44" />
+            <line x1="21" y1="35" x2="21" y2="44" strokeWidth="2" />
+            <line x1="25" y1="35" x2="25" y2="44" />
+            <line x1="28" y1="35" x2="28" y2="44" strokeWidth="1.8" />
+            <line x1="33" y1="35" x2="33" y2="44" />
+          </g>
+        </g>
+        {/* Hand gripping the lower edge of the Rabato ticket */}
+        <path
+          d="M178 112 C188 108 197 112 195 122 C193 128 181 129 175 123 Z"
+          fill={`url(#${uid}-fr-skin)`}
+          stroke="#090d14"
+          strokeWidth="2"
+        />
+      </g>
+
+      {/* Distinguished Elderly Gentleman's Head & White Mustache */}
+      <g>
+        {/* Neck & collarbones */}
+        <path d="M97 88 L123 88 L126 112 Q110 120 94 112 Z" fill={`url(#${uid}-fr-skin)`} stroke="#090d14" strokeWidth="2.2" />
+        {/* Ears */}
+        <ellipse cx="77" cy="68" rx="6.5" ry="9.5" fill="#d9a17a" stroke="#090d14" strokeWidth="2.2" />
+        <ellipse cx="143" cy="68" rx="6.5" ry="9.5" fill="#bc825d" stroke="#090d14" strokeWidth="2.2" />
+        {/* Weathered kind gentleman's face */}
+        <path
+          d="M80 48 C81 26 139 26 140 48 L139 78 C137 94 124 102 110 102 C96 102 83 94 81 78 Z"
+          fill={`url(#${uid}-fr-skin)`}
+          stroke="#090d14"
+          strokeWidth="2.8"
+        />
+        {/* Combed silver-white hair */}
+        <path
+          d="M77 61 C74 34 89 19 112 19 C133 19 146 33 143 61 C140 50 135 41 128 38 C117 34 99 35 88 42 C82 46 80 54 77 61 Z"
+          fill={`url(#${uid}-fr-hair)`}
+          stroke="#090d14"
+          strokeWidth="2.5"
+          strokeLinejoin="round"
+        />
+        <path d="M91 27 Q110 22 128 29 M85 35 Q104 29 124 34" fill="none" stroke="#cbd5e1" strokeWidth="1.8" strokeLinecap="round" />
+
+        {/* Subtle wise forehead creases */}
+        <path d="M95 45 Q110 43 125 45 M99 49 Q110 48 121 49" fill="none" stroke="#9a6445" strokeWidth="1.2" opacity="0.65" strokeLinecap="round" />
+
+        {/* Expressive bushy white eyebrows */}
+        <path d="M86 57 Q95 52 104 56" fill="none" stroke="#f8fafc" strokeWidth="4.2" strokeLinecap="round" />
+        <path d="M116 56 Q125 52 134 57" fill="none" stroke="#f8fafc" strokeWidth="4.2" strokeLinecap="round" />
+        <path d="M86 57 Q95 52 104 56" fill="none" stroke="#64748b" strokeWidth="1" strokeLinecap="round" />
+        <path d="M116 56 Q125 52 134 57" fill="none" stroke="#64748b" strokeWidth="1" strokeLinecap="round" />
+
+        {/* Warm dramatic eyes */}
+        <g className={animated ? 'avatar-blink' : ''} style={{ transformOrigin: '110px 66px' }}>
+          <ellipse cx="96" cy="66" rx="5.2" ry="4.4" fill="#f8fafc" stroke="#475569" strokeWidth="1.3" />
+          <ellipse cx="124" cy="66" rx="5.2" ry="4.4" fill="#f8fafc" stroke="#475569" strokeWidth="1.3" />
+          <circle cx="97" cy="66" r="2.9" fill="#1e293b" />
+          <circle cx="125" cy="66" r="2.9" fill="#1e293b" />
+          <circle cx="96" cy="64.8" r="1.1" fill="#ffffff" />
+          <circle cx="124" cy="64.8" r="1.1" fill="#ffffff" />
+        </g>
+
+        {/* Character nose & laugh lines */}
+        <path d="M108 64 L106 76 Q110 80 115 76" fill="none" stroke="#7c472d" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M90 77 Q87 83 90 88 M130 77 Q133 83 130 88" fill="none" stroke="#8d583c" strokeWidth="1.4" opacity="0.6" strokeLinecap="round" />
+
+        {/* Iconic proud bushy white mustache */}
+        <path
+          d="M110 80 C98 78 88 83 87 91 C94 93 102 89 110 89 C118 89 126 93 133 91 C132 83 122 78 110 80 Z"
+          fill={`url(#${uid}-fr-hair)`}
+          stroke="#475569"
+          strokeWidth="1.8"
+          strokeLinejoin="round"
+        />
+        <path d="M94 86 Q102 83 109 85 M112 85 Q120 83 127 86" fill="none" stroke="#94a3b8" strokeWidth="1.3" strokeLinecap="round" />
+
+        {/* Subtle dignified mouth beneath mustache */}
+        <path d="M103 94 Q110 96 117 94" fill="none" stroke="#7c472d" strokeWidth="1.8" strokeLinecap="round" />
+      </g>
+
+      {/* Ambient drifting snow & frost crystals */}
+      <g fill="#e0f2fe" opacity="0.85">
+        <circle cx="62" cy="36" r="2.2" />
+        <circle cx="152" cy="38" r="2" />
+        <circle cx="192" cy="54" r="1.8" />
+        <circle cx="24" cy="134" r="2" />
+        <polygon points="154,54 157,59 154,64 151,59" fill="#bae6fd" />
+        <polygon points="56,92 59,97 56,102 53,97" fill="#bae6fd" />
       </g>
     </g>
   )

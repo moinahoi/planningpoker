@@ -343,6 +343,24 @@
   animation: avatar-tongue-flutter 2.1s ease-in-out infinite;
 }
 
+@keyframes avatar-frost-pulse {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1.1) rotate(12deg);
+    opacity: 1;
+  }
+}
+
+.avatar-frost-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: avatar-frost-pulse 2.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .avatar-breathe,
   .avatar-celebrate,
@@ -354,6 +372,7 @@
   .avatar-head-tilt,
   .avatar-bill-wag,
   .avatar-tongue-flutter,
+  .avatar-frost-pulse,
   .animate-ticket-stamp,
   .animate-tunnel-score {
     animation: none;
