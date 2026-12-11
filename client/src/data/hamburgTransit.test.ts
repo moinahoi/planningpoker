@@ -31,10 +31,10 @@ describe('hamburgTransit domain helpers', () => {
     expect(getStation(-1).id).toBe(HAMBURG_STATIONS[HAMBURG_STATIONS.length - 1].id)
   })
 
-  test('assigns 10 unique non-overlapping slots for a full wagon', () => {
-    const slots = Array.from({ length: 10 }, (_, i) => getPlayerSlot(i, 10))
+  test('assigns 20 unique non-overlapping slots for a full wagon', () => {
+    const slots = Array.from({ length: 20 }, (_, i) => getPlayerSlot(i, 20))
     const coords = new Set(slots.map((s) => `${s.left}:${s.top}`))
-    expect(coords.size).toBe(10)
+    expect(coords.size).toBe(20)
   })
 
   test('picks contextual witty verdicts for consensus, spread, and coffee breaks', () => {

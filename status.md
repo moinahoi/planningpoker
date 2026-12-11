@@ -17,6 +17,7 @@ Fortlaufende Übersicht aller Features und Änderungen über Sessions hinweg.
 | Avatar „SAM Signiermaschine“ | Avatare / `SubwayAvatar`, Server | Erledigt | 19"-Rechenzentrum-HSM mit OLED-Visor, SAM-Chip, Schlüsselschalter & Krypto-Siegel (`sam`) |
 | Wählbare Schätz-Metrik (Fibonacci / T-Shirt S–M–L–XL) | Server / `HomePage`, `GameRoom` | Erledigt | Metrik-Auswahl beim Spielstart (`fibonacci` oder `tshirt`), Deck-Validierung & T-Shirt-Tendenz im Tunnel |
 | Lesbarkeit Start-Screen-Untertitel verbessern | UI / `HomePage` | Erledigt | Untertitel auf halbtransparenter dunkler U-Bahn-Kapsel mit hohem Kontrast platziert |
+| Fahrgast-Limit still auf 20 erhöhen | Server / `hamburgTransit`, UI | Erledigt | `MAX_PLAYERS` auf 20 erhöht, 20 Waggon-Positionen ergänzt, alle schriftlichen Limit-Hinweise aus der UI entfernt |
 
 ## 2026-12-07
 

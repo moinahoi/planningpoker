@@ -112,7 +112,7 @@ const HomePage = () => {
                 U3
               </span>
               <span className="font-mono text-xs font-bold tracking-widest text-amber-200 uppercase">
-                Großbereich AB · Max. 10 Fahrgäste
+                Großbereich AB · HVV Sprint-Express
               </span>
             </div>
 

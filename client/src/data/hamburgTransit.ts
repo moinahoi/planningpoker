@@ -417,7 +417,7 @@ export interface PlayerSlot {
   zIndex: number
 }
 
-// 10 hand-placed standing/seated spots inside the DT5 wagon that frame the central panoramic
+// Hand-placed standing/seated spots inside the DT5 wagon that frame the central panoramic
 // window (left 37%..63%, top 16%..52%) so the glowing tunnel score & departure board stay unobstructed.
 const ALL_SLOTS: readonly PlayerSlot[] = [
   { left: 26, top: 71, scale: 1.0, depth: 'front', zIndex: 15 }, // 0: left doorway foreground
@@ -431,9 +431,20 @@ const ALL_SLOTS: readonly PlayerSlot[] = [
   { left: 32.5, top: 51, scale: 0.8, depth: 'back', zIndex: 11 }, // 8: left doorway back-right
   { left: 67.5, top: 51, scale: 0.8, depth: 'back', zIndex: 11 }, // 9: right doorway back-left
   { left: 50, top: 73, scale: 1.02, depth: 'front', zIndex: 16 }, // 10: symmetrical center foreground
+  { left: 12, top: 53, scale: 0.78, depth: 'back', zIndex: 11 }, // 11: far-left back
+  { left: 88, top: 53, scale: 0.78, depth: 'back', zIndex: 11 }, // 12: far-right back
+  { left: 34, top: 61, scale: 0.86, depth: 'back', zIndex: 12 }, // 13: mid-left inner
+  { left: 66, top: 61, scale: 0.86, depth: 'back', zIndex: 12 }, // 14: mid-right inner
+  { left: 18, top: 62, scale: 0.88, depth: 'back', zIndex: 13 }, // 15: mid-left outer
+  { left: 82, top: 62, scale: 0.88, depth: 'back', zIndex: 13 }, // 16: mid-right outer
+  { left: 50, top: 62, scale: 0.86, depth: 'back', zIndex: 12 }, // 17: center-mid below LED board
+  { left: 34, top: 80, scale: 0.94, depth: 'front', zIndex: 17 }, // 18: front-left lower
+  { left: 66, top: 80, scale: 0.94, depth: 'front', zIndex: 17 }, // 19: front-right lower
+  { left: 18, top: 79, scale: 0.92, depth: 'front', zIndex: 17 }, // 20: front far-left lower
 ]
 
-// Compact balanced slot selections by player count (1..10) so small rooms feel cozy and full rooms avoid overlap.
+// Compact balanced slot selections by player count (1..10) so small rooms feel cozy;
+// larger crowds (11..20) expand into the extended mid/lower tiers cleanly.
 const SLOT_ORDERS: Record<number, readonly number[]> = {
   1: [10],
   2: [0, 1],
@@ -447,11 +458,19 @@ const SLOT_ORDERS: Record<number, readonly number[]> = {
   10: [2, 6, 8, 0, 4, 5, 9, 1, 7, 3],
 }
 
+const CROWD_SLOT_ORDER: readonly number[] = [
+  2, 6, 8, 0, 4, 5, 9, 1, 7, 3,
+  17, 13, 14, 15, 16, 11, 12, 18, 19, 20,
+]
+
 export function getPlayerSlot(index: number, total: number): PlayerSlot {
-  const clamped = Math.max(1, Math.min(10, total))
-  const order = SLOT_ORDERS[clamped]
+  const clamped = Math.max(1, Math.min(CROWD_SLOT_ORDER.length, total))
+  const order = clamped <= 10 ? SLOT_ORDERS[clamped] : CROWD_SLOT_ORDER.slice(0, clamped)
   const slotIdx = order[index % order.length]
-  return ALL_SLOTS[slotIdx]
+  const base = ALL_SLOTS[slotIdx]
+  if (clamped <= 10) return base
+  const crowdFactor = clamped > 14 ? 0.82 : 0.9
+  return { ...base, scale: Number((base.scale * crowdFactor).toFixed(2)) }
 }
 
 const TSHIRT_ORDER = ['S', 'M', 'L', 'XL'] as const

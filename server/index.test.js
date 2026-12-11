@@ -306,15 +306,17 @@ describe("socket game flow (2 players)", () => {
     assert.equal(updated.players[alice.id].avatar, "aztec");
   });
 
-  test("rejects the 11th distinct player with a full-wagon error", async () => {
+  test("rejects the 21st distinct player with a full-wagon error", async () => {
     const gameId = await createGame();
-    for (let i = 1; i <= 10; i++) {
+    for (let i = 1; i <= 20; i++) {
       await join(client(), gameId, `P${i}`, i);
     }
     const extra = client();
     const err = waitFor(extra, "error");
-    extra.emit("join-game", { gameId, playerName: "P11" });
-    assert.match((await err).message, /Maximal 10/);
+    extra.emit("join-game", { gameId, playerName: "P21" });
+    const message = (await err).message;
+    assert.match(message, /Waggon voll/);
+    assert.doesNotMatch(message, /20|10/);
   });
 
   test("leaving removes the player for the others", async () => {

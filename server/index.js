@@ -27,7 +27,7 @@ const DEFAULT_DECK = "fibonacci";
 const VALID_AVATARS = ["dealer", "aztec", "spinner", "kontrolleur", "automat", "parkandride", "frozen", "escooter", "taptoni", "schwarzfahrer", "sam"];
 const DEFAULT_AVATAR = VALID_AVATARS[0];
 const STATION_COUNT = 8;
-const MAX_PLAYERS = 10;
+const MAX_PLAYERS = 20;
 
 const normalizeAvatar = (avatar) => (VALID_AVATARS.includes(avatar) ? avatar : DEFAULT_AVATAR);
 const normalizeDeck = (deck) => (typeof deck === "string" && Object.hasOwn(DECKS, deck) ? deck : DEFAULT_DECK);
@@ -102,7 +102,7 @@ io.on("connection", (socket) => {
     }
 
     if (!replacing && !target.players[socket.id] && Object.keys(target.players).length >= MAX_PLAYERS) {
-      socket.emit("error", { message: "Waggon voll! Maximal 10 Fahrgäste pro Zug." });
+      socket.emit("error", { message: "Waggon voll! Bitte starte einen neuen Zug." });
       return;
     }
 

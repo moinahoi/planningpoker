@@ -427,7 +427,7 @@ const GameRoom = () => {
               <p className="hidden text-[10px] text-slate-300/80 md:block">
                 {gameState.revealed
                   ? `Nächster Halt: ${nextStation.name} (${nextStation.line})`
-                  : `${station.signSub} · ${players.length}/10 Fahrgäste`}
+                  : `${station.signSub} · ${players.length} ${players.length === 1 ? 'Fahrgast' : 'Fahrgäste'}`}
               </p>
             </div>
           </div>
@@ -648,7 +648,7 @@ const GameRoom = () => {
             </div>
           </div>
 
-          {/* Grounded Passengers (max 10) integrated into the 2.5D U-Bahn interior */}
+          {/* Grounded Passengers integrated into the 2.5D U-Bahn interior */}
           {players.map((player, index) => {
             const slot = getPlayerSlot(index, players.length)
             const isSelf = player.id === currentPlayer?.id
