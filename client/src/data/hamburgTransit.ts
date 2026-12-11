@@ -8,6 +8,7 @@ export type AvatarId =
   | 'frozen'
   | 'escooter'
   | 'taptoni'
+  | 'schwarzfahrer'
 
 export interface AvatarDefinition {
   id: AvatarId
@@ -93,6 +94,14 @@ export const AVATARS: readonly AvatarDefinition[] = [
     tagline: '„Kurz ranhalten, *BIEP* — eingecheckt! Auschecken? Ach ja…“',
     accent: '#14b8a6',
     badgeClass: 'bg-teal-500/20 text-teal-300 border-teal-400/40',
+  },
+  {
+    id: 'schwarzfahrer',
+    name: 'Schleich-Sören',
+    role: 'Ohne Fahrschein',
+    tagline: '„Ich schwör, mein Handy-Akku ging gerade bei 1 % aus…“',
+    accent: '#a855f7',
+    badgeClass: 'bg-purple-500/20 text-purple-300 border-purple-400/40',
   },
 ] as const
 

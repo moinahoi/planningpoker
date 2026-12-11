@@ -379,6 +379,26 @@
   animation: avatar-nfc-pulse 1.6s ease-in-out infinite;
 }
 
+@keyframes avatar-eye-dart {
+  0%,
+  22%,
+  100% {
+    transform: translateX(-2.5px);
+  }
+  30%,
+  58% {
+    transform: translateX(2.8px);
+  }
+  66%,
+  88% {
+    transform: translateX(-1.5px);
+  }
+}
+
+.avatar-eye-dart {
+  animation: avatar-eye-dart 3.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .avatar-breathe,
   .avatar-celebrate,
@@ -392,6 +412,7 @@
   .avatar-tongue-flutter,
   .avatar-frost-pulse,
   .avatar-nfc-pulse,
+  .avatar-eye-dart,
   .animate-ticket-stamp,
   .animate-tunnel-score {
     animation: none;

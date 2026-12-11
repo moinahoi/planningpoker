@@ -105,6 +105,7 @@ const SubwayAvatar = ({
       {id === 'frozen' && <FrozenArt uid={uid} animated={animated && !isBadge} />}
       {id === 'escooter' && <EscooterArt uid={uid} animated={animated && !isBadge} />}
       {id === 'taptoni' && <TapToniArt uid={uid} animated={animated && !isBadge} />}
+      {id === 'schwarzfahrer' && <SchwarzfahrerArt uid={uid} animated={animated && !isBadge} />}
     </svg>
   )
 }
@@ -1917,6 +1918,159 @@ function TapToniArt({ uid, animated }: { uid: string; animated: boolean }) {
         <path d="M108 69 Q110 75 113 73" fill="none" stroke="#8b5a3c" strokeWidth="2" strokeLinecap="round" />
         <path d="M95 82 Q110 96 125 82 Z" fill="#7f1d1d" stroke="#05070b" strokeWidth="2.1" strokeLinejoin="round" />
         <path d="M97 82.5 L123 82.5 L121 87 L99 87 Z" fill="#ffffff" />
+      </g>
+    </g>
+  )
+}
+
+/* -------------------------------------------------------------------------- */
+/* 10. SCHLEICH-SÖREN — Nervöser Schwarzfahrer mit 1%-Akku-Ausrede            */
+/* -------------------------------------------------------------------------- */
+function SchwarzfahrerArt({ uid, animated }: { uid: string; animated: boolean }) {
+  return (
+    <g>
+      <defs>
+        <linearGradient id={`${uid}-sf-coat`} x1="0.1" y1="0" x2="0.95" y2="1">
+          <stop offset="0%" stopColor="#581c87" />
+          <stop offset="48%" stopColor="#3b0764" />
+          <stop offset="100%" stopColor="#170726" />
+        </linearGradient>
+        <linearGradient id={`${uid}-sf-skin`} x1="0.2" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stopColor="#f3cbb0" />
+          <stop offset="56%" stopColor="#d39c7a" />
+          <stop offset="100%" stopColor="#946246" />
+        </linearGradient>
+      </defs>
+
+      {/* Sneaky tiptoeing legs & silent stealth sneakers */}
+      <g>
+        {/* Left planted stealth leg */}
+        <path d="M77 185 L68 232 L95 234 L103 188 Z" fill="#1e293b" stroke="#05070b" strokeWidth="2.6" />
+        {/* Right lifted tiptoeing leg */}
+        <path d="M115 188 L128 228 L154 221 L141 182 Z" fill="#0f172a" stroke="#05070b" strokeWidth="2.6" />
+        {/* Left sneaker */}
+        <path d="M51 238 C53 230 68 228 96 231 L97 247 L49 247 Z" fill="#4c1d95" stroke="#05070b" strokeWidth="2.5" />
+        <path d="M49 243 L97 243 L96 248 L50 248 Z" fill="#e2e8f0" />
+        {/* Right tiptoe sneaker (heel raised!) */}
+        <path d="M126 226 C138 221 154 220 165 232 L159 246 L124 235 Z" fill="#3b0764" stroke="#05070b" strokeWidth="2.5" />
+        <path d="M124 233 L161 244 L159 248 L122 237 Z" fill="#cbd5e1" />
+      </g>
+
+      {/* Empty inside-out white trouser pocket pulled out on left hip (no ticket!) */}
+      <g transform="translate(52 178) rotate(14)">
+        <path d="M8 0 C-6 2 -12 14 -4 22 C4 26 14 20 18 8 Z" fill="#f1f5f9" stroke="#334155" strokeWidth="2" />
+        <text x="4" y="15" textAnchor="middle" fontSize="6.5" fontWeight="900" fill="#64748b" fontFamily="monospace">
+          0€
+        </text>
+      </g>
+
+      {/* Hunched stealth trench jacket with oversized upturned collar */}
+      <g>
+        <path
+          d="M62 106 C80 96 140 96 158 106 L160 188 C136 196 84 196 60 188 Z"
+          fill={`url(#${uid}-sf-coat)`}
+          stroke="#05070b"
+          strokeWidth="3"
+        />
+        {/* Warm key highlight & neon purple rim */}
+        <path d="M67 109 C78 103 91 101 102 101" fill="none" stroke="#fde68a" strokeWidth="2.2" opacity="0.45" strokeLinecap="round" />
+        <path d="M156 110 L158 182" fill="none" stroke="#c084fc" strokeWidth="2.6" opacity="0.6" strokeLinecap="round" />
+        {/* Double-breasted coat buttons */}
+        <circle cx="96" cy="134" r="2.6" fill="#0f172a" stroke="#94a3b8" strokeWidth="1" />
+        <circle cx="124" cy="134" r="2.6" fill="#0f172a" stroke="#94a3b8" strokeWidth="1" />
+        <circle cx="96" cy="156" r="2.6" fill="#0f172a" stroke="#94a3b8" strokeWidth="1" />
+        <circle cx="124" cy="156" r="2.6" fill="#0f172a" stroke="#94a3b8" strokeWidth="1" />
+        {/* Crooked nervous "60€?!" fine warning fluttering from breast pocket */}
+        <g transform="translate(83 142) rotate(-7)">
+          <rect width="38" height="15" rx="2.5" fill="#fef08a" stroke="#b91c1c" strokeWidth="1.5" strokeDasharray="3 1.5" />
+          <text x="19" y="10.2" textAnchor="middle" fontSize="6.8" fontWeight="900" fill="#b91c1c" fontFamily="monospace">
+            60 € ?!
+          </text>
+        </g>
+      </g>
+
+      {/* Left arm clutching popped coat collar defensively */}
+      <g>
+        <path d="M64 118 C40 128 40 144 64 134" fill="none" stroke="#05070b" strokeWidth="18" strokeLinecap="round" />
+        <path d="M64 118 C40 128 40 144 64 134" fill="none" stroke="#3b0764" strokeWidth="12" strokeLinecap="round" />
+        <circle cx="67" cy="130" r="8" fill={`url(#${uid}-sf-skin)`} stroke="#05070b" strokeWidth="2.1" />
+      </g>
+
+      {/* Right arm frantically holding up dead "1% battery" smartphone as excuse! */}
+      <g>
+        <path d="M156 118 C178 122 184 110 179 94" fill="none" stroke="#05070b" strokeWidth="18" strokeLinecap="round" />
+        <path d="M156 118 C178 122 184 110 179 94" fill="none" stroke="#4c1d95" strokeWidth="12" strokeLinecap="round" />
+        {/* Smartphone with flashing red 1% battery */}
+        <g transform="translate(164 56) rotate(10)">
+          <rect width="27" height="45" rx="5" fill="#0f172a" stroke="#94a3b8" strokeWidth="2" />
+          <rect x="3" y="5" width="21" height="34" rx="2.5" fill="#18080b" />
+          <g className={animated ? 'avatar-led-pulse' : ''} filter={`url(#${uid}-glow)`}>
+            {/* Empty red battery outline + tiny red sliver */}
+            <rect x="7" y="11" width="13" height="14" rx="1.5" fill="none" stroke="#ef4444" strokeWidth="1.8" />
+            <rect x="11" y="8.5" width="5" height="2.5" rx="0.8" fill="#ef4444" />
+            <rect x="8.8" y="21.5" width="9.4" height="2" fill="#ef4444" />
+            <text x="13.5" y="34.5" textAnchor="middle" fontSize="7.8" fontWeight="900" fill="#fca5a5" fontFamily="monospace">
+              1%
+            </text>
+          </g>
+        </g>
+        <circle cx="176" cy="95" r="8" fill={`url(#${uid}-sf-skin)`} stroke="#05070b" strokeWidth="2.1" />
+      </g>
+
+      {/* Nervous Head tucked down inside dramatic popped collar */}
+      <g>
+        {/* Ears */}
+        <ellipse cx="77" cy="69" rx="5.5" ry="8" fill="#d39c7a" stroke="#05070b" strokeWidth="2.1" />
+        <ellipse cx="143" cy="69" rx="5.5" ry="8" fill="#b88160" stroke="#05070b" strokeWidth="2.1" />
+        {/* Face */}
+        <path
+          d="M79 53 C79 31 141 31 141 53 L139 83 C136 96 123 102 110 102 C97 102 84 96 81 83 Z"
+          fill={`url(#${uid}-sf-skin)`}
+          stroke="#05070b"
+          strokeWidth="2.8"
+        />
+
+        {/* Pulled-low dark striped sneaky knit beanie */}
+        <g>
+          <path d="M75 56 C74 25 146 25 145 56 Z" fill="#1e1b4b" stroke="#05070b" strokeWidth="2.8" />
+          <path d="M78 44 Q110 38 142 44" fill="none" stroke="#a855f7" strokeWidth="4.5" />
+          <rect x="72" y="49" width="76" height="11" rx="4.5" fill="#0f172a" stroke="#05070b" strokeWidth="2.4" />
+          <path d="M84 51 L84 58 M97 51 L97 58 M110 51 L110 58 M123 51 L123 58 M136 51 L136 58" stroke="#334155" strokeWidth="1.5" />
+        </g>
+
+        {/* Worried arched eyebrows */}
+        <path d="M84 65 Q94 60 103 63" fill="none" stroke="#1e293b" strokeWidth="2.6" strokeLinecap="round" />
+        <path d="M136 65 Q126 60 117 63" fill="none" stroke="#1e293b" strokeWidth="2.6" strokeLinecap="round" />
+
+        {/* Big wide paranoid eyes darting left and right looking for Undercover-Uwe! */}
+        <g>
+          <ellipse cx="95" cy="72" rx="8.5" ry="7.2" fill="#ffffff" stroke="#0f172a" strokeWidth="2" />
+          <ellipse cx="125" cy="72" rx="8.5" ry="7.2" fill="#ffffff" stroke="#0f172a" strokeWidth="2" />
+          <g className={animated ? 'avatar-eye-dart' : ''}>
+            <circle cx="95" cy="72" r="3.4" fill="#0f172a" />
+            <circle cx="125" cy="72" r="3.4" fill="#0f172a" />
+            <circle cx="93.8" cy="70.5" r="1.2" fill="#ffffff" />
+            <circle cx="123.8" cy="70.5" r="1.2" fill="#ffffff" />
+          </g>
+        </g>
+
+        {/* Big glistening blue nervous sweat drops! */}
+        <path d="M68 58 C64 65 65 71 69 71 C73 71 74 65 68 58 Z" fill="#38bdf8" stroke="#0369a1" strokeWidth="1.4" />
+        <path d="M150 52 C147 57 148 61 151 61 C154 61 154 57 150 52 Z" fill="#7dd3fc" stroke="#0369a1" strokeWidth="1.2" />
+
+        {/* Nose & awkward nervous tight-lipped grimace */}
+        <path d="M108 75 Q110 81 113 79" fill="none" stroke="#8b5a3c" strokeWidth="2" strokeLinecap="round" />
+        <path d="M98 87 Q104 84 110 87 Q116 90 122 86" fill="none" stroke="#1e293b" strokeWidth="2.4" strokeLinecap="round" />
+
+        {/* Oversized dramatic popped coat collar shielding lower chin */}
+        <path
+          d="M67 84 L82 114 Q110 124 138 114 L153 84 L132 95 Q110 101 88 95 Z"
+          fill="#2e1065"
+          stroke="#05070b"
+          strokeWidth="2.8"
+          strokeLinejoin="round"
+        />
+        <path d="M72 88 L85 110 M148 88 L135 110" stroke="#a855f7" strokeWidth="1.8" opacity="0.6" strokeLinecap="round" />
       </g>
     </g>
   )
