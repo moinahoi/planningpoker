@@ -53,7 +53,9 @@ test('two users estimate a story: pick, close doors & ride tunnel, arrive at nex
   const { alice, bob } = await twoPlayerGame(browser)
   await expect(seat(alice, 'Alice')).toContainText('(Du)')
   await expect(seat(bob, 'Bob')).toContainText('(Du)')
-  await expect(alice.getByRole('heading', { name: 'Landungsbrücken' })).toBeVisible()
+  const initialStation = (await alice.getByRole('heading', { level: 1 }).textContent())?.trim() ?? ''
+  expect(initialStation.length).toBeGreaterThan(0)
+  await expect(bob.getByRole('heading', { name: initialStation })).toBeVisible()
   await expect(alice.getByText('Fahrkarten entwerten!')).toBeVisible()
 
   // Chosen avatars are synced to both clients
@@ -80,10 +82,13 @@ test('two users estimate a story: pick, close doors & ride tunnel, arrive at nex
     await expect(page.getByRole('button', { name: '13', exact: true })).toBeDisabled()
   }
 
-  // Next station resets votes and advances everyone to St. Pauli
+  // Next station resets votes and advances everyone to the next Hamburg station
   await alice.getByRole('button', { name: /Nächste Station/ }).click()
+  await expect(alice.getByRole('heading', { level: 1 })).not.toHaveText(initialStation)
+  const nextStation = (await alice.getByRole('heading', { level: 1 }).textContent())?.trim() ?? ''
+  expect(nextStation.length).toBeGreaterThan(0)
   for (const page of [alice, bob]) {
-    await expect(page.getByRole('heading', { name: 'St. Pauli' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: nextStation })).toBeVisible()
     await expect(page.getByText('Fahrkarten entwerten!')).toBeVisible()
     await expect(page.getByTestId('tunnel-average')).toBeHidden()
     await expect(page.getByRole('button', { name: '13', exact: true })).toBeEnabled()

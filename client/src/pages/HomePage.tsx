@@ -6,6 +6,7 @@ import {
   AVATARS,
   AVATAR_MAP,
   DEFAULT_AVATAR,
+  HAMBURG_STATIONS,
   getStoredAvatar,
   saveStoredAvatar,
   type AvatarId,
@@ -20,6 +21,7 @@ const HomePage = () => {
   const [selectedAvatar, setSelectedAvatar] = useState<AvatarId>(
     () => getStoredAvatar() ?? DEFAULT_AVATAR,
   )
+  const [initialStationIndex] = useState(() => Math.floor(Math.random() * HAMBURG_STATIONS.length))
   const [error, setError] = useState('')
 
   const activeAvatar = AVATAR_MAP[selectedAvatar]
@@ -74,7 +76,7 @@ const HomePage = () => {
   }
 
   return (
-    <SubwayScene stationIndex={0} revealed={false} ambientOnly className="min-h-screen w-full">
+    <SubwayScene stationIndex={initialStationIndex} revealed={false} ambientOnly className="min-h-screen w-full">
       <div className="relative z-30 flex min-h-screen flex-col items-center justify-center p-4 py-8">
         <div className="w-full max-w-3xl">
           {/* Iconic Hamburg U-Bahn Enamel Station Header */}

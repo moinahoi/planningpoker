@@ -4,7 +4,7 @@ const { io: connect } = require("socket.io-client");
 
 console.log = () => {}; // silence server logs in test output
 
-const { server, io, games, getGameState, calculateAverage } = require("./index");
+const { server, io, games, getGameState, calculateAverage, STATION_COUNT } = require("./index");
 
 let baseUrl;
 const clients = [];
@@ -144,18 +144,34 @@ describe("REST API", () => {
     assert.ok(games[gameId]);
   });
 
-  test("GET /games/:id returns the game", async () => {
+  test("GET /games/:id returns the game with a random valid starting station", async () => {
     const gameId = await createGame();
     const res = await fetch(`${baseUrl}/games/${gameId}`);
     assert.equal(res.status, 200);
-    assert.deepEqual(await res.json(), {
+    const body = await res.json();
+    assert.equal(Number.isInteger(body.stationIndex), true);
+    assert.ok(body.stationIndex >= 0 && body.stationIndex < STATION_COUNT);
+    assert.deepEqual(body, {
       id: gameId,
       players: {},
       revealed: false,
       average: null,
       countdown: null,
-      stationIndex: 0,
+      stationIndex: body.stationIndex,
     });
+  });
+
+  test("POST /games picks random starting stations across new games", async () => {
+    const seen = new Set();
+    for (let i = 0; i < 40; i++) {
+      const gameId = await createGame();
+      const idx = games[gameId].stationIndex;
+      assert.equal(Number.isInteger(idx), true);
+      assert.ok(idx >= 0 && idx < STATION_COUNT);
+      seen.add(idx);
+      delete games[gameId];
+    }
+    assert.ok(seen.size > 1, `expected multiple distinct starting stations, got ${[...seen]}`);
   });
 
   test("GET /games/:id returns 404 for unknown game", async () => {
@@ -232,6 +248,7 @@ describe("socket game flow (2 players)", () => {
 
   test("new-round clears all cards, resets reveal, and advances the station", async () => {
     const { gameId, alice, bob } = await twoPlayerGame();
+    const startStation = games[gameId].stationIndex;
     alice.emit("select-card", { card: 5 });
     await waitFor(alice, "game-updated", (s) => s.players[alice.id].card === 5);
     games[gameId].revealed = true; // skip the 3s countdown
@@ -243,7 +260,7 @@ describe("socket game flow (2 players)", () => {
     assert.equal(state.revealed, false);
     assert.equal(state.average, null);
     assert.equal(state.countdown, null);
-    assert.equal(state.stationIndex, 1);
+    assert.equal(state.stationIndex, (startStation + 1) % STATION_COUNT);
   });
 
   test("join-game stores valid avatar, falls back on unknown, and change-avatar broadcasts live", async () => {

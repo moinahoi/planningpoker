@@ -36,7 +36,7 @@ app.post("/games", (req, res) => {
     revealed: false,
     createdAt: Date.now(),
     countdown: null,
-    stationIndex: 0,
+    stationIndex: crypto.randomInt(STATION_COUNT),
   };
   res.json({ gameId });
 });

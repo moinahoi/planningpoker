@@ -7,6 +7,7 @@ Fortlaufende Übersicht aller Features und Änderungen über Sessions hinweg.
 | Änderung | Bereich | Status | Notiz |
 | --- | --- | --- | --- |
 | `test-assets` in `.gitignore` aufnehmen | Repo / `.gitignore` | Erledigt | Lokale Referenz-Assets unter `/test-assets` werden von Git ignoriert |
+| Zufällige Starthaltestelle | Server / `HomePage` | Erledigt | Neue Spiele starten an einer zufälligen Hamburger Station (`crypto.randomInt`), auch die Startseite wählt zufällig |
 
 ## 2026-12-07
 
