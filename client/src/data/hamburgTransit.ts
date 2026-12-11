@@ -1,4 +1,4 @@
-export type AvatarId = 'dealer' | 'aztec' | 'spinner' | 'kontrolleur' | 'automat'
+export type AvatarId = 'dealer' | 'aztec' | 'spinner' | 'kontrolleur' | 'automat' | 'parkandride'
 
 export interface AvatarDefinition {
   id: AvatarId
@@ -52,6 +52,14 @@ export const AVATARS: readonly AvatarDefinition[] = [
     tagline: '„5er zu knitterig. Bitte 3,80 € in 5-Cent-Stücken.“',
     accent: '#ef4444',
     badgeClass: 'bg-red-500/20 text-red-300 border-red-400/40',
+  },
+  {
+    id: 'parkandride',
+    name: 'Petra Park & Ride',
+    role: 'P+R-Pendlerin',
+    tagline: '„Auto in Ohlsdorf abgestellt, Schranke klemmt — jetzt Sprint!“',
+    accent: '#3b82f6',
+    badgeClass: 'bg-blue-500/20 text-blue-300 border-blue-400/40',
   },
 ] as const
 

@@ -101,6 +101,7 @@ const SubwayAvatar = ({
       {id === 'spinner' && <SpinnerArt uid={uid} animated={animated && !isBadge} />}
       {id === 'kontrolleur' && <KontrolleurArt uid={uid} animated={animated && !isBadge} />}
       {id === 'automat' && <AutomatArt uid={uid} animated={animated && !isBadge} />}
+      {id === 'parkandride' && <ParkAndRideArt uid={uid} animated={animated && !isBadge} />}
     </svg>
   )
 }
@@ -1131,6 +1132,217 @@ function AutomatArt({ uid, animated }: { uid: string; animated: boolean }) {
         <circle cx="144" cy="182" r="5" fill="#fb923c" opacity="0.7" />
         {/* Chipped metallic scratches exposing steel */}
         <path d="M56 88 L60 95 M151 99 L155 104 M58 179 L64 176" stroke="#cbd5e1" strokeWidth="1.4" opacity="0.65" strokeLinecap="round" />
+      </g>
+    </g>
+  )
+}
+
+/* -------------------------------------------------------------------------- */
+/* 6. PETRA PARK & RIDE — P+R-Pendlerin im Hamburger Regenparka               */
+/* -------------------------------------------------------------------------- */
+function ParkAndRideArt({ uid, animated }: { uid: string; animated: boolean }) {
+  return (
+    <g>
+      <defs>
+        <linearGradient id={`${uid}-pr-parka`} x1="0.1" y1="0" x2="0.95" y2="1">
+          <stop offset="0%" stopColor="#1d4ed8" />
+          <stop offset="52%" stopColor="#1e3a8a" />
+          <stop offset="100%" stopColor="#0f1d45" />
+        </linearGradient>
+        <linearGradient id={`${uid}-pr-skin`} x1="0.2" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stopColor="#f5cfb4" />
+          <stop offset="58%" stopColor="#daa684" />
+          <stop offset="100%" stopColor="#9c6b4d" />
+        </linearGradient>
+        <linearGradient id={`${uid}-pr-hair`} x1="0.2" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stopColor="#92400e" />
+          <stop offset="55%" stopColor="#5c280a" />
+          <stop offset="100%" stopColor="#2c1205" />
+        </linearGradient>
+        <linearGradient id={`${uid}-pr-sign`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#2563eb" />
+          <stop offset="100%" stopColor="#1d4ed8" />
+        </linearGradient>
+      </defs>
+
+      {/* Iconic blue P+R parking sign sticking out of commuter backpack behind right shoulder */}
+      <g transform="translate(150 40) rotate(9)">
+        <rect x="-3" y="34" width="6" height="58" rx="2" fill="#94a3b8" stroke="#090d14" strokeWidth="2" />
+        <rect x="-24" y="-6" width="48" height="44" rx="6" fill={`url(#${uid}-pr-sign)`} stroke="#f8fafc" strokeWidth="3" />
+        <rect x="-24" y="-6" width="48" height="44" rx="6" fill="none" stroke="#090d14" strokeWidth="1.6" />
+        <text x="0" y="20" textAnchor="middle" fontSize="16" fontWeight="900" fill="#ffffff" fontFamily="sans-serif">
+          P+R
+        </text>
+        <rect x="-17" y="26" width="34" height="7" rx="2" fill="#facc15" />
+        <text x="0" y="31.5" textAnchor="middle" fontSize="5.4" fontWeight="900" fill="#0f172a" fontFamily="monospace">
+          OHLSDORF
+        </text>
+      </g>
+
+      {/* Mini red-white striped parking barrier boom peeking behind left shoulder */}
+      <g transform="translate(52 68) rotate(-26)">
+        <rect x="-26" y="-4" width="44" height="8" rx="3" fill="#f8fafc" stroke="#090d14" strokeWidth="2" />
+        <path d="M-18 -4 L-12 4 M-4 -4 L2 4 M10 -4 L16 4" stroke="#ef4444" strokeWidth="4.5" />
+      </g>
+
+      {/* Practical commuter jeans & energetic white-blue running sneakers */}
+      <g>
+        <path d="M81 184 L75 232 L102 232 L106 186 Z" fill="#1e293b" stroke="#06090f" strokeWidth="2.6" />
+        <path d="M114 186 L118 232 L145 232 L139 184 Z" fill="#0f172a" stroke="#06090f" strokeWidth="2.6" />
+        {/* Left sneaker */}
+        <path d="M58 238 C59 230 72 227 102 230 L103 247 L55 247 Z" fill="#f8fafc" stroke="#090d14" strokeWidth="2.5" />
+        <path d="M55 243 L103 243 L102 248 L56 248 Z" fill="#2563eb" />
+        <path d="M72 234 L84 235" stroke="#2563eb" strokeWidth="2.6" strokeLinecap="round" />
+        {/* Right sneaker */}
+        <path d="M162 238 C161 230 148 227 118 230 L117 247 L165 247 Z" fill="#e2e8f0" stroke="#090d14" strokeWidth="2.5" />
+        <path d="M117 243 L165 243 L164 248 L118 248 Z" fill="#1d4ed8" />
+        <path d="M148 234 L136 235" stroke="#1d4ed8" strokeWidth="2.6" strokeLinecap="round" />
+      </g>
+
+      {/* Left arm holding steaming commuter To-Go coffee cup */}
+      <g>
+        <path d="M67 114 C40 124 34 148 48 164" fill="none" stroke="#05070b" strokeWidth="18" strokeLinecap="round" />
+        <path d="M67 114 C40 124 34 148 48 164" fill="none" stroke="#1e3a8a" strokeWidth="12" strokeLinecap="round" />
+        {/* Reflective hi-vis rain cuff */}
+        <path d="M40 151 L51 146" stroke="#fde047" strokeWidth="4.5" strokeLinecap="round" />
+        {/* To-Go coffee cup */}
+        <g transform="translate(24 132) rotate(-8)">
+          <path d="M4 12 L24 12 L21 38 L7 38 Z" fill="#f8fafc" stroke="#090d14" strokeWidth="2.2" />
+          <rect x="6" y="20" width="16" height="10" fill="#d97706" stroke="#78350f" strokeWidth="1" />
+          <text x="14" y="27" textAnchor="middle" fontSize="5" fontWeight="900" fill="#fef3c7" fontFamily="monospace">
+            MOIN
+          </text>
+          <path d="M2 12 L26 12 L24 7 L4 7 Z" fill="#1e293b" stroke="#090d14" strokeWidth="2" />
+          {/* Steam curls */}
+          <path d="M10 4 Q8 -1 12 -4 M17 4 Q19 -1 16 -5" fill="none" stroke="#e2e8f0" strokeWidth="1.6" strokeLinecap="round" opacity="0.7" />
+        </g>
+        <circle cx="48" cy="161" r="8" fill={`url(#${uid}-pr-skin)`} stroke="#090d14" strokeWidth="2.1" />
+      </g>
+
+      {/* Right arm jingling car key fob + P+R chip */}
+      <g>
+        <path d="M153 114 C178 124 184 145 174 162" fill="none" stroke="#05070b" strokeWidth="18" strokeLinecap="round" />
+        <path d="M153 114 C178 124 184 145 174 162" fill="none" stroke="#172d6e" strokeWidth="12" strokeLinecap="round" />
+        <path d="M178 148 L168 143" stroke="#fde047" strokeWidth="4.5" strokeLinecap="round" />
+        <circle cx="174" cy="161" r="8" fill={`url(#${uid}-pr-skin)`} stroke="#090d14" strokeWidth="2.1" />
+        {/* Swinging car key fob + parking coin */}
+        <g className={animated ? 'avatar-bill-wag' : ''} style={{ transformOrigin: '176px 166px' }}>
+          <circle cx="176" cy="169" r="5" fill="none" stroke="#cbd5e1" strokeWidth="2.2" />
+          {/* Black car key fob */}
+          <g transform="translate(174 173) rotate(12)">
+            <rect x="-7" y="0" width="14" height="22" rx="4" fill="#1e293b" stroke="#090d14" strokeWidth="1.8" />
+            <circle cx="0" cy="7" r="2.2" fill="#38bdf8" />
+            <circle cx="0" cy="14" r="1.8" fill="#ef4444" />
+          </g>
+          {/* Blue P+R RFID chip */}
+          <g transform="translate(185 170) rotate(-18)">
+            <circle cx="0" cy="9" r="7" fill="#2563eb" stroke="#090d14" strokeWidth="1.8" />
+            <text x="0" y="11.5" textAnchor="middle" fontSize="6.5" fontWeight="900" fill="#ffffff" fontFamily="sans-serif">
+              P
+            </text>
+          </g>
+        </g>
+      </g>
+
+      {/* Main Hamburg Waterproof Commuter Parka */}
+      <g>
+        <path
+          d="M68 103 C84 96 136 96 152 103 L161 188 C138 197 82 197 59 188 Z"
+          fill={`url(#${uid}-pr-parka)`}
+          stroke="#05070b"
+          strokeWidth="3"
+        />
+        {/* Warm key highlight & cyan rim light */}
+        <path d="M71 106 C81 101 94 99 104 99" fill="none" stroke="#fde68a" strokeWidth="2.4" opacity="0.55" strokeLinecap="round" />
+        <path d="M151 108 L158 182" fill="none" stroke="#38bdf8" strokeWidth="2.6" opacity="0.65" strokeLinecap="round" />
+        {/* Center rain flap & buttons */}
+        <line x1="110" y1="108" x2="110" y2="192" stroke="#0f172a" strokeWidth="2.8" />
+        <circle cx="105" cy="126" r="2.2" fill="#facc15" />
+        <circle cx="105" cy="146" r="2.2" fill="#facc15" />
+        <circle cx="105" cy="166" r="2.2" fill="#facc15" />
+        {/* Backpack straps across shoulders */}
+        <path d="M81 100 L77 158 M139 100 L143 158" stroke="#0f172a" strokeWidth="6.5" strokeLinecap="round" />
+        <path d="M81 100 L77 158 M139 100 L143 158" stroke="#38bdf8" strokeWidth="1.4" strokeDasharray="4 4" opacity="0.7" />
+        {/* Hi-vis reflective safety hem stripe */}
+        <path d="M62 178 Q110 187 158 178" fill="none" stroke="#fde047" strokeWidth="4" opacity="0.9" />
+        {/* Cozy amber commuter scarf */}
+        <path
+          d="M84 97 Q110 114 136 97 L139 112 Q110 125 81 112 Z"
+          fill="#f59e0b"
+          stroke="#090d14"
+          strokeWidth="2.3"
+        />
+        <path d="M116 113 L125 144 L111 146 L106 116 Z" fill="#d97706" stroke="#090d14" strokeWidth="2" />
+        {/* Mini P+R commuter pass pinned on chest */}
+        <g transform="translate(86 122) rotate(-5)">
+          <rect width="26" height="17" rx="2.5" fill="#ffffff" stroke="#1d4ed8" strokeWidth="1.8" />
+          <rect width="26" height="6" rx="1" fill="#2563eb" />
+          <text x="13" y="14" textAnchor="middle" fontSize="6.4" fontWeight="900" fill="#1e3a8a" fontFamily="monospace">
+            P+R
+          </text>
+        </g>
+      </g>
+
+      {/* Head: energetic commuter with bob hair, windswept ponytail & glasses */}
+      <g>
+        {/* Windswept back ponytail */}
+        <path
+          d="M72 64 C56 72 52 92 64 100 C72 92 75 80 78 72 Z"
+          fill={`url(#${uid}-pr-hair)`}
+          stroke="#090d14"
+          strokeWidth="2.4"
+        />
+        {/* Neck */}
+        <rect x="98" y="88" width="24" height="15" rx="4" fill="#c6916f" stroke="#090d14" strokeWidth="2" />
+        {/* Ears */}
+        <ellipse cx="77" cy="68" rx="5.5" ry="7.5" fill="#daa684" stroke="#090d14" strokeWidth="2" />
+        <ellipse cx="143" cy="68" rx="5.5" ry="7.5" fill="#c28c6a" stroke="#090d14" strokeWidth="2" />
+        {/* Face */}
+        <path
+          d="M79 52 C79 30 141 30 141 52 L139 79 C136 94 123 100 110 100 C97 100 84 94 81 79 Z"
+          fill={`url(#${uid}-pr-skin)`}
+          stroke="#090d14"
+          strokeWidth="2.8"
+        />
+        {/* Stylish chestnut bob & swept fringe */}
+        <path
+          d="M73 66 C71 34 89 22 111 22 C134 22 149 36 146 68 C141 58 136 47 129 44 C118 52 96 54 83 47 C79 54 77 60 73 66 Z"
+          fill={`url(#${uid}-pr-hair)`}
+          stroke="#090d14"
+          strokeWidth="2.6"
+          strokeLinejoin="round"
+        />
+        <path d="M88 30 C102 25 119 25 130 31" fill="none" stroke="#d97706" strokeWidth="2.4" opacity="0.5" strokeLinecap="round" />
+
+        {/* Rosy cheeks */}
+        <ellipse cx="88" cy="79" rx="6.5" ry="4" fill="#fb7185" opacity="0.45" />
+        <ellipse cx="132" cy="79" rx="6.5" ry="4" fill="#fb7185" opacity="0.45" />
+
+        {/* Blinking lively eyes behind glasses */}
+        <g className={animated ? 'avatar-blink' : ''} style={{ transformOrigin: '110px 67px' }}>
+          <ellipse cx="95" cy="67" rx="5" ry="5.5" fill="#0f172a" />
+          <ellipse cx="125" cy="67" rx="5" ry="5.5" fill="#0f172a" />
+          <circle cx="93.5" cy="65" r="2" fill="#ffffff" />
+          <circle cx="123.5" cy="65" r="2" fill="#ffffff" />
+        </g>
+
+        {/* Expressive brows */}
+        <path d="M85 57 Q95 53 103 57" fill="none" stroke="#451a03" strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M117 57 Q125 53 135 57" fill="none" stroke="#451a03" strokeWidth="2.4" strokeLinecap="round" />
+
+        {/* Smart dark commuter glasses */}
+        <g>
+          <rect x="82" y="59" width="25" height="16" rx="5" fill="#38bdf8" fillOpacity="0.16" stroke="#1e293b" strokeWidth="2.5" />
+          <rect x="113" y="59" width="25" height="16" rx="5" fill="#38bdf8" fillOpacity="0.16" stroke="#1e293b" strokeWidth="2.5" />
+          <line x1="107" y1="66" x2="113" y2="66" stroke="#1e293b" strokeWidth="2.4" />
+          <path d="M85 62 L91 62 L87 68" fill="none" stroke="#ffffff" strokeWidth="1.4" opacity="0.65" strokeLinecap="round" />
+          <path d="M116 62 L122 62 L118 68" fill="none" stroke="#ffffff" strokeWidth="1.4" opacity="0.65" strokeLinecap="round" />
+        </g>
+
+        {/* Cute nose & bright commuter grin */}
+        <path d="M108 71 Q110 77 113 75" fill="none" stroke="#8c5c40" strokeWidth="2" strokeLinecap="round" />
+        <path d="M97 84 Q110 95 123 84 Z" fill="#7f1d1d" stroke="#090d14" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M99 84.5 L121 84.5 L119 88 L101 88 Z" fill="#ffffff" />
       </g>
     </g>
   )

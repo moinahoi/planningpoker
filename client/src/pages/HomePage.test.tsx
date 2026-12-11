@@ -1,6 +1,7 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter, Routes, Route, useParams } from 'react-router'
+import { AVATARS } from '../data/hamburgTransit'
 import HomePage from './HomePage'
 
 const fetchMock = vi.fn()
@@ -31,10 +32,10 @@ beforeEach(() => {
 })
 
 describe('HomePage: create game', () => {
-  test('shows title, 5 avatars, name field, and create button', () => {
+  test('shows title, all avatars, name field, and create button', () => {
     renderAt('/')
     expect(screen.getByRole('heading', { name: /Fahrschein bitte!/ })).toBeTruthy()
-    expect(screen.getAllByRole('radio')).toHaveLength(5)
+    expect(screen.getAllByRole('radio')).toHaveLength(AVATARS.length)
     expect(screen.queryByLabelText('Zug-Nummer')).toBeNull()
     expect(screen.getByRole('button', { name: 'Neuen Zug starten' })).toBeTruthy()
   })

@@ -93,7 +93,7 @@ const HomePage = () => {
       className="min-h-screen w-full"
     >
       <div className="relative z-30 flex min-h-screen flex-col items-center justify-center p-4 py-8">
-        <div className="w-full max-w-3xl">
+        <div className="w-full max-w-4xl">
           {/* Iconic Hamburg U-Bahn Enamel Station Header */}
           <div className="mb-5 text-center">
             <div className="mb-2.5 inline-flex items-center gap-2.5 rounded-xl border-2 border-slate-200/85 bg-[#0c2749]/95 px-4 py-1.5 shadow-[0_12px_35px_rgba(0,0,0,0.75)]">
@@ -154,7 +154,7 @@ const HomePage = () => {
                 <div
                   role="radiogroup"
                   aria-label="Avatar auswählen"
-                  className="grid grid-cols-2 gap-2.5 sm:grid-cols-5"
+                  className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6"
                 >
                   {AVATARS.map((avatar) => {
                     const isSelected = selectedAvatar === avatar.id
@@ -177,7 +177,7 @@ const HomePage = () => {
                             AKTIV
                           </span>
                         )}
-                        <div className="relative mt-1 flex h-24 w-24 items-end justify-center sm:h-28 sm:w-24">
+                        <div className="relative mt-1 flex h-20 w-20 items-end justify-center sm:h-24 sm:w-22">
                           <div
                             aria-hidden="true"
                             className="absolute bottom-1 h-2.5 w-14 rounded-full bg-black/65 blur-[3px]"

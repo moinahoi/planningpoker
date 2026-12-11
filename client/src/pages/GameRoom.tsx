@@ -449,12 +449,12 @@ const GameRoom = () => {
                 <div
                   role="dialog"
                   aria-label="Avatar wechseln"
-                  className="subway-panel absolute right-0 top-full z-50 mt-2 w-72 rounded-xl border border-slate-600 p-2.5 shadow-2xl"
+                  className="subway-panel absolute right-0 top-full z-50 mt-2 w-[min(92vw,420px)] rounded-xl border border-slate-600 p-2.5 shadow-2xl"
                 >
                   <p className="mb-2 px-1 font-mono text-[10px] font-bold tracking-wider text-amber-300 uppercase">
                     Fahrgast wechseln (bleibt gespeichert)
                   </p>
-                  <div className="space-y-1">
+                  <div className="grid max-h-[65vh] grid-cols-1 gap-1.5 overflow-y-auto pr-0.5 sm:grid-cols-2">
                     {AVATARS.map((av) => {
                       const active = av.id === playerAvatar
                       return (
