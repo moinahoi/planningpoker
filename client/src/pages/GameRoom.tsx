@@ -1,18 +1,12 @@
 import { useState, useEffect, useCallback, useRef, type CSSProperties } from 'react'
-import { useLocation, useParams, useNavigate } from 'react-router'
+import { useParams, useNavigate } from 'react-router'
 import { io, Socket } from 'socket.io-client'
 import EmojiLauncher from '../components/EmojiLauncher'
 import EmojiThrowOverlay, { type EmojiThrowOverlayHandle } from '../components/EmojiThrowOverlay'
 import SubwayAvatar from '../components/SubwayAvatar'
 import SubwayScene from '../components/SubwayScene'
 import { PRESET_EMOJIS } from '../data/emojiPalette'
-import {
-  getParallaxSearch,
-  getStoredParallax,
-  isParallaxEnabled,
-  parseParallaxParam,
-  saveStoredParallax,
-} from '../utils/parallax'
+import { isParallaxEnabled, saveStoredParallax } from '../utils/parallax'
 import {
   AVATARS,
   DEFAULT_AVATAR,
@@ -62,16 +56,12 @@ interface HitFeedback {
 
 const GameRoom = () => {
   const { gameId } = useParams<{ gameId: string }>()
-  const location = useLocation()
   const navigate = useNavigate()
   const reducedMotion =
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const parallaxSearch = getParallaxSearch(location.search)
-  const [parallaxEnabled, setParallaxEnabled] = useState(() =>
-    isParallaxEnabled(location.search, reducedMotion, getStoredParallax()),
-  )
+  const [parallaxEnabled, setParallaxEnabled] = useState(() => isParallaxEnabled(reducedMotion))
   const [socket, setSocket] = useState<Socket | null>(null)
   const [gameState, setGameState] = useState<GameState | null>(null)
   const [playerName] = useState(() => localStorage.getItem('playerName') ?? '')
@@ -226,11 +216,11 @@ const GameRoom = () => {
   // Check that the game exists, then connect and join with persisted name + avatar.
   useEffect(() => {
     if (!gameId) {
-      navigate(`/${parallaxSearch}`, { replace: true })
+      navigate('/', { replace: true })
       return
     }
     if (!playerName.trim()) {
-      navigate(`/invite/${encodeURIComponent(gameId)}${parallaxSearch}`, { replace: true })
+      navigate(`/invite/${encodeURIComponent(gameId)}`, { replace: true })
       return
     }
 
@@ -286,7 +276,7 @@ const GameRoom = () => {
       cancelled = true
       connection?.disconnect()
     }
-  }, [gameId, playerName, parallaxSearch, navigate, getPlayerCenter])
+  }, [gameId, playerName, navigate, getPlayerCenter])
 
   // Subtle Hamburg U-Bahn door chime & traction-motor cues
   useEffect(() => {
@@ -329,14 +319,11 @@ const GameRoom = () => {
     })
 
   const toggleParallax = () => {
-    const next = !parallaxEnabled
-    setParallaxEnabled(next)
-    saveStoredParallax(next)
-    if (parseParallaxParam(location.search) !== null) {
-      const params = new URLSearchParams(location.search)
-      params.set('parallax', next ? '1' : '0')
-      navigate({ pathname: location.pathname, search: `?${params.toString()}` }, { replace: true })
-    }
+    setParallaxEnabled((prev) => {
+      const next = !prev
+      saveStoredParallax(next)
+      return next
+    })
   }
 
   const handleCardSelect = (card: CardValue) => {
@@ -395,7 +382,7 @@ const GameRoom = () => {
           <h1 className="mb-2 text-2xl font-black text-red-300">Halt vor Signal</h1>
           <p className="mb-6 text-sm text-slate-300">{error}</p>
           <button
-            onClick={() => navigate(`/${parallaxSearch}`)}
+            onClick={() => navigate('/')}
             className="cursor-pointer rounded-xl bg-amber-400 px-5 py-2.5 text-sm font-black text-slate-950 transition hover:bg-amber-300"
           >
             Zurück zum Bahnsteig
@@ -541,7 +528,7 @@ const GameRoom = () => {
             <span aria-hidden="true" className="h-5 w-px bg-slate-500/35" />
 
             <button
-              onClick={() => navigate(`/${parallaxSearch}`)}
+              onClick={() => navigate('/')}
               className="cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-200 transition hover:bg-white/10 hover:text-white"
             >
               Neuer Zug

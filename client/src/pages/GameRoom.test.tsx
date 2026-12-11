@@ -270,15 +270,6 @@ describe('GameRoom: header actions & avatar switcher', () => {
     expect(parallaxSwitch.getAttribute('aria-checked')).toBe('false')
     expect(screen.getByTestId('subway-scene').getAttribute('data-parallax')).toBe('off')
   })
-
-  test('toggles parallax effect via URL query parameter', async () => {
-    const first = await enterRoom(state({ me: null, bob: null }), '/game/g1?parallax=0')
-    expect(screen.getByTestId('subway-scene').getAttribute('data-parallax')).toBe('off')
-    first.unmount()
-
-    await enterRoom(state({ me: null, bob: null }), '/game/g1?parallax=1')
-    expect(screen.getByTestId('subway-scene').getAttribute('data-parallax')).toBe('on')
-  })
 })
 
 describe('GameRoom: emoji launcher', () => {

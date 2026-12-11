@@ -231,9 +231,7 @@ const SubwayScene = ({
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const resolvedParallax =
-    parallaxEnabled ??
-    isParallaxEnabled(typeof window !== 'undefined' ? window.location.search : '', reducedMotionDefault)
+  const resolvedParallax = parallaxEnabled ?? isParallaxEnabled(reducedMotionDefault)
 
   // Live prop state read by the 60fps requestAnimationFrame loop without tearing down canvases.
   const propsRef = useRef({

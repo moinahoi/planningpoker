@@ -10,21 +10,10 @@ A real-time story estimation app set inside a **Hamburg U-Bahn** wagon. Create a
 - **12 animated ÖPNV avatars:** *Kalle vom Kiez*, *Biep-Bernd*, *Rocco Rotier*, *Undercover-Uwe*, *Münz-Manni*, *Petra Park & Ride*, *Señor Frozen*, *Flitz-Fiete*, *Tap Toni*, *Schleich-Sören*, *SAM Signiermaschine*, and *Franzi-Franzbrötchen*. Saved in `localStorage` and switchable live.
 - **Flexible estimation metrics:** Pick **Fibonacci** (`0 1 2 3 5 8 13 21 ? ☕`), **T-Shirt sizes** (`S M L XL ? ☕`), or a **custom metric** with your own name and numeric or text values right at game start.
 - **Secret voting & tunnel reveal:** Others only see *that* you voted until the 3-2-1 door-closing countdown finishes. Inside the tunnel, score spotlights illuminate every card alongside the numeric average (or ordinal trend) and a Hamburg transit verdict.
-- **Random starting station & 8 Hamburg stops:** Every game starts at a random station and rotates through `Landungsbrücken`, `St. Pauli`, `HafenCity Univ.`, `Feldstraße`, `Schlump`, `Jungfernstieg`, `Berliner Tor`, and `Rödingsmarkt`.
+- **Random starting station & 8 bespoke Hamburg stops:** Every game starts at a random station and rotates through `Landungsbrücken` (with occasional flying seagulls), `St. Pauli` (neon hearts & Kiez-Penny / Reeperbahn wayfinding), `HafenCity Univ.` (clean architectural style with colorful ceiling light cubes), `Feldstraße` (Hamburger DOM posters & FCSP / Millerntor tags), `Schlump`, `Jungfernstieg`, `Berliner Tor`, and `Rödingsmarkt`.
 - **Emoji throwing:** Hover any other passenger to launch preset or searchable emojis across the wagon with physics trajectory and impact wobble.
 - **In-game settings menu:** Toggle Web Audio cues and the 2.5D parallax effect via the gear icon in the HUD (remembered in `localStorage`).
 - **Zero-DB, VPS-ready backend:** One-click invite links, reload-safe rejoin, automatic idle/empty room cleanup, and built-in overload protection (room/connection caps, IP and socket rate limits).
-
-## Settings & URL parameters
-
-You can control the 2.5D mouse parallax effect via the in-game gear menu **or** via URL query parameters (preserved automatically across internal navigation):
-
-| Parameter | Values | Effect |
-| --- | --- | --- |
-| `parallax` | `0`, `false`, `off`, `no` | Disable mouse parallax effect |
-| `parallax` | `1`, `true`, `on`, `yes` | Enable mouse parallax effect (overrides reduced-motion & stored setting) |
-
-Example: `http://localhost:3000/?parallax=off`
 
 ## Quick start
 

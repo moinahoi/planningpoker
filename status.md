@@ -28,6 +28,7 @@ Fortlaufende Übersicht aller Features und Änderungen über Sessions hinweg.
 | Station St. Pauli Kiez-Gimmicks | Grafik / `subwayTextures` | Erledigt | Leuchtende Neon-Herzen entlang der Wand sowie HVV-Weghinweise zu Reeperbahn & Kiez-Penny |
 | Station Feldstraße DOM- & FCSP-Gimmicks | Grafik / `subwayTextures`, `hamburgTransit` | Erledigt | Hamburger-DOM-Leuchtkästen (Riesenrad & Wilde Maus), FCSP/Millerntor-Tags, Totenkopf-Stencils & braun-weiß-rote Akzente |
 | Station Landungsbrücken vorbeifliegende Möwe | Animation / `SubwayScene` | Erledigt | Gelegentlich vorbeigleitende Elbmöwe mit animiertem Flügelschlag (und manchmal geklautem Ticket) vor den Fenstern & Türen |
+| `parallax`-Query-Parameter entfernen & Doku aktualisieren | UI / `parallax`, `README.md` | Erledigt | URL-Parameter-Parsing entfernt (Steuerung erfolgt über das Zahnrad-Einstellungsmenü), `README.md` auf aktuellen Stand gebracht |
 
 ## 2026-12-07
 

@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import SubwayAvatar from '../components/SubwayAvatar'
 import SubwayScene from '../components/SubwayScene'
-import { getParallaxSearch, getStoredParallax, isParallaxEnabled } from '../utils/parallax'
+import { isParallaxEnabled } from '../utils/parallax'
 import {
   AVATARS,
   AVATAR_MAP,
@@ -21,16 +21,12 @@ import {
 
 const HomePage = () => {
   const navigate = useNavigate()
-  const location = useLocation()
   // Set when opened via an invite link (/invite/:gameId)
   const { gameId: paramGameId } = useParams<{ gameId: string }>()
-  const parallaxSearch = getParallaxSearch(location.search)
   const parallaxEnabled = isParallaxEnabled(
-    location.search,
     typeof window !== 'undefined' &&
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-    getStoredParallax(),
   )
   const [isCreating, setIsCreating] = useState(false)
   const [playerName, setPlayerName] = useState(() => localStorage.getItem('playerName') ?? '')
@@ -49,7 +45,7 @@ const HomePage = () => {
   const enterGame = (gameId: string) => {
     localStorage.setItem('playerName', playerName.trim())
     saveStoredAvatar(selectedAvatar)
-    navigate(`/game/${gameId}${parallaxSearch}`)
+    navigate(`/game/${gameId}`)
   }
 
   const nameMissing = () => {
@@ -113,9 +109,9 @@ const HomePage = () => {
   // Returning passengers with BOTH name and avatar saved skip the invite form automatically.
   useEffect(() => {
     if (paramGameId && localStorage.getItem('playerName')?.trim() && getStoredAvatar()) {
-      navigate(`/game/${paramGameId}${parallaxSearch}`)
+      navigate(`/game/${paramGameId}`)
     }
-  }, [paramGameId, parallaxSearch, navigate])
+  }, [paramGameId, navigate])
 
   const handleAvatarSelect = (id: AvatarId) => {
     setSelectedAvatar(id)
